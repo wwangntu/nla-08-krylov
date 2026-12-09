@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Ch8 Krylov 互動學習 · Interactive</title>
+<meta name="description" content="雙語（中文 / English）互動學習網頁：數值線性代數第 8 章 Krylov methods，可隨時切換語言，中文版的專有名詞保留英文。內容依序涵蓋 sparse matrices、power iteration 與 inverse iteration、Krylov subspace、Arnoldi iteration、GMRES、Lanczos/MINRES/conjugate gradients、matrix-free image deblurring 與 preconditioning。每一節都有在瀏覽器即時計算的互動示範與自我檢測小題，最後附上方法比較總表。A bilingual interactive study page for Chapter 8 (Krylov methods) of a numerical linear algebra course.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<style>
+:root{color-scheme:light dark;
+  --paper:#f6f2e4;--card:#fffcf2;--grid:rgba(70,100,130,.10);--ink:#1e1c19;--ink2:#5d584d;--rule:#d3cab3;
+  --hl:#f4dc3c;--hlsoft:rgba(244,220,60,.55);--pen:#c22f24;--blue:#2358a8;--bluesoft:rgba(120,180,230,.38);
+  --green:#2c7a37;--gray:#8b8578;--shadow:rgba(60,50,20,.08)}
+@supports (color:light-dark(#000,#fff)){:root{
+  --paper:light-dark(#f6f2e4,#181814);--card:light-dark(#fffcf2,#22211b);--grid:light-dark(rgba(70,100,130,.10),rgba(230,220,190,.055));
+  --ink:light-dark(#1e1c19,#ece7d9);--ink2:light-dark(#5d584d,#aaa392);--rule:light-dark(#d3cab3,#3d3a30);
+  --hl:light-dark(#f4dc3c,#e2c93a);--hlsoft:light-dark(rgba(244,220,60,.55),rgba(226,201,58,.26));
+  --pen:light-dark(#c22f24,#ff7d6c);--blue:light-dark(#2358a8,#86b6ff);--bluesoft:light-dark(rgba(120,180,230,.38),rgba(120,170,240,.22));
+  --green:light-dark(#2c7a37,#83d28d);--gray:light-dark(#8b8578,#8c8677);--shadow:light-dark(rgba(60,50,20,.08),rgba(0,0,0,.35))}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+html[lang="en"] [data-l="zh"]{display:none!important}
+html:not([lang="en"]) [data-l="en"]{display:none!important}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;color:var(--ink);background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;font:16px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;line-height:1.35;margin:0 0 .4em}
+h1{font-size:clamp(1.7rem,4.5vw,2.6rem)}
+h2{font-size:clamp(1.35rem,3.2vw,1.85rem)}
+h3{font-size:1.1rem;margin-top:1.2em}
+p{margin:.55em 0}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+.hl{background:linear-gradient(transparent 38%,var(--hlsoft) 38%,var(--hlsoft) 94%,transparent 94%);padding:0 .12em}
+.pen{color:var(--pen)}
+.sub{font-family:"Noto Sans TC",system-ui,sans-serif;font-weight:500;color:var(--ink2);font-size:.6em;display:block;margin-top:.2em}
+.muted{color:var(--ink2)}
+/* header + nav */
+header.top{padding:42px 0 18px}
+.lede{font-size:1.08rem;max-width:64ch}
+.flow{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;margin:14px 0 0;padding:0;list-style:none;font-size:.95rem}
+.flow li{display:flex;align-items:center;gap:4px}
+.flow li+li::before{content:"→";color:var(--ink2);margin:0 4px}
+nav.sec{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1.5px solid var(--ink);box-shadow:0 2px 10px var(--shadow)}
+.navin{display:flex;align-items:center;gap:8px;max-width:1100px;margin:0 auto;padding:0 12px 0 0}
+nav.sec ul{display:flex;gap:2px;margin:0;padding:0 0 0 12px;list-style:none;overflow-x:auto;flex:1;min-width:0;scrollbar-width:thin}
+nav.sec a{display:flex;align-items:center;min-height:48px;padding:0 12px;white-space:nowrap;color:var(--ink);text-decoration:none;font-weight:500;font-size:.95rem;border-bottom:4px solid transparent}
+nav.sec a:hover{background:var(--hlsoft)}
+nav.sec a[aria-current=true]{border-bottom-color:var(--hl)}
+.lang{display:flex;flex:none;border:1.5px solid var(--ink);border-radius:9px;overflow:hidden;margin:3px 0}
+.lang button{min-height:44px;min-width:44px;padding:0 12px;font:inherit;font-size:.92rem;font-weight:500;color:var(--ink);background:var(--card);border:0;cursor:pointer}
+.lang button+button{border-left:1.5px solid var(--ink)}
+.lang button[aria-pressed=true]{background:var(--hl);color:#1e1c19;font-weight:700}
+.lang button:focus-visible{outline-offset:-4px}
+/* sections */
+section.ch{padding:38px 0 30px;border-bottom:1px dashed var(--rule);scroll-margin-top:54px}
+.tag{display:inline-block;color:var(--pen);font-weight:700;font-size:.95rem;margin-bottom:.2em}
+.prose{max-width:74ch}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:10px 16px;margin:12px 0}
+.note{border-left:3px solid var(--pen);padding:2px 0 2px 12px;color:var(--pen);margin:10px 0}
+.algo{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--ink);border-radius:6px;padding:8px 14px;margin:12px 0;line-height:1.9}
+.algo .ind{padding-left:1.6em;display:block}
+.algo b{font-family:"Noto Serif TC",serif}
+.katex{font-size:1.05em}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+/* demo card */
+.demo{background:var(--card);border:1.5px solid var(--ink);border-radius:12px;padding:16px 18px 18px;margin:22px 0;box-shadow:4px 4px 0 var(--shadow)}
+.demo>h3{margin:0 0 .3em;display:inline-block;background:var(--hl);color:#1e1c19;padding:1px 12px;border-radius:999px;font-size:1.02rem}
+.demo .hint{color:var(--ink2);font-size:.93rem;margin:.3em 0 .8em}
+.controls{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:flex-end;margin:6px 0 12px}
+.ctl{display:flex;flex-direction:column;flex:1 1 170px;max-width:300px}
+.ctl label,.ctl .lab{font-size:.9rem;color:var(--ink2)}
+.ctl output{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--pen);background:transparent;cursor:pointer}
+select,input[type=number]{min-height:44px;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--ink2);border-radius:8px;padding:0 10px;max-width:100%}
+input[type=number]{width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;min-width:44px;padding:0 15px;font:inherit;font-weight:500;color:var(--ink);background:var(--card);border:1.5px solid var(--ink);border-radius:8px;cursor:pointer}
+.btn:hover{background:var(--hlsoft)}
+.btn.primary{background:var(--hl);color:#1e1c19;border-color:#1e1c19}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.check{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:.95rem}
+.check input{width:20px;height:20px;accent-color:var(--pen)}
+.plots{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.plots.one{grid-template-columns:1fr}
+.cols>*,.plots>*,.armat>*,.demo>*,.ctl{min-width:0}
+.mscroll{max-width:100%}
+#demo-spy .plots{max-width:640px}
+.plot figcaption{font-size:.88rem;color:var(--ink2);margin-top:4px}
+figure{margin:0}
+canvas.cv{display:block;width:100%;aspect-ratio:4/3;background:var(--card);border:1px solid var(--rule);border-radius:8px;touch-action:manipulation}
+canvas.sq{aspect-ratio:1/1}
+canvas.wide{aspect-ratio:16/8}
+canvas.click{cursor:crosshair}
+.legend{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.85rem;color:var(--ink2);margin-top:4px}
+.legend i{display:inline-block;width:22px;height:0;border-top:2.5px solid var(--c);vertical-align:middle;margin-right:5px}
+.legend i.dash{border-top-style:dashed}
+.legend i.dot{width:9px;height:9px;border:2px solid var(--c);border-radius:50%}
+.readout{font-variant-numeric:tabular-nums;background:var(--paper);border:1px dashed var(--rule);border-radius:8px;padding:8px 12px;font-size:.93rem;margin-top:10px;overflow-x:auto}
+.readout b{color:var(--pen)}
+.err{color:var(--pen);font-weight:700}
+/* matrices */
+.mgrid{display:inline-grid;gap:2px;font-variant-numeric:tabular-nums;font-size:.78rem;line-height:1.2}
+.mgrid span{min-width:44px;padding:4px 3px;text-align:right;border-radius:3px;background:var(--paper)}
+.mgrid span.z{color:var(--gray);opacity:.6}
+.mgrid span.e{color:var(--gray)}
+.mgrid span.new{background:var(--hlsoft);font-weight:700}
+.mgrid span.sub{color:var(--pen);font-weight:700}
+.mscroll{overflow-x:auto;padding-bottom:4px}
+.mlabel{font-size:.88rem;color:var(--ink2);margin:6px 0 2px}
+.armat{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:flex-start}
+/* vec stage */
+.vstage{position:relative;width:300px;max-width:100%;height:262px;margin:6px 0}
+.vcell{position:absolute;left:0;top:0;width:52px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:17px;font-size:.92rem;color:#1e1c19;transition:transform .7s cubic-bezier(.4,.1,.2,1)}
+.vcell.c1{background:#f4dc3c}.vcell.c2{background:#a9d4f2}
+.vlabel{position:absolute;font-size:.85rem;color:var(--ink2)}
+.ktab{border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ktab td{width:30px;height:28px;text-align:center;font-size:.9rem;color:#1e1c19}
+.ktab td.y{background:#f4dc3c}.ktab td.b{background:#a9d4f2}
+/* tables */
+table.t{border-collapse:collapse;width:100%;font-size:.93rem;font-variant-numeric:tabular-nums}
+table.t th,table.t td{border-bottom:1px solid var(--rule);padding:7px 8px;text-align:left;vertical-align:top}
+table.t th{font-weight:700;border-bottom:2px solid var(--ink)}
+.tscroll{overflow-x:auto}
+table.sum{min-width:660px}
+.imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.imgs canvas{width:100%;aspect-ratio:4/3;image-rendering:pixelated;border:1px solid var(--rule);border-radius:6px;display:block;background:#000}
+.cost{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;max-width:520px}
+/* quiz */
+.quiz{margin-top:18px}
+.quiz>h3{font-size:1.02rem;margin:0 0 .4em}
+.q{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:10px 14px;margin:10px 0}
+.q .stem{margin:.2em 0 .5em;font-weight:500}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{text-align:left;min-height:44px;padding:6px 12px;font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--rule);border-radius:8px;cursor:pointer}
+.opt:hover{border-color:var(--ink)}
+.opt.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}
+.opt.no{border-color:var(--pen);background:color-mix(in srgb,var(--pen) 12%,transparent)}
+.exp{margin-top:8px;padding:8px 12px;border-left:3px solid var(--hl);background:var(--paper);border-radius:0 6px 6px 0}
+.verdict{display:block;margin-bottom:2px}
+.verdict.good{color:var(--green)}.verdict.bad{color:var(--pen)}
+.fail{color:var(--pen);font-weight:700}
+footer{padding:30px 0 50px;color:var(--ink2);font-size:.9rem}
+@media (max-width:760px){.plots{grid-template-columns:1fr}.cols{grid-template-columns:1fr}}
+@media (max-width:600px){
+  body{font-size:15.5px}.wrap{padding:0 14px}.demo{padding:12px 12px 14px;margin:18px -4px}
+  .ctl{max-width:none;flex-basis:100%}.imgs{grid-template-columns:1fr 1fr}.cost{grid-template-columns:1fr}
+  canvas.wide{aspect-ratio:4/3}.lang button{padding:0 9px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <div class="tag"><span data-l="zh">數值線性代數 · 第 8 章</span><span data-l="en">Numerical Linear Algebra · Chapter 8</span></div>
+  <h1><span data-l="zh">第 8 章 Krylov methods</span><span data-l="en">Chapter 8: Krylov Methods</span> <span class="sub"><span data-l="zh">互動學習筆記</span><span data-l="en">Interactive study notes</span></span></h1>
+  <p class="lede" data-l="zh">整章只靠一個運算：<span class="hl">matrix-vector product \(A\cdot u\)</span>。從 power iteration 出發，把 \(u, Au, A^2u,\dots\) 全部留下來張成 Krylov subspace，再用 Arnoldi iteration 找 orthonormal basis，就得到 GMRES、MINRES、conjugate gradients 這些解大型 sparse 系統的主力方法。每節都有一個在瀏覽器裡即時計算的實驗和幾題小測驗。</p>
+  <p class="lede" data-l="en">The whole chapter rests on one operation: <span class="hl">the matrix–vector product \(A\cdot u\)</span>. Start from power iteration, keep every vector \(u, Au, A^2u,\dots\), let them span a Krylov subspace, build an orthonormal basis with the Arnoldi iteration — and out come GMRES, MINRES and conjugate gradients, the workhorses for large sparse systems. Each section has an experiment computed live in your browser and a short self-check quiz.</p>
+  <ul class="flow">
+   <li><a href="#power">Power iteration</a></li><li><a href="#krylov">Krylov subspace</a></li><li><a href="#arnoldi">Arnoldi</a></li>
+   <li><a href="#gmres">GMRES</a></li><li><a href="#cg">MINRES / CG</a></li><li><a href="#matrix-free">Matrix-free deblurring</a></li><li><a href="#precond">Preconditioning</a></li>
+  </ul>
+ </div>
+</header>
+<nav class="sec" data-al="章節|Sections" aria-label="章節">
+ <div class="navin">
+  <ul>
+   <li><a href="#intro">8.1 Sparsity</a></li><li><a href="#power">8.2 Power iteration</a></li><li><a href="#krylov">8.4 Krylov subspace</a></li>
+   <li><a href="#arnoldi">8.4 Arnoldi</a></li><li><a href="#gmres">8.5 GMRES</a></li><li><a href="#cg">8.6 CG</a></li>
+   <li><a href="#matrix-free">8.7 Matrix-free</a></li><li><a href="#precond">8.8 Preconditioning</a></li><li><a href="#summary"><span data-l="zh">總整理</span><span data-l="en">Summary</span></a></li>
+  </ul>
+  <div class="lang" role="group" data-al="語言|Language" aria-label="語言">
+   <button type="button" data-lang="zh" lang="zh-Hant" aria-pressed="true">中文</button><button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
+  </div>
+ </div>
+</nav>
+<main class="wrap">
+
+<!-- ============================================================ 8.1 -->
+<section class="ch" id="intro">
+ <div class="tag">§8.1</div>
+ <h2><span data-l="zh">Sparse matrices：為什麼只用 \(A\cdot u\)</span><span data-l="en">Sparse matrices: why only \(A\cdot u\)?</span></h2>
+ <div class="prose" data-l="zh">
+  <p>當 \(n\) 很大（例如 \(n>10^4\)），\(O(n^3)\) 的 LU 分解就太貴了。實務上的大矩陣通常是 <b>sparse</b>：每列只有少數幾個非零元素。每列約 5 個非零元的矩陣只要 \(O(n)\) 的儲存量，而不是 \(n^2\)；非零比例 \(5n/n^2 = 5/n \to 0\)。</p>
+  <ul>
+   <li>Gaussian elimination 會產生 <b>fill-in</b>：原本是 0 的位置變成非零，所以 \(L, U\) 比 \(A\) 稠密很多（見下方實驗）。</li>
+   <li>Matrix-vector product \(Ax\) 只要 \(O(\mathrm{nnz})\) 次運算，完全不破壞 sparsity。</li>
+   <li>甚至不必把 \(A\) 存下來：second difference \(y_i = x_{i-1}-2x_i+x_{i+1}\)（dummy values \(x_0=x_{n+1}=0\)）就是 \(y=Ax\)。這是 §8.7 <b>matrix-free</b> 的種子。</li>
+  </ul>
+  <p class="note">Krylov methods 只需要一個函式：「給我 \(u\)，我回傳 \(Au\)」。Eigenvalue problem、linear system、dimension reduction，全部從這裡出發。</p>
+ </div>
+ <div class="prose" data-l="en">
+  <p>When \(n\) is large (say \(n>10^4\)), an \(O(n^3)\) LU factorization is simply too expensive. Fortunately, large matrices in practice are usually <b>sparse</b>: each row holds only a handful of nonzeros. With about 5 nonzeros per row the storage is \(O(n)\) instead of \(n^2\), and the fraction of nonzeros, \(5n/n^2 = 5/n\), tends to zero.</p>
+  <ul>
+   <li>Gaussian elimination causes <b>fill-in</b>: zeros turn into nonzeros, so \(L\) and \(U\) are much denser than \(A\) (see the experiment below).</li>
+   <li>A matrix–vector product \(Ax\) costs only \(O(\mathrm{nnz})\) operations and never destroys sparsity.</li>
+   <li>We don't even have to store \(A\): the second difference \(y_i = x_{i-1}-2x_i+x_{i+1}\) (with dummy values \(x_0=x_{n+1}=0\)) is exactly \(y=Ax\). This is the seed of the <b>matrix-free</b> idea in §8.7.</li>
+  </ul>
+  <p class="note">A Krylov method needs just one function: "give me \(u\), I'll return \(Au\)". Eigenvalue problems, linear systems, dimension reduction — everything starts here.</p>
+ </div>
+ <div class="demo" id="demo-spy">
+  <h3><span data-l="zh">實驗：fill-in</span><span data-l="en">Experiment: fill-in</span></h3>
+  <p class="hint"><span data-l="zh">2-D Poisson 矩陣（\(d\times d\) 網格，5-point stencil）與它的 Cholesky factor \(L\)。每個點是一個非零元素。拉動 \(d\) 看看 \(L\) 的非零個數怎麼長。</span><span data-l="en">The 2-D Poisson matrix (\(d\times d\) grid, 5-point stencil) next to its Cholesky factor \(L\). Each dot is a nonzero entry. Drag \(d\) and watch how the nonzeros of \(L\) grow.</span></p>
+  <div class="controls"><div class="ctl"><label for="spy-d"><span data-l="zh">網格大小 \(d\)（\(n=d^2\)）：</span><span data-l="en">Grid size \(d\) (\(n=d^2\)): </span><output id="spy-d-o"></output></label><input type="range" id="spy-d" min="4" max="16" value="8"></div></div>
+  <div class="plots">
+   <figure class="plot"><canvas class="cv sq" id="spy-a" role="img" data-al="A 的非零結構|Nonzero pattern of A"></canvas><figcaption id="spy-a-cap">A</figcaption></figure>
+   <figure class="plot"><canvas class="cv sq" id="spy-l" role="img" data-al="Cholesky factor L 的非零結構|Nonzero pattern of the Cholesky factor L"></canvas><figcaption id="spy-l-cap">L</figcaption></figure>
+  </div>
+  <div class="readout" id="spy-out" aria-live="polite"></div>
+ </div>
+ <div class="quiz">
+  <h3><span data-l="zh">自我檢測</span><span data-l="en">Self-check</span></h3>
+  <div class="q" data-answer="1"><p class="stem"><span data-l="zh">對一個大型 sparse 矩陣，下列哪一件事「最不應該」做？</span><span data-l="en">For a large sparse matrix, which of these should you <b>avoid</b>?</span></p>
+   <div class="opts"><button class="opt"><span data-l="zh">(A) 依序計算 \(A(A(Ax))\)</span><span data-l="en">(A) Computing \(A(A(Ax))\) one product at a time</span></button><button class="opt"><span data-l="zh">(B) 先算出 \(A^3\) 再乘 \(x\)</span><span data-l="en">(B) Forming \(A^3\) first, then multiplying by \(x\)</span></button><button class="opt"><span data-l="zh">(C) 只存非零元素的 \((i,j,a_{ij})\)</span><span data-l="en">(C) Storing only the nonzeros as triples \((i,j,a_{ij})\)</span></button></div>
+   <div class="exp" hidden><span data-l="zh">矩陣乘矩陣會產生大量 fill-in，\(A^3\) 比 \(A\) 稠密得多，而且 dense 時一次矩陣乘法就是 \(O(n^3)\)。連乘三次向量只要 \(3\cdot O(\mathrm{nnz})\)。</span><span data-l="en">Matrix–matrix products create lots of fill-in — \(A^3\) is far denser than \(A\) — and a dense matrix product costs \(O(n^3)\). Three matrix–vector products cost only \(3\cdot O(\mathrm{nnz})\).</span></div></div>
+  <div class="q" data-answer="2"><p class="stem"><span data-l="zh">每列 5 個非零元、\(n=10^6\) 的 sparse 矩陣，一次 \(Ax\) 大約需要多少次乘法？</span><span data-l="en">A sparse matrix with \(n=10^6\) and 5 nonzeros per row: roughly how many multiplications does one product \(Ax\) take?</span></p>
+   <div class="opts"><button class="opt">(A) \(10^{12}\)</button><button class="opt">(B) \(10^{18}\)</button><button class="opt">(C) \(5\times10^{6}\)</button></div>
+   <div class="exp" hidden><span data-l="zh">成本與非零個數成正比：\(\mathrm{nnz}=5n=5\times10^6\)。Dense 矩陣才需要 \(n^2=10^{12}\)。</span><span data-l="en">The cost is proportional to the number of nonzeros: \(\mathrm{nnz}=5n=5\times10^6\). Only a dense matrix would need \(n^2=10^{12}\).</span></div></div>
+ </div>
+</section>
+
+<!-- ============================================================ 8.2-8.3 -->
+<section class="ch" id="power">
+ <div class="tag">§8.2 – 8.3</div>
+ <h2><span data-l="zh">Power iteration 與 inverse iteration</span><span data-l="en">Power iteration and inverse iteration</span></h2>
+ <div class="cols" data-l="zh">
+  <div>
+   <p><b>實驗</b>（Example 8.2.1）：\(A=\texttt{magic}(5)/65\)，任取 \(x\)，連乘 8 次 \(A\) 後 \(Ax\approx x\)。因為 magic(5) 每列和都是 65，\(A\mathbf 1=\mathbf 1\)：dominant eigenvalue \(\lambda_1=1\)，其他 eigenvalue 都有 \(|\lambda|\le 0.327\)。</p>
+   <p><b>分析</b>：把 \(x=c_1v_1+\cdots+c_nv_n\) 用 eigenvector 展開，</p>
+   \[A^kx=\lambda_1^k\Big[c_1v_1+\Big(\tfrac{\lambda_2}{\lambda_1}\Big)^k c_2v_2+\cdots+\Big(\tfrac{\lambda_n}{\lambda_1}\Big)^k c_nv_n\Big].\]
+   <p>只要 \(c_1\neq 0\)，其餘各項以 \(|\lambda_j/\lambda_1|^k\to 0\) 消失，\(A^kx\) 越來越平行於 <span class="hl">dominant eigenvector \(v_1\)</span>。</p>
+   <div class="algo"><b>Power iteration</b>（每步 normalize，避免 \(\lambda_1^k\) overflow / underflow）<br>
+    \(y_k=Ax_k,\quad x_{k+1}=y_k/\|y_k\|\)<br>
+    \(\mu_k=\dfrac{x_k^*Ax_k}{x_k^*x_k}\)　（Rayleigh quotient）<br>
+    停止：\(\|Ax_k-\mu_kx_k\|&lt;\mathrm{tol}\) 或達最大迭代次數</div>
+  </div>
+  <div>
+   <p><b>Convergence rate</b>：誤差每步約乘上 \(|\lambda_2/\lambda_1|\)，即 linear convergence。magic(5)/65 的 \(|\lambda_2/\lambda_1|=0.327\)：每步約多半位有效數字。</p>
+   <p><b>Inverse iteration</b>：\((A-\sigma I)^{-1}\) 的 eigenvalue 是 \(1/(\lambda_j-\sigma)\)，eigenvector 不變，所以<span class="hl">最靠近 shift \(\sigma\) 的 eigenvalue</span> 變成 dominant eigenvalue。速率為 \(|\lambda_{\rm near}-\sigma|/|\lambda_{\rm next}-\sigma|\)。</p>
+   <p class="note">不要形成 \((A-\sigma I)^{-1}\)：LU 分解一次，之後每步解 \((A-\sigma I)y=x_k\)。</p>
+   <p><b>Dynamic shift</b>：每步令 \(\sigma\leftarrow\mu_k\)，就是 Rayleigh quotient iteration (RQI)。誤差 \(\varepsilon\) 下一步變 \(O(\varepsilon^2)\)（quadratic convergence）；symmetric 矩陣更是 \(O(\varepsilon^3)\)（cubic convergence）。代價：\(A-\mu_kI\) 每步都變，要重新做 LU。</p>
+  </div>
+ </div>
+ <div class="cols" data-l="en">
+  <div>
+   <p><b>Experiment</b> (Example 8.2.1): take \(A=\texttt{magic}(5)/65\) and any \(x\); after 8 multiplications by \(A\) we find \(Ax\approx x\). Every row of magic(5) sums to 65, so \(A\mathbf 1=\mathbf 1\): the dominant eigenvalue is \(\lambda_1=1\), and all other eigenvalues have \(|\lambda|\le 0.327\).</p>
+   <p><b>Analysis</b>: expand \(x=c_1v_1+\cdots+c_nv_n\) in eigenvectors:</p>
+   \[A^kx=\lambda_1^k\Big[c_1v_1+\Big(\tfrac{\lambda_2}{\lambda_1}\Big)^k c_2v_2+\cdots+\Big(\tfrac{\lambda_n}{\lambda_1}\Big)^k c_nv_n\Big].\]
+   <p>As long as \(c_1\neq 0\), every other term dies off like \(|\lambda_j/\lambda_1|^k\), so \(A^kx\) lines up with the <span class="hl">dominant eigenvector \(v_1\)</span>.</p>
+   <div class="algo"><b>Power iteration</b> (normalize every step so that \(\lambda_1^k\) cannot overflow or underflow)<br>
+    \(y_k=Ax_k,\quad x_{k+1}=y_k/\|y_k\|\)<br>
+    \(\mu_k=\dfrac{x_k^*Ax_k}{x_k^*x_k}\)&ensp;(Rayleigh quotient)<br>
+    stop when \(\|Ax_k-\mu_kx_k\|&lt;\mathrm{tol}\) or after a maximum number of steps</div>
+  </div>
+  <div>
+   <p><b>Convergence rate</b>: each step multiplies the error by about \(|\lambda_2/\lambda_1|\) — linear convergence. For magic(5)/65, \(|\lambda_2/\lambda_1|=0.327\): roughly half a digit per step.</p>
+   <p><b>Inverse iteration</b>: \((A-\sigma I)^{-1}\) has eigenvalues \(1/(\lambda_j-\sigma)\) and the same eigenvectors, so <span class="hl">the eigenvalue closest to the shift \(\sigma\)</span> becomes the dominant one. The rate is \(|\lambda_{\rm near}-\sigma|/|\lambda_{\rm next}-\sigma|\).</p>
+   <p class="note">Never form \((A-\sigma I)^{-1}\): factor once with LU, then solve \((A-\sigma I)y=x_k\) at every step.</p>
+   <p><b>Dynamic shift</b>: update \(\sigma\leftarrow\mu_k\) every step — this is Rayleigh quotient iteration (RQI). An error \(\varepsilon\) becomes \(O(\varepsilon^2)\) after one step (quadratic convergence), and \(O(\varepsilon^3)\) for symmetric matrices (cubic convergence). The price: \(A-\mu_kI\) changes every step, so each step needs a new LU factorization.</p>
+  </div>
+ </div>
+ <div class="demo" id="demo-power">
+  <h3><span data-l="zh">實驗：看 \(x_k\) 轉向 eigenvector</span><span data-l="en">Experiment: watch \(x_k\) turn toward an eigenvector</span></h3>
+  <p class="hint"><span data-l="zh">2×2 symmetric 矩陣 \(A=\lambda_1v_1v_1^T+\lambda_2v_2v_2^T\)。點左圖（或拉「起始角度」）設定 \(x_0\)，再按「播放」或「下一步」。右圖是角度誤差 \(|\sin\angle(x_k,v)|\)（對數座標），虛線是理論速率。</span><span data-l="en">A 2×2 symmetric matrix \(A=\lambda_1v_1v_1^T+\lambda_2v_2v_2^T\). Click the left plot (or use the start-angle slider) to choose \(x_0\), then press Play or Step. The right plot shows the angle error \(|\sin\angle(x_k,v)|\) on a log scale; the dashed line is the predicted rate.</span></p>
+  <div class="controls">
+   <div class="ctl"><span class="lab"><span data-l="zh">方法</span><span data-l="en">Method</span></span><div class="seg" id="pw-mode" role="group" data-al="方法|Method">
+    <button class="btn" data-m="power" aria-pressed="true">Power iteration</button><button class="btn" data-m="inverse" aria-pressed="false">Inverse iteration σ</button><button class="btn" data-m="rqi" aria-pressed="false">RQI</button></div></div>
+   <div class="ctl"><label for="pw-l1">\(\lambda_1\)<span data-l="zh">：</span><span data-l="en">: </span><output id="pw-l1-o"></output></label><input type="range" id="pw-l1" min="-3" max="3" step="0.05" value="2"></div>
+   <div class="ctl"><label for="pw-l2">\(\lambda_2\)<span data-l="zh">：</span><span data-l="en">: </span><output id="pw-l2-o"></output></label><input type="range" id="pw-l2" min="-3" max="3" step="0.05" value="1.5"></div>
+   <div class="ctl"><label for="pw-th"><span data-l="zh">\(v_1\) 的角度：</span><span data-l="en">Angle of \(v_1\): </span><output id="pw-th-o"></output></label><input type="range" id="pw-th" min="0" max="180" step="1" value="30"></div>
+   <div class="ctl"><label for="pw-sig"><span data-l="zh">Shift \(\sigma\)（inverse iteration）：</span><span data-l="en">Shift \(\sigma\) (inverse iteration): </span><output id="pw-sig-o"></output></label><input type="range" id="pw-sig" min="-3" max="3" step="0.05" value="1.3"></div>
+   <div class="ctl"><label for="pw-phi"><span data-l="zh">起始角度 \(x_0\)：</span><span data-l="en">Start angle of \(x_0\): </span><output id="pw-phi-o"></output></label><input type="range" id="pw-phi" min="0" max="359" step="1" value="140"></div>
+  </div>
+  <div class="btns" style="margin-bottom:12px"><button class="btn primary" id="pw-play"><span data-l="zh">播放</span><span data-l="en">Play</span></button><button class="btn" id="pw-step"><span data-l="zh">下一步</span><span data-l="en">Step</span></button><button class="btn" id="pw-reset"><span data-l="zh">重設</span><span data-l="en">Reset</span></button></div>
+  <div class="plots">
+   <figure class="plot"><canvas class="cv sq click" id="pw-plane" role="img" data-al="平面上的迭代向量與 eigenvector|Iterates and eigenvectors in the plane"></canvas><div class="legend" id="pw-leg1"></div></figure>
+   <figure class="plot"><canvas class="cv sq" id="pw-err" role="img" data-al="誤差對迭代次數的半對數圖|Error versus iteration on a log scale"></canvas><div class="legend" id="pw-leg2"></div></figure>
+  </div>
+  <div class="readout" id="pw-out" aria-live="polite"></div>
+ </div>
+ <div class="quiz">
+  <h3><span data-l="zh">自我檢測</span><span data-l="en">Self-check</span></h3>
+  <div class="q" data-answer="0"><p class="stem"><span data-l="zh">\(A\) 的 eigenvalue 為 \(3,\,-2.7,\,1\)。Power iteration 的誤差每步大約乘上多少？</span><span data-l="en">\(A\) has eigenvalues \(3,\,-2.7,\,1\). By roughly what factor does the power-iteration error shrink per step?</span></p>
+   <div class="opts"><button class="opt">(A) \(0.9\)</button><button class="opt">(B) \(1/3\)</button><button class="opt">(C) \(-2.7\)</button></div>
+   <div class="exp" hidden><span data-l="zh">速率是 \(|\lambda_2/\lambda_1|=2.7/3=0.9\)：每步只縮小 10%，大約要 22 步才多一位有效數字。因為 \(\lambda_2&lt;0\)，估計值還會在真值兩側來回震盪。</span><span data-l="en">The rate is \(|\lambda_2/\lambda_1|=2.7/3=0.9\): only 10% per step, so about 22 steps per extra correct digit. Because \(\lambda_2&lt;0\), the estimates also oscillate around the true value.</span></div></div>
+  <div class="q" data-answer="2"><p class="stem"><span data-l="zh">Eigenvalue 為 \(1,\,-0.75,\,0.6,\,-0.4,\,0\)，以 \(\sigma=0.7\) 做 inverse iteration。會收斂到哪個 eigenvalue、速率多少？</span><span data-l="en">The eigenvalues are \(1,\,-0.75,\,0.6,\,-0.4,\,0\) and we run inverse iteration with \(\sigma=0.7\). Which eigenvalue do we get, and at what rate?</span></p>
+   <div class="opts"><button class="opt"><span data-l="zh">(A) \(1\)，速率 \(0.3\)</span><span data-l="en">(A) \(1\), rate \(0.3\)</span></button><button class="opt"><span data-l="zh">(B) \(0.6\)，速率 \(0.1\)</span><span data-l="en">(B) \(0.6\), rate \(0.1\)</span></button><button class="opt"><span data-l="zh">(C) \(0.6\)，速率 \(1/3\)</span><span data-l="en">(C) \(0.6\), rate \(1/3\)</span></button></div>
+   <div class="exp" hidden><span data-l="zh">距離 \(|\lambda_j-0.7|\) 為 \(0.3, 1.45, 0.1, 1.1, 0.7\)。最近的是 \(0.6\)（距離 0.1），次近的是 \(1\)（距離 0.3），速率 \(0.1/0.3=1/3\)。FNC Example 8.3.1 觀察到 \(-0.328\)。</span><span data-l="en">The distances \(|\lambda_j-0.7|\) are \(0.3, 1.45, 0.1, 1.1, 0.7\). The closest eigenvalue is \(0.6\) (distance 0.1) and the next closest is \(1\) (distance 0.3), so the rate is \(0.1/0.3=1/3\). FNC Example 8.3.1 observes \(-0.328\).</span></div></div>
+  <div class="q" data-answer="1"><p class="stem"><span data-l="zh">RQI 每步都要重新做 LU 分解，為什麼還值得用？</span><span data-l="en">RQI needs a new LU factorization at every step. Why is it still worth it?</span></p>
+   <div class="opts"><button class="opt"><span data-l="zh">(A) 因為它不需要初始向量</span><span data-l="en">(A) It needs no starting vector</span></button><button class="opt"><span data-l="zh">(B) 因為是 quadratic convergence（symmetric 時 cubic），只要很少幾步</span><span data-l="en">(B) It converges quadratically (cubically for symmetric \(A\)), so very few steps are needed</span></button><button class="opt"><span data-l="zh">(C) 因為 \(A-\mu_kI\) 永遠不會接近 singular</span><span data-l="en">(C) \(A-\mu_kI\) never gets close to singular</span></button></div>
+   <div class="exp" hidden><span data-l="zh">Shift 越準，速率 \(|\lambda-\sigma|/|\lambda'-\sigma|\) 越小，所以有效位數每步加倍（symmetric 時變三倍）。\(A-\mu_kI\) 確實會接近 singular，但誤差剛好指向想要的 eigenvector 方向，所以無害。</span><span data-l="en">The better the shift, the smaller the rate \(|\lambda-\sigma|/|\lambda'-\sigma|\), so the number of correct digits doubles (triples for symmetric matrices) every step. \(A-\mu_kI\) does become nearly singular, but the resulting error points exactly along the eigenvector we want, so it does no harm.</span></div></div>
+ </div>
+</section>
+
+<!-- ============================================================ 8.4 Krylov -->
+<section class="ch" id="krylov">
+ <div class="tag">§8.4</div>
+ <h2><span data-l="zh">Krylov subspace</span><span data-l="en">Krylov subspaces</span></h2>
+ <div class="cols" data-l="zh">
+  <div>
+   <p>Power iteration 產生 \(u, Au, A^2u,\dots\)，卻只留最後一個：像一條釣魚線。Krylov methods 把它們<b>全部</b>留下來，在它們張成的空間裡找最好的答案：一張網。成本一樣只有 matrix-vector product。</p>
+   \[K_m=\big[\,u\ \ Au\ \ A^2u\ \cdots\ A^{m-1}u\,\big]\in\mathbb C^{n\times m},\qquad \mathcal K_m=\operatorname{span}\{u,Au,\dots,A^{m-1}u\}.\]
+   <p>\(K_m\) 是 Krylov matrix，\(\mathcal K_m\)（\(K_m\) 的 range）是 Krylov subspace。</p>
+   <p><b>Lemma 8.4.1</b>（dimension reduction）：</p>
+   <ol>
+    <li>\(x\in\mathcal K_m \iff x=K_mz\)，係數 \(z\in\mathbb C^m\) 只有 \(m\) 維；</li>
+    <li>\(\mathcal K_m\subseteq\mathcal K_{m+1}\)；</li>
+    <li>\(x\in\mathcal K_m\Rightarrow Ax\in\mathcal K_{m+1}\)。</li>
+   </ol>
+  </div>
+  <div>
+   <p><b>Dimension reduction</b>：解 \(Ax=b\) 等價於 \(\min_{x\in\mathbb C^n}\|Ax-b\|\)。放鬆成在低維的 \(\mathcal K_m\)（\(m\ll n\)，seed \(u=b\)）中找最佳逼近：</p>
+   \[\min_{x\in\mathcal K_m}\|Ax-b\| \iff \min_{z\in\mathbb C^m}\|A K_m z-b\|,\]
+   <p>這是 \(n\times m\) 的 least squares 問題。</p>
+   <p class="note">問題：\(A^ku\) 全都轉向 dominant eigenvector（這就是 power iteration！），\(K_m\) 的各行幾乎平行，矩陣 ill-conditioned，condition number 爆炸。例：\((1,0,0),(1,\varepsilon,0),(1,\varepsilon,\varepsilon^2)\) 雖然張成 \(\mathbb C^3\)，數值上卻像 \(\mathbb C^1\)。</p>
+   <p>計算 \(A^kb\) 要用 \(A(A\cdots(Ab))\)，不是 \((A\cdot A\cdots A)\,b\)。</p>
+  </div>
+ </div>
+ <div class="cols" data-l="en">
+  <div>
+   <p>Power iteration produces \(u, Au, A^2u,\dots\) but keeps only the latest vector — a single fishing line. Krylov methods keep <b>all</b> of them and look for the best answer in their span — a net. The cost is still nothing but matrix–vector products.</p>
+   \[K_m=\big[\,u\ \ Au\ \ A^2u\ \cdots\ A^{m-1}u\,\big]\in\mathbb C^{n\times m},\qquad \mathcal K_m=\operatorname{span}\{u,Au,\dots,A^{m-1}u\}.\]
+   <p>\(K_m\) is the Krylov matrix and its column space \(\mathcal K_m\) is the Krylov subspace.</p>
+   <p><b>Lemma 8.4.1</b> (dimension reduction):</p>
+   <ol>
+    <li>\(x\in\mathcal K_m \iff x=K_mz\) for a coefficient vector \(z\in\mathbb C^m\) of length only \(m\);</li>
+    <li>\(\mathcal K_m\subseteq\mathcal K_{m+1}\);</li>
+    <li>\(x\in\mathcal K_m\Rightarrow Ax\in\mathcal K_{m+1}\).</li>
+   </ol>
+  </div>
+  <div>
+   <p><b>Dimension reduction</b>: solving \(Ax=b\) is the same as minimizing \(\|Ax-b\|\) over \(\mathbb C^n\). Relax this to the best approximation in the low-dimensional \(\mathcal K_m\) (\(m\ll n\), seed \(u=b\)):</p>
+   \[\min_{x\in\mathcal K_m}\|Ax-b\| \iff \min_{z\in\mathbb C^m}\|A K_m z-b\|,\]
+   <p>an \(n\times m\) least squares problem.</p>
+   <p class="note">The catch: every \(A^ku\) swings toward the dominant eigenvector (that is power iteration!), so the columns of \(K_m\) become nearly parallel and \(K_m\) is badly ill-conditioned. Example: \((1,0,0),(1,\varepsilon,0),(1,\varepsilon,\varepsilon^2)\) span \(\mathbb C^3\) but numerically look like \(\mathbb C^1\).</p>
+   <p>Compute \(A^kb\) as \(A(A\cdots(Ab))\), never as \((A\cdot A\cdots A)\,b\).</p>
+  </div>
+ </div>
+ <div class="demo" id="demo-krylov">
+  <h3><span data-l="zh">實驗：Krylov vectors 全部擠向 \(v_1\)</span><span data-l="en">Experiment: the Krylov vectors all crowd toward \(v_1\)</span></h3>
+  <p class="hint"><span data-l="zh">左：2×2 矩陣，normalize 後的 \(u, Au, A^2u,\dots\)（點圖設定 \(u\)）。右：Example 8.4.1 的矩陣（\(n=100\)，upper triangular，eigenvalue \(11,\dots,110\)）的 condition number \(\kappa(K_m)\) 隨 \(m\) 的變化，與 Arnoldi 的 orthonormal basis \(Q_m\) 比較。</span><span data-l="en">Left: a 2×2 matrix and the normalized vectors \(u, Au, A^2u,\dots\) (click to choose \(u\)). Right: the condition number \(\kappa(K_m)\) versus \(m\) for the matrix of Example 8.4.1 (\(n=100\), upper triangular, eigenvalues \(11,\dots,110\)), compared with the Arnoldi basis \(Q_m\).</span></p>
+  <div class="controls">
+   <div class="ctl"><label for="kr-r">\(\lambda_2/\lambda_1\)<span data-l="zh">：</span><span data-l="en">: </span><output id="kr-r-o"></output></label><input type="range" id="kr-r" min="-0.95" max="0.95" step="0.05" value="0.6"></div>
+   <div class="ctl"><label for="kr-m"><span data-l="zh">向量個數 \(m\)：</span><span data-l="en">Number of vectors \(m\): </span><output id="kr-m-o"></output></label><input type="range" id="kr-m" min="2" max="10" step="1" value="6"></div>
+   <label class="check"><input type="checkbox" id="kr-q"> <span data-l="zh">顯示 Arnoldi basis \(q_1,q_2\)</span><span data-l="en">Show the Arnoldi basis \(q_1,q_2\)</span></label>
+  </div>
+  <div class="plots">
+   <figure class="plot"><canvas class="cv sq click" id="kr-fan" role="img" data-al="Krylov vectors 在平面上的方向|Directions of the Krylov vectors in the plane"></canvas><div class="legend" id="kr-leg1"></div></figure>
+   <figure class="plot"><canvas class="cv sq" id="kr-cond" role="img" data-al="Krylov matrix 的 condition number 對 m 的半對數圖|Condition number of the Krylov matrix versus m"></canvas><div class="legend" id="kr-leg2"></div></figure>
+  </div>
+  <div class="readout" id="kr-out" aria-live="polite"></div>
+ </div>
+ <div class="quiz">
+  <h3><span data-l="zh">自我檢測</span><span data-l="en">Self-check</span></h3>
+  <div class="q" data-answer="2"><p class="stem"><span data-l="zh">下列哪一個敘述<b>不一定</b>成立？</span><span data-l="en">Which statement is <b>not</b> always true?</span></p>
+   <div class="opts"><button class="opt">(A) \(\mathcal K_m\subseteq\mathcal K_{m+1}\)</button><button class="opt">(B) \(x\in\mathcal K_m\Rightarrow Ax\in\mathcal K_{m+1}\)</button><button class="opt">(C) \(\dim\mathcal K_m=m\)</button></div>
+   <div class="exp" hidden><span data-l="zh">若 \(u\) 恰好落在 \(A\) 的某個 invariant subspace（例如 \(u\) 是 eigenvector），\(\mathcal K_m\) 會提早停止長大，維度小於 \(m\)。在 Arnoldi iteration 裡這表現為 \(h_{m+1,m}=0\)（breakdown），而且是好消息：此時已得到精確解。</span><span data-l="en">If \(u\) happens to lie in an invariant subspace of \(A\) (for instance, \(u\) is an eigenvector), \(\mathcal K_m\) stops growing early and its dimension is less than \(m\). In the Arnoldi iteration this shows up as \(h_{m+1,m}=0\) (breakdown) — and it is good news: the exact solution has been found.</span></div></div>
+  <div class="q" data-answer="0"><p class="stem"><span data-l="zh">為什麼 \(K_m=[u, Au,\dots,A^{m-1}u]\) 的 condition number 會隨 \(m\) 暴增？</span><span data-l="en">Why does the condition number of \(K_m=[u, Au,\dots,A^{m-1}u]\) explode as \(m\) grows?</span></p>
+   <div class="opts"><button class="opt"><span data-l="zh">(A) 後面的行都是 power iteration 的迭代值，方向都趨近 \(v_1\)</span><span data-l="en">(A) The later columns are power-iteration iterates, all heading toward \(v_1\)</span></button><button class="opt"><span data-l="zh">(B) 因為 \(A\) 是 sparse</span><span data-l="en">(B) Because \(A\) is sparse</span></button><button class="opt"><span data-l="zh">(C) 因為每一行都沒有 normalize</span><span data-l="en">(C) Because the columns are not normalized</span></button></div>
+   <div class="exp" hidden><span data-l="zh">即使每行都 normalize（講義的作法），方向仍然收斂到 \(v_1\)，所以各行幾乎線性相依。講義中的數值：\(\kappa(K_5)\approx5.9\times10^3\)、\(\kappa(K_{10})\approx4.9\times10^7\)、\(\kappa(K_{20})\approx6.7\times10^{15}\)。</span><span data-l="en">Even with normalized columns (as in the notes), their directions converge to \(v_1\), so the columns become nearly linearly dependent. From the notes: \(\kappa(K_5)\approx5.9\times10^3\), \(\kappa(K_{10})\approx4.9\times10^7\), \(\kappa(K_{20})\approx6.7\times10^{15}\).</span></div></div>
+  <div class="q" data-answer="1"><p class="stem"><span data-l="zh">Least squares 問題 \(\min_z\|AK_mz-b\|\) 的矩陣 \(AK_m\) 大小是？</span><span data-l="en">What is the size of the matrix \(AK_m\) in the least squares problem \(\min_z\|AK_mz-b\|\)?</span></p>
+   <div class="opts"><button class="opt">(A) \(m\times m\)</button><button class="opt">(B) \(n\times m\)</button><button class="opt">(C) \(n\times n\)</button></div>
+   <div class="exp" hidden><span data-l="zh">\(A\) 是 \(n\times n\)、\(K_m\) 是 \(n\times m\)，乘起來 \(n\times m\)：又高又瘦，未知數只有 \(m\) 個。Arnoldi iteration 之後會再縮成 \((m+1)\times m\)。</span><span data-l="en">\(A\) is \(n\times n\) and \(K_m\) is \(n\times m\), so \(AK_m\) is \(n\times m\): tall and skinny, with only \(m\) unknowns. After the Arnoldi iteration it shrinks further to \((m+1)\times m\).</span></div></div>
+ </div>
+</section>
+
+<!-- ============================================================ 8.4 Arnoldi -->
+<section class="ch" id="arnoldi">
+ <div class="tag">§8.4</div>
+ <h2><span data-l="zh">Arnoldi iteration</span><span data-l="en">The Arnoldi iteration</span></h2>
+ <div class="cols">
+  <div>
+   <p data-l="zh">想法：替同一個 \(\mathcal K_m\) 找 <span class="hl">orthonormal basis</span>。概念上是 \(K_m\) 的 thin QR：\(K_m=Q_mR_m\)，但<b>永遠不形成 \(K_m\)</b>：新方向用 \(Aq_m\)（最後一個 orthonormal 向量），再對前面的 \(q\) 做 Gram–Schmidt（第 3 章的 MGS）。</p>
+   <p data-l="en">Idea: find an <span class="hl">orthonormal basis</span> for the same \(\mathcal K_m\). Conceptually this is the thin QR factorization \(K_m=Q_mR_m\), but we <b>never form \(K_m\)</b>: each new direction is \(Aq_m\) (the latest orthonormal vector), orthogonalized against the earlier \(q\)'s by Gram–Schmidt (MGS from Chapter 3).</p>
+   <div class="algo"><b>Arnoldi</b>: \(q_1=u/\|u\|\)<br>
+    for \(m=1,2,\dots\)<span class="ind">\(v=Aq_m\)</span>
+    <span class="ind">for \(i=1..m\): \(h_{im}=q_i^*v,\ \ v\leftarrow v-h_{im}q_i\)</span>
+    <span class="ind">\(h_{m+1,m}=\|v\|,\quad q_{m+1}=v/h_{m+1,m}\)</span></div>
+  </div>
+  <div data-l="zh">
+   <p><b>Fundamental identity</b>：把 \(m\) 步收集起來，</p>
+   \[AQ_m=Q_{m+1}H_m,\]
+   <p>\(H_m\) 是 \((m+1)\times m\) 的 <b>upper Hessenberg</b> 矩陣：第一條 subdiagonal 以下全為 0。</p>
+   <p><b>Ritz values</b>：\(\tilde H_m=Q_m^*AQ_m\)（\(H_m\) 去掉最後一列）的 eigenvalue 近似 \(A\) 的 eigenvalue，最外側的最先收斂。Example 8.4.1（\(\lambda_{\max}=110\)）：\(m=5,10,20,30\) 時最大的 Ritz value 為 105.6、108.7、109.54、110.004。</p>
+   <p class="note">\(A\) symmetric ⇒ \(\tilde H_m\) symmetric 且 upper Hessenberg ⇒ tridiagonal：這就是 Lanczos（§8.6）。</p>
+  </div>
+  <div data-l="en">
+   <p><b>Fundamental identity</b>: collecting the \(m\) steps column by column gives</p>
+   \[AQ_m=Q_{m+1}H_m,\]
+   <p>where \(H_m\) is an \((m+1)\times m\) <b>upper Hessenberg</b> matrix: everything below the first subdiagonal is zero.</p>
+   <p><b>Ritz values</b>: the eigenvalues of \(\tilde H_m=Q_m^*AQ_m\) (\(H_m\) without its last row) approximate eigenvalues of \(A\), the outermost ones first. In Example 8.4.1 (\(\lambda_{\max}=110\)) the largest Ritz value is 105.6, 108.7, 109.54 and 110.004 at \(m=5,10,20,30\).</p>
+   <p class="note">\(A\) symmetric ⇒ \(\tilde H_m\) is symmetric and upper Hessenberg ⇒ tridiagonal: that is the Lanczos iteration (§8.6).</p>
+  </div>
+ </div>
+ <div class="demo" id="demo-arnoldi">
+  <h3><span data-l="zh">實驗：一步一步填 \(Q\) 與 \(H\)</span><span data-l="en">Experiment: fill in \(Q\) and \(H\) step by step</span></h3>
+  <p class="hint"><span data-l="zh">\(n=8\)。每按一次「下一步」做一次 Arnoldi step：\(v=Aq_m\)，MGS 得到第 \(m\) 行的 \(h_{im}\)；紅字是 subdiagonal \(h_{m+1,m}=\|v\|\)。下方 Ritz 圖的第 \(m\) 列是 \(\tilde H_m\) 的 eigenvalue（Ritz values），灰線是 \(A\) 的 eigenvalue。</span><span data-l="en">\(n=8\). Each press of Step performs one Arnoldi step: \(v=Aq_m\), then MGS produces column \(m\) of \(H\); the red entry is the subdiagonal \(h_{m+1,m}=\|v\|\). In the Ritz plot below, row \(m\) shows the eigenvalues of \(\tilde H_m\) (the Ritz values); the grey lines are the eigenvalues of \(A\).</span></p>
+  <div class="controls">
+   <div class="ctl"><label for="ar-mat"><span data-l="zh">矩陣</span><span data-l="en">Matrix</span></label><select id="ar-mat"><option value="sym" data-zh="symmetric（H 會是 tridiagonal）" data-en="symmetric (H becomes tridiagonal)">symmetric</option><option value="non" data-zh="nonsymmetric（H 是完整的 upper Hessenberg）" data-en="nonsymmetric (H is a full upper Hessenberg)">nonsymmetric</option></select></div>
+   <div class="btns"><button class="btn primary" id="ar-step"><span data-l="zh">下一步</span><span data-l="en">Step</span></button><button class="btn" id="ar-all"><span data-l="zh">全部完成</span><span data-l="en">Run all</span></button><button class="btn" id="ar-reset"><span data-l="zh">重設</span><span data-l="en">Reset</span></button><button class="btn" id="ar-new"><span data-l="zh">新的隨機 \(u\)</span><span data-l="en">New random \(u\)</span></button></div>
+  </div>
+  <div class="armat">
+   <div><div class="mlabel"><span data-l="zh">\(H_m\)（\((m+1)\times m\)）</span><span data-l="en">\(H_m\) (\((m+1)\times m\))</span></div><div class="mscroll"><div class="mgrid" id="ar-H"></div></div></div>
+   <div><div class="mlabel"><span data-l="zh">\(Q_{m+1}\)（\(8\times(m+1)\)，第 \(j\) 行 = \(q_j\)）</span><span data-l="en">\(Q_{m+1}\) (\(8\times(m+1)\), column \(j\) = \(q_j\))</span></div><div class="mscroll"><div class="mgrid" id="ar-Q"></div></div></div>
+  </div>
+  <div class="readout" id="ar-out" aria-live="polite"></div>
+  <div class="plots one" style="margin-top:12px"><figure class="plot"><canvas class="cv wide" id="ar-ritz" role="img" data-al="Ritz values 隨 m 變化|Ritz values as m grows"></canvas><div class="legend" id="ar-leg"></div></figure></div>
+ </div>
+ <div class="quiz">
+  <h3><span data-l="zh">自我檢測</span><span data-l="en">Self-check</span></h3>
+  <div class="q" data-answer="1"><p class="stem"><span data-l="zh">\(m\) 步 Arnoldi 後，\(AQ_m=Q_{m+1}H_m\) 中 \(H_m\) 的大小是？</span><span data-l="en">After \(m\) Arnoldi steps, what is the size of \(H_m\) in \(AQ_m=Q_{m+1}H_m\)?</span></p>
+   <div class="opts"><button class="opt">(A) \(m\times m\)</button><button class="opt">(B) \((m+1)\times m\)</button><button class="opt">(C) \(n\times m\)</button></div>
+   <div class="exp" hidden><span data-l="zh">\(AQ_m\) 是 \(n\times m\)，右邊需要 \(m+1\) 個 basis 向量（多出的 \(q_{m+1}\) 來自最後一步），所以 \(H_m\) 是 \((m+1)\times m\)。去掉最後一列才是方陣 \(\tilde H_m\)。</span><span data-l="en">\(AQ_m\) is \(n\times m\), and the right-hand side needs \(m+1\) basis vectors (the extra \(q_{m+1}\) comes from the last step), so \(H_m\) is \((m+1)\times m\). Dropping its last row gives the square \(\tilde H_m\).</span></div></div>
+  <div class="q" data-answer="0"><p class="stem"><span data-l="zh">第 \(m\) 步 Arnoldi 的工作量主要是？</span><span data-l="en">What dominates the work in Arnoldi step \(m\)?</span></p>
+   <div class="opts"><button class="opt"><span data-l="zh">(A) 一次 \(A\cdot q_m\) 加上 \(m\) 次 inner product 與 axpy，共 \(O(mn)\)</span><span data-l="en">(A) One product \(A\cdot q_m\) plus \(m\) inner products and axpys: \(O(mn)\)</span></button><button class="opt"><span data-l="zh">(B) 一次 \(O(n^3)\) 的 QR 分解</span><span data-l="en">(B) An \(O(n^3)\) QR factorization</span></button><button class="opt"><span data-l="zh">(C) 只要一次 inner product</span><span data-l="en">(C) A single inner product</span></button></div>
+   <div class="exp" hidden><span data-l="zh">新向量要對前面 \(m\) 個 \(q_i\) 做 orthogonalization，所以第 \(m\) 步是 \(O(mn)\)（加上一次 matrix-vector product），\(m\) 步總共 \(O(m^2n)\)，還要存 \(m\) 個向量。這就是 GMRES 需要 restart 的原因。</span><span data-l="en">The new vector has to be orthogonalized against \(m\) earlier \(q_i\), so step \(m\) costs \(O(mn)\) plus one matrix–vector product; \(m\) steps cost \(O(m^2n)\) and need \(m\) stored vectors. That is why GMRES gets restarted.</span></div></div>
+  <div class="q" data-answer="2"><p class="stem"><span data-l="zh">若 \(h_{m+1,m}=0\)（breakdown），代表什麼？</span><span data-l="en">What does \(h_{m+1,m}=0\) (breakdown) mean?</span></p>
+   <div class="opts"><button class="opt"><span data-l="zh">(A) 演算法失敗，要換初始向量</span><span data-l="en">(A) The algorithm failed; pick another starting vector</span></button><button class="opt"><span data-l="zh">(B) \(A\) 是 singular 矩陣</span><span data-l="en">(B) \(A\) is singular</span></button><button class="opt"><span data-l="zh">(C) \(\mathcal K_m\) 是 \(A\) 的 invariant subspace，Ritz values 就是 \(A\) 的 eigenvalue</span><span data-l="en">(C) \(\mathcal K_m\) is an invariant subspace of \(A\), and the Ritz values are eigenvalues of \(A\)</span></button></div>
+   <div class="exp" hidden><span data-l="zh">\(Aq_m\) 已完全落在 \(\mathcal K_m\) 裡，所以 \(AQ_m=Q_m\tilde H_m\) 精確成立，\(\tilde H_m\) 的 eigenvalue 就是 \(A\) 的 eigenvalue。在上面的實驗做到 \(m=n=8\)，就會看到 \(h_{9,8}\) 只剩 round-off 大小（約 \(10^{-12}\)）。</span><span data-l="en">\(Aq_m\) already lies entirely in \(\mathcal K_m\), so \(AQ_m=Q_m\tilde H_m\) holds exactly and the eigenvalues of \(\tilde H_m\) are eigenvalues of \(A\). Run the experiment above to \(m=n=8\) and you'll see \(h_{9,8}\) at round-off level (about \(10^{-12}\)).</span></div></div>
+ </div>
+</section>
+
+<!-- ============================================================ 8.5 GMRES -->
+<section class="ch" id="gmres">
+ <div class="tag">§8.5</div>
+ <h2>GMRES</h2>
+ <div class="cols" data-l="zh">
+  <div>
+   <p>GMRES（Generalized Minimum RESidual）在 \(\mathcal K_m\) 中找 residual 最小的 \(x\)。不用 ill-conditioned 的 \(K_m\)，改用 \(x=Q_mz\)；利用 \(AQ_m=Q_{m+1}H_m\) 與 \(b=\|b\|Q_{m+1}e_1\)：</p>
+   \[\min_{z}\|AQ_mz-b\|=\min_z\big\|Q_{m+1}(H_mz-\|b\|e_1)\big\|=\min_z\big\|H_mz-\|b\|e_1\big\|.\]
+   <p>\(Q_{m+1}\) 的行是 orthonormal，不改變 2-norm，所以 \(n\) 維問題變成 <span class="hl">\((m+1)\times m\) 的小 least squares 問題</span>（用 Givens rotation 做 QR），再令 \(x_m=Q_mz_m\)。</p>
+   <ul>
+    <li>Residual 不會增加：\(\mathcal K_m\subseteq\mathcal K_{m+1}\)，在更大的集合上取最小。</li>
+    <li>第 \(m\) 步成本 \(O(mn)\)，要存 \(m\) 個向量 ⇒ <b>restarted GMRES(k)</b>：每 \(k\) 步把目前的 \(x\) 當新起點，從新的 residual \(r=b-Ax\) 重建 Krylov subspace。缺點：丟掉舊資訊，收斂可能變慢甚至 stagnation。</li>
+   </ul>
+  </div>
+  <div>
+   <p><b>Polynomial view</b>：\(x_m\in\mathcal K_m\) ⇔ \(x_m=p(A)b\)，\(\deg p&lt;m\)。於是</p>
+   \[r_m=b-Ap(A)b=q(A)\,b,\qquad q(z)=1-zp(z),\ \ \deg q\le m,\ \ \boxed{q(0)=1}.\]
+   <p>GMRES 自動挑出最好的 residual polynomial \(q\)。若 \(A=V\Lambda V^{-1}\)：</p>
+   \[\frac{\|r_m\|}{\|b\|}\le\kappa(V)\min_{q(0)=1}\max_j|q(\lambda_j)|.\]
+   <p>\(q\) 必須在所有 eigenvalue 上都很小，但在 0 點等於 1。所以：eigenvalue <span class="hl">clustered 且遠離 0</span> ⇒ 快；有 eigenvalue <span class="pen">靠近 0 或包圍 0</span> ⇒ 慢。\(m=n\) 時（exact arithmetic）必定 \(r_n=0\)。</p>
+  </div>
+ </div>
+ <div class="cols" data-l="en">
+  <div>
+   <p>GMRES (Generalized Minimum RESidual) picks the \(x\in\mathcal K_m\) with the smallest residual. Instead of the ill-conditioned \(K_m\) we write \(x=Q_mz\); using \(AQ_m=Q_{m+1}H_m\) and \(b=\|b\|Q_{m+1}e_1\):</p>
+   \[\min_{z}\|AQ_mz-b\|=\min_z\big\|Q_{m+1}(H_mz-\|b\|e_1)\big\|=\min_z\big\|H_mz-\|b\|e_1\big\|.\]
+   <p>The columns of \(Q_{m+1}\) are orthonormal and preserve the 2-norm, so the \(n\)-dimensional problem becomes a <span class="hl">small \((m+1)\times m\) least squares problem</span> (solved by QR with Givens rotations), and then \(x_m=Q_mz_m\).</p>
+   <ul>
+    <li>The residual never increases: \(\mathcal K_m\subseteq\mathcal K_{m+1}\), so each step minimizes over a larger set.</li>
+    <li>Step \(m\) costs \(O(mn)\) and needs \(m\) stored vectors ⇒ <b>restarted GMRES(k)</b>: every \(k\) steps, take the current \(x\) as a fresh start and rebuild the Krylov subspace from the new residual \(r=b-Ax\). The downside: old information is thrown away, so convergence can slow down or even stagnate.</li>
+   </ul>
+  </div>
+  <div>
+   <p><b>Polynomial view</b>: \(x_m\in\mathcal K_m\) ⇔ \(x_m=p(A)b\) with \(\deg p&lt;m\). Therefore</p>
+   \[r_m=b-Ap(A)b=q(A)\,b,\qquad q(z)=1-zp(z),\ \ \deg q\le m,\ \ \boxed{q(0)=1}.\]
+   <p>GMRES automatically finds the best residual polynomial \(q\). If \(A=V\Lambda V^{-1}\):</p>
+   \[\frac{\|r_m\|}{\|b\|}\le\kappa(V)\min_{q(0)=1}\max_j|q(\lambda_j)|.\]
+   <p>\(q\) has to be small at every eigenvalue while equal to 1 at zero. Hence: eigenvalues <span class="hl">clustered away from 0</span> ⇒ fast; eigenvalues <span class="pen">near 0 or surrounding 0</span> ⇒ slow. With \(m=n\) (exact arithmetic), \(r_n=0\) is guaranteed.</p>
+  </div>
+ </div>
+ <div class="demo" id="demo-gmres">
+  <h3><span data-l="zh">實驗 1：residual history 與 restart</span><span data-l="en">Experiment 1: residual history and restarts</span></h3>
+  <p class="hint"><span data-l="zh">「triangular」是 Example 8.4.1/8.5.1（\(n=100\)）；「Poisson」是 Example 8.5.2（\(d=50\)，\(n=2500\)，以 matrix-free 5-point stencil 計算）。紅色：直接用 Krylov matrix \(K_m\) 解 least squares（不穩定）。</span><span data-l="en">"Triangular" is Example 8.4.1/8.5.1 (\(n=100\)); "Poisson" is Example 8.5.2 (\(d=50\), \(n=2500\), applied matrix-free with the 5-point stencil). Red: least squares solved directly with the Krylov matrix \(K_m\) (unstable).</span></p>
+  <div class="controls">
+   <div class="ctl"><label for="gm-prob"><span data-l="zh">測試矩陣</span><span data-l="en">Test matrix</span></label><select id="gm-prob"><option value="tri" data-zh="triangular，n = 100（λ = 11…110）" data-en="triangular, n = 100 (λ = 11…110)">triangular</option><option value="poi" data-zh="Poisson，d = 50（n = 2500）" data-en="Poisson, d = 50 (n = 2500)">Poisson</option></select></div>
+   <div class="ctl"><label for="gm-k">Restarted GMRES(\(k\))<span data-l="zh">：</span><span data-l="en">: </span><output id="gm-k-o"></output></label><input type="range" id="gm-k" min="5" max="60" step="5" value="20"></div>
+   <label class="check"><input type="checkbox" id="gm-kry" checked> <span data-l="zh">顯示 Krylov matrix 版本</span><span data-l="en">Show the Krylov-matrix version</span></label>
+  </div>
+  <div class="plots one"><figure class="plot"><canvas class="cv wide" id="gm-res" role="img" data-al="GMRES residual history|GMRES residual history"></canvas><div class="legend" id="gm-leg"></div></figure></div>
+  <div class="readout" id="gm-out" aria-live="polite"></div>
+ </div>
+ <div class="demo" id="demo-poly">
+  <h3><span data-l="zh">實驗 2：residual polynomial \(q_m(z)\)</span><span data-l="en">Experiment 2: the residual polynomial \(q_m(z)\)</span></h3>
+  <p class="hint"><span data-l="zh">\(A=\mathrm{diag}(\lambda_1,\dots,\lambda_{30})\)，\(b=\mathbf 1\)。藍點是 eigenvalue。GMRES 的 \(q_m\) 要在藍點上盡量小，同時 \(q_m(0)=1\)（紅點）。拉 \(m\) 看它怎麼「壓」eigenvalue。</span><span data-l="en">\(A=\mathrm{diag}(\lambda_1,\dots,\lambda_{30})\), \(b=\mathbf 1\). The blue dots are the eigenvalues. GMRES's \(q_m\) must be as small as possible at the blue dots while keeping \(q_m(0)=1\) (red dot). Drag \(m\) and watch it squeeze the eigenvalues.</span></p>
+  <div class="controls">
+   <div class="ctl"><label for="po-set"><span data-l="zh">Eigenvalue 分布</span><span data-l="en">Eigenvalue distribution</span></label><select id="po-set">
+    <option value="uni" data-zh="均勻分布於 [1, 10]" data-en="uniform on [1, 10]">[1, 10]</option><option value="clu" data-zh="clustered 在 5 附近" data-en="clustered near 5">5</option><option value="two" data-zh="兩群：[1, 2] ∪ [8, 9]" data-en="two clusters: [1, 2] ∪ [8, 9]">[1, 2] ∪ [8, 9]</option>
+    <option value="near0" data-zh="一個靠近 0：0.05 與 [1, 10]" data-en="one near 0: 0.05 plus [1, 10]">0.05</option><option value="indef" data-zh="包圍 0：[−5, −1] ∪ [1, 5]" data-en="surrounding 0: [−5, −1] ∪ [1, 5]">[−5, −1] ∪ [1, 5]</option></select></div>
+   <div class="ctl"><label for="po-m"><span data-l="zh">次數 \(m\)：</span><span data-l="en">Degree \(m\): </span><output id="po-m-o"></output></label><input type="range" id="po-m" min="0" max="16" step="1" value="3"></div>
+  </div>
+  <div class="plots one"><figure class="plot"><canvas class="cv wide" id="po-cv" role="img" data-al="Residual polynomial 圖|Plot of the residual polynomial"></canvas><div class="legend" id="po-leg"></div></figure></div>
+  <div class="readout" id="po-out" aria-live="polite"></div>
+ </div>
+ <div class="quiz">
+  <h3><span data-l="zh">自我檢測</span><span data-l="en">Self-check</span></h3>
+  <div class="q" data-answer="1"><p class="stem"><span data-l="zh">為什麼 GMRES 的 residual \(\|r_m\|\) 不會隨 \(m\) 增加？</span><span data-l="en">Why can the GMRES residual \(\|r_m\|\) never grow with \(m\)?</span></p>
+   <div class="opts"><button class="opt"><span data-l="zh">(A) 因為 \(Q_m\) 是 orthogonal</span><span data-l="en">(A) Because \(Q_m\) is orthogonal</span></button><button class="opt"><span data-l="zh">(B) 因為 \(\mathcal K_m\subseteq\mathcal K_{m+1}\)，在更大的集合上取最小值</span><span data-l="en">(B) Because \(\mathcal K_m\subseteq\mathcal K_{m+1}\): we minimize over a larger set</span></button><button class="opt"><span data-l="zh">(C) 因為 \(H_m\) 是 upper Hessenberg</span><span data-l="en">(C) Because \(H_m\) is upper Hessenberg</span></button></div>
+   <div class="exp" hidden><span data-l="zh">\(x_m\) 也在 \(\mathcal K_{m+1}\) 裡，所以第 \(m+1\) 步的最小值不可能比 \(\|b-Ax_m\|\) 大。（Restarted GMRES 在每個 cycle 內仍然單調，但整體已不是 \(\mathcal K_m\) 上的最佳解。）</span><span data-l="en">\(x_m\) also lies in \(\mathcal K_{m+1}\), so the minimum at step \(m+1\) cannot exceed \(\|b-Ax_m\|\). (Restarted GMRES is still monotone within each cycle, but overall it is no longer optimal over \(\mathcal K_m\).)</span></div></div>
+  <div class="q" data-answer="2"><p class="stem"><span data-l="zh">Residual polynomial \(q\) 為什麼一定滿足 \(q(0)=1\)？</span><span data-l="en">Why must the residual polynomial satisfy \(q(0)=1\)?</span></p>
+   <div class="opts"><button class="opt"><span data-l="zh">(A) 為了 normalize \(q\)</span><span data-l="en">(A) To normalize \(q\)</span></button><button class="opt"><span data-l="zh">(B) 因為 \(A\) 可逆</span><span data-l="en">(B) Because \(A\) is invertible</span></button><button class="opt"><span data-l="zh">(C) 因為 \(q(z)=1-zp(z)\)</span><span data-l="en">(C) Because \(q(z)=1-zp(z)\)</span></button></div>
+   <div class="exp" hidden><span data-l="zh">\(r_m=b-Ax_m=(I-Ap(A))b\)，所以 \(q(z)=1-zp(z)\)，代入 \(z=0\) 得 1。這就是 eigenvalue 靠近 0 時很難的原因：\(q\) 必須在 0 附近從 1 迅速掉到接近 0。</span><span data-l="en">\(r_m=b-Ax_m=(I-Ap(A))b\), so \(q(z)=1-zp(z)\) and \(q(0)=1\). That is exactly why eigenvalues near 0 are hard: \(q\) has to drop from 1 to almost 0 over a very short distance.</span></div></div>
+  <div class="q" data-answer="0"><p class="stem"><span data-l="zh">GMRES(20) 在 Poisson 例子中比完整的 GMRES 慢很多，那為什麼還要 restart？</span><span data-l="en">GMRES(20) is much slower than full GMRES on the Poisson example. So why restart at all?</span></p>
+   <div class="opts"><button class="opt"><span data-l="zh">(A) 完整 GMRES 第 \(m\) 步要 \(O(mn)\) 工作量並存 \(m\) 個向量，\(m\) 大時記憶體與時間都受不了</span><span data-l="en">(A) Full GMRES needs \(O(mn)\) work and \(m\) stored vectors at step \(m\); for large \(m\) that is too much memory and time</span></button><button class="opt"><span data-l="zh">(B) Restart 可以讓 residual 單調下降</span><span data-l="en">(B) Restarting makes the residual decrease monotonically</span></button><button class="opt"><span data-l="zh">(C) Restart 可以改善 condition number</span><span data-l="en">(C) Restarting improves the condition number</span></button></div>
+   <div class="exp" hidden><span data-l="zh">Restart 是用收斂速度換取固定的記憶體 \(O(kn)\) 與每步工作量。Symmetric 矩陣有 Lanczos 的三項遞迴，就不需要 restart（MINRES、CG）。</span><span data-l="en">Restarting trades convergence speed for a fixed memory budget \(O(kn)\) and fixed work per step. Symmetric matrices have the three-term Lanczos recurrence and need no restarts (MINRES, CG).</span></div></div>
+ </div>
+</section>
+
+<!-- ============================================================ 8.6 CG -->
+<section class="ch" id="cg">
+ <div class="tag">§8.6</div>
+ <h2><span data-l="zh">Symmetric 矩陣：Lanczos、MINRES 與 conjugate gradients</span><span data-l="en">Symmetric matrices: Lanczos, MINRES and conjugate gradients</span></h2>
+ <div class="cols" data-l="zh">
+  <div>
+   <p>\(A^*=A\) ⇒ \(\tilde H_m=Q_m^*AQ_m\) 是 symmetric 又是 upper Hessenberg ⇒ <b>tridiagonal</b>。Arnoldi 變成三項遞迴的 <b>Lanczos iteration</b>：</p>
+   \[Aq_m=h_{m-1,m}q_{m-1}+h_{mm}q_m+h_{m+1,m}q_{m+1}.\]
+   <p>每步只要 \(O(1)\) 個向量運算，<span class="hl">不需要 restart</span>。<b>MINRES</b> = symmetric 矩陣版的 GMRES（minimize \(\|b-Ax_m\|\)）。</p>
+   <p><b>Conjugate gradients (CG)</b>（\(A\) 為 SPD）：\(A=R^*R\) ⇒ \(u^*Au=\|Ru\|^2>0\)，由此定義 <b>A-norm</b> \(\|u\|_A=\sqrt{u^*Au}\)。CG 在 \(\mathcal K_m\) 上 minimize 誤差 \(\|x_m-x\|_A\)。</p>
+   <p><b>Theorem 8.6.1</b>：</p>
+   \[\frac{\|x_m-x\|_A}{\|x\|_A}\le 2\left(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\right)^m.\]
+   <p>因為 \(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}=1-2\kappa^{-1/2}+O(\kappa^{-1})\)，要達到精度 \(\varepsilon\) 約需 \(m\approx\tfrac12\sqrt\kappa\,\ln(2/\varepsilon)\)，即 <span class="hl">\(m=O(\sqrt\kappa)\)</span>。</p>
+   <p class="note">課本此處印成 \(\log(\varepsilon/2)\)，少了一個負號；正確是 \(\log(2/\varepsilon)\)，結論不變。</p>
+  </div>
+  <div>
+   <p><b>Descent method 觀點</b>（ALAFF）：\(\varphi(x)=\tfrac12x^TAx-x^Tb\)，\(\nabla\varphi=Ax-b=-r\)。\(A\) 為 SPD ⇒ \(\varphi\) 是一個碗，最低點就是 \(Ax=b\) 的解，且 \(\varphi(u)-\varphi(x)=\tfrac12\|u-x\|_A^2\)。</p>
+   <ul>
+    <li><span class="pen">Steepest descent</span>：沿 \(r\) 走；level set 是細長橢圓（\(\kappa\) 大）時會鋸齒狀前進，速率 \(\frac{\kappa-1}{\kappa+1}\)。</li>
+    <li><b>CG</b>：search direction 彼此 <b>A-conjugate</b>（\(p_i^TAp_j=0\)），\(x_m\) 是 \(\mathcal K_m\) 中最好的點；2×2 問題 2 步結束。</li>
+   </ul>
+   <div class="algo"><b>Conjugate gradients</b>：\(x_0=0,\ r_0=b,\ p_0=r_0\)<br>
+    for \(k=0,1,\dots\)<span class="ind">\(\alpha_k=r_k^Tr_k/p_k^TAp_k\)　（一次 \(A\cdot p\)）</span>
+    <span class="ind">\(x_{k+1}=x_k+\alpha_kp_k,\quad r_{k+1}=r_k-\alpha_kAp_k\)</span>
+    <span class="ind">\(\beta_k=r_{k+1}^Tr_{k+1}/r_k^Tr_k,\quad p_{k+1}=r_{k+1}+\beta_kp_k\)</span></div>
+  </div>
+ </div>
+ <div class="cols" data-l="en">
+  <div>
+   <p>\(A^*=A\) ⇒ \(\tilde H_m=Q_m^*AQ_m\) is symmetric and upper Hessenberg ⇒ <b>tridiagonal</b>. Arnoldi collapses to the three-term <b>Lanczos iteration</b>:</p>
+   \[Aq_m=h_{m-1,m}q_{m-1}+h_{mm}q_m+h_{m+1,m}q_{m+1}.\]
+   <p>Each step needs only \(O(1)\) vector operations, so <span class="hl">no restarting is needed</span>. <b>MINRES</b> is GMRES for symmetric matrices (it minimizes \(\|b-Ax_m\|\)).</p>
+   <p><b>Conjugate gradients (CG)</b> (\(A\) SPD): \(A=R^*R\) gives \(u^*Au=\|Ru\|^2>0\), which defines the <b>A-norm</b> \(\|u\|_A=\sqrt{u^*Au}\). CG minimizes the error \(\|x_m-x\|_A\) over \(\mathcal K_m\).</p>
+   <p><b>Theorem 8.6.1</b>:</p>
+   \[\frac{\|x_m-x\|_A}{\|x\|_A}\le 2\left(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\right)^m.\]
+   <p>Since \(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}=1-2\kappa^{-1/2}+O(\kappa^{-1})\), reaching accuracy \(\varepsilon\) takes about \(m\approx\tfrac12\sqrt\kappa\,\ln(2/\varepsilon)\) steps, i.e. <span class="hl">\(m=O(\sqrt\kappa)\)</span>.</p>
+   <p class="note">The textbook prints \(\log(\varepsilon/2)\) here — a dropped minus sign. The correct form is \(\log(2/\varepsilon)\); the conclusion is unchanged.</p>
+  </div>
+  <div>
+   <p><b>The descent-method view</b> (ALAFF): \(\varphi(x)=\tfrac12x^TAx-x^Tb\) has gradient \(\nabla\varphi=Ax-b=-r\). For SPD \(A\), \(\varphi\) is a bowl whose lowest point solves \(Ax=b\), and \(\varphi(u)-\varphi(x)=\tfrac12\|u-x\|_A^2\).</p>
+   <ul>
+    <li><span class="pen">Steepest descent</span> moves along \(r\); when the level sets are long thin ellipses (large \(\kappa\)) it zig-zags, with rate \(\frac{\kappa-1}{\kappa+1}\).</li>
+    <li><b>CG</b> uses search directions that are mutually <b>A-conjugate</b> (\(p_i^TAp_j=0\)); \(x_m\) is the best point in \(\mathcal K_m\), and a 2×2 problem is solved in 2 steps.</li>
+   </ul>
+   <div class="algo"><b>Conjugate gradients</b>: \(x_0=0,\ r_0=b,\ p_0=r_0\)<br>
+    for \(k=0,1,\dots\)<span class="ind">\(\alpha_k=r_k^Tr_k/p_k^TAp_k\)&ensp;(one \(A\cdot p\))</span>
+    <span class="ind">\(x_{k+1}=x_k+\alpha_kp_k,\quad r_{k+1}=r_k-\alpha_kAp_k\)</span>
+    <span class="ind">\(\beta_k=r_{k+1}^Tr_{k+1}/r_k^Tr_k,\quad p_{k+1}=r_{k+1}+\beta_kp_k\)</span></div>
+  </div>
+ </div>
+ <div class="demo" id="demo-cg2">
+  <h3><span data-l="zh">實驗 1：level set 上的 steepest descent vs CG</span><span data-l="en">Experiment 1: steepest descent vs CG on the level sets</span></h3>
+  <p class="hint"><span data-l="zh">\(\varphi(x)=\tfrac12x^TAx\)，\(A\) 的 eigenvalue 為 \(1\) 與 \(\kappa\)，最低點在原點。點圖設定起點。</span><span data-l="en">\(\varphi(x)=\tfrac12x^TAx\), where \(A\) has eigenvalues \(1\) and \(\kappa\) and the minimizer is the origin. Click the plot to choose the starting point.</span></p>
+  <div class="controls">
+   <div class="ctl"><label for="c2-k">\(\kappa\)<span data-l="zh">：</span><span data-l="en">: </span><output id="c2-k-o"></output></label><input type="range" id="c2-k" min="0" max="2.5" step="0.05" value="1.3"></div>
+   <div class="ctl"><label for="c2-th"><span data-l="zh">橢圓旋轉角：</span><span data-l="en">Rotation of the ellipses: </span><output id="c2-th-o"></output></label><input type="range" id="c2-th" min="0" max="180" step="1" value="25"></div>
+  </div>
+  <div class="plots one"><figure class="plot"><canvas class="cv wide click" id="c2-cv" role="img" data-al="Level sets 與兩種方法的路徑|Level sets and the paths of both methods"></canvas><div class="legend" id="c2-leg"></div></figure></div>
+  <div class="readout" id="c2-out" aria-live="polite"></div>
+ </div>
+ <div class="demo" id="demo-cgn">
+  <h3><span data-l="zh">實驗 2：\(n=200\) 的 SPD 系統：CG 與 error bound</span><span data-l="en">Experiment 2: an \(n=200\) SPD system — CG versus the error bound</span></h3>
+  <p class="hint"><span data-l="zh">\(A=Q\,\mathrm{diag}(\lambda)\,Q^T\)，eigenvalue 取 \([1,\kappa]\) 上的 Chebyshev 點（同講義 Example 8.6.1 的作法），\(x=(1,\dots,n)/n\)，\(b=Ax\)。</span><span data-l="en">\(A=Q\,\mathrm{diag}(\lambda)\,Q^T\) with eigenvalues at the Chebyshev points of \([1,\kappa]\) (as in Example 8.6.1 of the notes), \(x=(1,\dots,n)/n\), \(b=Ax\).</span></p>
+  <div class="controls">
+   <div class="ctl"><label for="cn-k">\(\kappa\)<span data-l="zh">：</span><span data-l="en">: </span><output id="cn-k-o"></output></label><input type="range" id="cn-k" min="1" max="5" step="0.25" value="3"></div>
+   <label class="check"><input type="checkbox" id="cn-sd" checked> <span data-l="zh">也畫 steepest descent</span><span data-l="en">Also show steepest descent</span></label>
+  </div>
+  <div class="plots one"><figure class="plot"><canvas class="cv wide" id="cn-cv" role="img" data-al="CG 的 A-norm 誤差與理論 bound|CG A-norm error and the theoretical bound"></canvas><div class="legend" id="cn-leg"></div></figure></div>
+  <div class="readout" id="cn-out" aria-live="polite"></div>
+ </div>
+ <div class="quiz">
+  <h3><span data-l="zh">自我檢測</span><span data-l="en">Self-check</span></h3>
+  <div class="q" data-answer="1"><p class="stem"><span data-l="zh">\(\kappa=10^4\) 時，Theorem 8.6.1 的每步縮小率是多少？</span><span data-l="en">For \(\kappa=10^4\), what is the per-step factor in Theorem 8.6.1?</span></p>
+   <div class="opts"><button class="opt">(A) \(9/11\approx0.818\)</button><button class="opt">(B) \(99/101\approx0.980\)</button><button class="opt">(C) \(0.9999\)</button></div>
+   <div class="exp" hidden><span data-l="zh">\(\sqrt\kappa=100\)，\((100-1)/(100+1)=99/101\)。100 步後 bound 只剩 \(2\cdot0.98^{100}\approx0.27\)；而 \(\kappa=10^2\) 時是 \(2\cdot(9/11)^{100}\approx4\times10^{-9}\)。(C) 是 steepest descent 的 \((\kappa-1)/(\kappa+1)\)。</span><span data-l="en">\(\sqrt\kappa=100\), so \((100-1)/(100+1)=99/101\). After 100 steps the bound is still \(2\cdot0.98^{100}\approx0.27\), whereas for \(\kappa=10^2\) it is \(2\cdot(9/11)^{100}\approx4\times10^{-9}\). Option (C) is the steepest-descent factor \((\kappa-1)/(\kappa+1)\).</span></div></div>
+  <div class="q" data-answer="0"><p class="stem"><span data-l="zh">\(\kappa\) 變成 100 倍，CG 需要的迭代次數大約變成幾倍？</span><span data-l="en">If \(\kappa\) grows by a factor of 100, roughly how many more CG iterations are needed?</span></p>
+   <div class="opts"><button class="opt"><span data-l="zh">(A) 10 倍</span><span data-l="en">(A) 10 times as many</span></button><button class="opt"><span data-l="zh">(B) 100 倍</span><span data-l="en">(B) 100 times as many</span></button><button class="opt"><span data-l="zh">(C) 不變</span><span data-l="en">(C) The same number</span></button></div>
+   <div class="exp" hidden><span data-l="zh">\(m=O(\sqrt\kappa)\)，\(\sqrt{100}=10\)。Steepest descent 則是 \(O(\kappa)\)，會變 100 倍。</span><span data-l="en">\(m=O(\sqrt\kappa)\) and \(\sqrt{100}=10\). Steepest descent needs \(O(\kappa)\) iterations, so it would take 100 times as many.</span></div></div>
+  <div class="q" data-answer="2"><p class="stem"><span data-l="zh">CG 和 MINRES 都用 Lanczos，差別在哪？</span><span data-l="en">CG and MINRES both build on Lanczos. What is the difference?</span></p>
+   <div class="opts"><button class="opt"><span data-l="zh">(A) CG 需要存全部的 \(q_j\)</span><span data-l="en">(A) CG has to store all the \(q_j\)</span></button><button class="opt"><span data-l="zh">(B) MINRES 只能用在 SPD</span><span data-l="en">(B) MINRES only works for SPD matrices</span></button><button class="opt"><span data-l="zh">(C) CG minimize \(\|x_m-x\|_A\)（需 SPD）；MINRES minimize \(\|b-Ax_m\|_2\)（symmetric 即可，可以 indefinite）</span><span data-l="en">(C) CG minimizes \(\|x_m-x\|_A\) (needs SPD); MINRES minimizes \(\|b-Ax_m\|_2\) (symmetric is enough, indefinite is fine)</span></button></div>
+   <div class="exp" hidden><span data-l="zh">兩者都是短遞迴、每步一次 matrix-vector product。A-norm 要 \(A\) positive definite 才是 norm，所以 CG 需要 SPD；MINRES 可用於 symmetric indefinite 矩陣。</span><span data-l="en">Both use short recurrences with one matrix–vector product per step. The A-norm is a norm only when \(A\) is positive definite, so CG needs SPD; MINRES handles symmetric indefinite matrices.</span></div></div>
+ </div>
+</section>
+
+<!-- ============================================================ 8.7 matrix-free -->
+<section class="ch" id="matrix-free">
+ <div class="tag">§8.7</div>
+ <h2><span data-l="zh">Matrix-free iterations：image deblurring</span><span data-l="en">Matrix-free iterations: deblurring an image</span></h2>
+ <div class="cols" data-l="zh">
+  <div>
+   <p><b>Linear transformation</b>：\(f(x+y)=f(x)+f(y)\)、\(f(\alpha x)=\alpha f(x)\)。有限維空間之間的每個 linear transformation 都是一個 matrix-vector product。</p>
+   <p class="note">只要提供計算 linear transformation 的程式碼，Krylov methods 就能「反轉」它，即使它的矩陣從未被寫出來。</p>
+   <p><b>Blur</b>：\(B\) 是 \(m\times m\) tridiagonal 矩陣，對角線 \(\tfrac12\)、兩旁 \(\tfrac14\)。\(BX\) 把每個像素和上下鄰居做加權平均（垂直 blur），\(XC\) 做水平 blur（\(C\) 結構相同，大小 \(n\times n\)）：</p>
+   \[\mathrm{blur}(X)=B^kXC^k.\]
+   <p>算 \(Bx\) 不需要形成 \(B\)：\(y_i=\tfrac14x_{i-1}+\tfrac12x_i+\tfrac14x_{i+1}\)，dummy values \(x_0=x_{m+1}=0\)（邊緣因此變暗）。</p>
+  </div>
+  <div>
+   <p><b>Deblurring</b>：令 \(\mathrm{vec}(X)\) 把 \(m\times n\) 影像的各行疊成 \(mn\) 維向量，\(\mathrm{unvec}\) 則反過來。Blur 是 linear transformation，所以存在 \(mn\times mn\) 的矩陣 \(A\)（一個 Kronecker product）：</p>
+   \[A\,\mathrm{vec}(X)=\mathrm{vec}(Z),\qquad A=(C^k)^T\otimes B^k.\]
+   <p>1024×768 的照片 \(mn=786\,432\)，\(A\) 有 \(786\,432^2\approx6.2\times10^{11}\) 個元素，存不下，更不可能求逆。但是</p>
+   \[\forall u:\quad Au\equiv\mathrm{vec}\big(B^k\cdot\mathrm{unvec}(u)\cdot C^k\big)\]
+   <p>很便宜，而 <span class="hl">GMRES 只需要 \(A\cdot u\)</span>。注意 \(\kappa(B^k)=\kappa(B)^k\) 非常大：residual 很小，誤差卻可能不小（ringing）。</p>
+  </div>
+ </div>
+ <div class="cols" data-l="en">
+  <div>
+   <p><b>Linear transformations</b>: \(f(x+y)=f(x)+f(y)\) and \(f(\alpha x)=\alpha f(x)\). Every linear transformation between finite-dimensional spaces is a matrix–vector product.</p>
+   <p class="note">Give a Krylov method code that applies a linear transformation and it can invert that transformation — even if its matrix is never written down.</p>
+   <p><b>Blur</b>: \(B\) is the \(m\times m\) tridiagonal matrix with \(\tfrac12\) on the diagonal and \(\tfrac14\) next to it. \(BX\) replaces each pixel by a weighted average of itself and its vertical neighbours (vertical blur); \(XC\) does the same horizontally (\(C\) has the same structure, size \(n\times n\)):</p>
+   \[\mathrm{blur}(X)=B^kXC^k.\]
+   <p>Computing \(Bx\) does not require \(B\): \(y_i=\tfrac14x_{i-1}+\tfrac12x_i+\tfrac14x_{i+1}\) with dummy values \(x_0=x_{m+1}=0\) (which is why the edges darken).</p>
+  </div>
+  <div>
+   <p><b>Deblurring</b>: let \(\mathrm{vec}(X)\) stack the columns of an \(m\times n\) image into a vector of length \(mn\), and let \(\mathrm{unvec}\) undo it. Blur is a linear transformation, so there is an \(mn\times mn\) matrix \(A\) — a Kronecker product — with</p>
+   \[A\,\mathrm{vec}(X)=\mathrm{vec}(Z),\qquad A=(C^k)^T\otimes B^k.\]
+   <p>For a 1024×768 photo, \(mn=786\,432\) and \(A\) has \(786\,432^2\approx6.2\times10^{11}\) entries: impossible to store, let alone invert. But</p>
+   \[\forall u:\quad Au\equiv\mathrm{vec}\big(B^k\cdot\mathrm{unvec}(u)\cdot C^k\big)\]
+   <p>is cheap, and <span class="hl">GMRES only ever needs \(A\cdot u\)</span>. Beware: \(\kappa(B^k)=\kappa(B)^k\) is enormous, so a tiny residual can still leave a sizeable error (ringing).</p>
+  </div>
+ </div>
+ <div class="demo" id="demo-vec">
+  <h3><span data-l="zh">實驗 1：3 × 2 的 vec / unvec 與矩陣 \(A\)</span><span data-l="en">Experiment 1: vec / unvec for a 3 × 2 image, and the matrix \(A\)</span></h3>
+  <p class="hint"><span data-l="zh">\(k=1\)，\(B\) 是 3×3、\(C\) 是 2×2。vec 先疊第一行（黃），再疊第二行（藍）。</span><span data-l="en">\(k=1\), so \(B\) is 3×3 and \(C\) is 2×2. vec stacks the first column (yellow), then the second (blue).</span></p>
+  <div class="btns" style="margin-bottom:6px"><button class="btn primary" id="vec-go">vec</button><button class="btn" id="vec-rand"><span data-l="zh">隨機 \(X\)，驗證 \(A\,\mathrm{vec}(X)=\mathrm{vec}(BXC)\)</span><span data-l="en">Random \(X\): check \(A\,\mathrm{vec}(X)=\mathrm{vec}(BXC)\)</span></button></div>
+  <div class="armat">
+   <div class="vstage" id="vec-stage" data-al="vec 與 unvec 動畫|vec and unvec animation"></div>
+   <div><div class="mlabel"><span data-l="zh">\(A=\tfrac1{16}\times\)（由 Kronecker product \(C^T\otimes B\) 即時算出）</span><span data-l="en">\(A=\tfrac1{16}\times\) (computed live as the Kronecker product \(C^T\otimes B\))</span></div><table class="ktab" id="vec-A"></table>
+    <div class="mlabel" style="margin-top:8px">\(=\begin{bmatrix}\tfrac12B&\tfrac14B\\\tfrac14B&\tfrac12B\end{bmatrix}=C^T\otimes B\)</div></div>
+  </div>
+  <div class="readout" id="vec-out" aria-live="polite"></div>
+ </div>
+ <div class="demo" id="demo-cost">
+  <h3><span data-l="zh">成本：存 \(A\) vs 做一次 blur</span><span data-l="en">Cost: storing \(A\) vs one blur</span></h3>
+  <div class="cost">
+   <div class="ctl"><label for="co-m"><span data-l="zh">高 \(m\)</span><span data-l="en">Height \(m\)</span></label><input type="number" id="co-m" value="1024" min="1"></div>
+   <div class="ctl"><label for="co-n"><span data-l="zh">寬 \(n\)</span><span data-l="en">Width \(n\)</span></label><input type="number" id="co-n" value="768" min="1"></div>
+   <div class="ctl"><label for="co-k">\(k\)</label><input type="number" id="co-k" value="12" min="1"></div>
+  </div>
+  <div class="tscroll" style="margin-top:10px"><table class="t" id="co-t"></table></div>
+ </div>
+ <div class="demo" id="demo-deblur">
+  <h3><span data-l="zh">實驗 2：matrix-free GMRES deblurring</span><span data-l="en">Experiment 2: matrix-free GMRES deblurring</span></h3>
+  <p class="hint"><span data-l="zh">60×80 的測試影像。先用 \(B^kXC^k\) blur，再對 \(T(x)=\mathrm{vec}(\mathrm{blur}(\mathrm{unvec}(x)))\) 跑 GMRES(50)，起始值取 blur 後的影像。\(A\)（\(4800\times4800\)）從頭到尾沒有被形成。</span><span data-l="en">A 60×80 test image is blurred with \(B^kXC^k\); then GMRES(50) runs on \(T(x)=\mathrm{vec}(\mathrm{blur}(\mathrm{unvec}(x)))\), starting from the blurred image. The \(4800\times4800\) matrix \(A\) is never formed.</span></p>
+  <div class="controls">
+   <div class="ctl"><label for="db-k"><span data-l="zh">Blur 程度 \(k\)：</span><span data-l="en">Amount of blur \(k\): </span><output id="db-k-o"></output></label><input type="range" id="db-k" min="1" max="12" step="1" value="8"></div>
+   <div class="btns"><button class="btn" id="db-step"><span data-l="zh">GMRES 一步</span><span data-l="en">One GMRES step</span></button><button class="btn primary" id="db-run"><span data-l="zh">執行到收斂</span><span data-l="en">Run to convergence</span></button><button class="btn" id="db-reset"><span data-l="zh">重設</span><span data-l="en">Reset</span></button></div>
+  </div>
+  <div class="imgs">
+   <figure><canvas id="db-x" width="80" height="60" role="img" data-al="原始影像|Original image"></canvas><figcaption class="muted"><span data-l="zh">原圖 \(X\)</span><span data-l="en">Original \(X\)</span></figcaption></figure>
+   <figure><canvas id="db-z" width="80" height="60" role="img" data-al="Blur 後的影像|Blurred image"></canvas><figcaption class="muted"><span data-l="zh">Blur 後 \(Z=B^kXC^k\)（已知）</span><span data-l="en">Blurred \(Z=B^kXC^k\) (given)</span></figcaption></figure>
+   <figure><canvas id="db-y" width="80" height="60" role="img" data-al="GMRES 還原的影像|Image restored by GMRES"></canvas><figcaption class="muted"><span data-l="zh">GMRES 還原 \(Y\)</span><span data-l="en">GMRES restoration \(Y\)</span></figcaption></figure>
+  </div>
+  <div class="plots one" style="margin-top:10px"><figure class="plot"><canvas class="cv wide" id="db-cv" role="img" data-al="Deblurring 的 residual 與誤差歷史|Residual and error history of the deblurring"></canvas><div class="legend" id="db-leg"></div></figure></div>
+  <div class="readout" id="db-out" aria-live="polite"></div>
+ </div>
+ <div class="quiz">
+  <h3><span data-l="zh">自我檢測</span><span data-l="en">Self-check</span></h3>
+  <div class="q" data-answer="1"><p class="stem"><span data-l="zh">3×2 影像、\(k=1\) 時，\(A\) 的大小是？</span><span data-l="en">For a 3×2 image with \(k=1\), what size is \(A\)?</span></p>
+   <div class="opts"><button class="opt">(A) 3×2</button><button class="opt">(B) 6×6</button><button class="opt"><span data-l="zh">(C) 3×3 與 2×2 兩個矩陣</span><span data-l="en">(C) Two matrices, 3×3 and 2×2</span></button></div>
+   <div class="exp" hidden><span data-l="zh">未知數是 \(mn=6\) 個像素，\(A\) 是 \(mn\times mn=6\times6\)。\(B\)（3×3）與 \(C\)（2×2）是用來<b>計算</b> \(Au\) 的零件：\(A=C^T\otimes B\)。</span><span data-l="en">There are \(mn=6\) unknown pixels, so \(A\) is \(mn\times mn=6\times6\). \(B\) (3×3) and \(C\) (2×2) are the ingredients for <b>computing</b> \(Au\): \(A=C^T\otimes B\).</span></div></div>
+  <div class="q" data-answer="2"><p class="stem"><span data-l="zh">GMRES 對 \(A\) 的唯一要求是？</span><span data-l="en">What is the only thing GMRES needs from \(A\)?</span></p>
+   <div class="opts"><button class="opt"><span data-l="zh">(A) 能存成 sparse 格式</span><span data-l="en">(A) That it can be stored in a sparse format</span></button><button class="opt"><span data-l="zh">(B) 能做 LU 分解</span><span data-l="en">(B) That it has an LU factorization</span></button><button class="opt"><span data-l="zh">(C) 能計算 \(u\mapsto Au\)</span><span data-l="en">(C) A way to compute \(u\mapsto Au\)</span></button></div>
+   <div class="exp" hidden><span data-l="zh">Arnoldi iteration 每步只用一次 \(Aq_m\)，所以只要一個函式（這裡是 unvec → blur → vec）。這就是 matrix-free。</span><span data-l="en">Each Arnoldi step touches \(A\) only once, in \(Aq_m\), so a function is enough (here: unvec → blur → vec). That is what matrix-free means.</span></div></div>
+  <div class="q" data-answer="0"><p class="stem"><span data-l="zh">Residual 已降到 \(10^{-5}\)，還原影像仍有明顯 ringing，最主要的原因是？</span><span data-l="en">The residual is down to \(10^{-5}\), yet the restored image still shows clear ringing. What is the main reason?</span></p>
+   <div class="opts"><button class="opt"><span data-l="zh">(A) \(\kappa(A)=\kappa(B)^k\kappa(C)^k\) 極大：residual 小不代表誤差小</span><span data-l="en">(A) \(\kappa(A)=\kappa(B)^k\kappa(C)^k\) is huge: a small residual does not mean a small error</span></button><button class="opt"><span data-l="zh">(B) GMRES 沒有收斂</span><span data-l="en">(B) GMRES has not converged</span></button><button class="opt"><span data-l="zh">(C) vec 的順序錯了</span><span data-l="en">(C) vec used the wrong ordering</span></button></div>
+   <div class="exp" hidden><span data-l="zh">\(\|x-x_m\|/\|x\|\le\kappa(A)\,\|r_m\|/\|b\|\)。講義例子 \(m=120\) 時 \(\kappa(B)\approx5933\)，\(\kappa(B^{12})=\kappa(B)^{12}\)：天文數字。Blur 越強（\(k\) 越大）越難還原。</span><span data-l="en">\(\|x-x_m\|/\|x\|\le\kappa(A)\,\|r_m\|/\|b\|\). In the notes' example (\(m=120\)), \(\kappa(B)\approx5933\) and \(\kappa(B^{12})=\kappa(B)^{12}\) — an astronomical number. The stronger the blur (larger \(k\)), the harder it is to undo.</span></div></div>
+ </div>
+</section>
+
+<!-- ============================================================ 8.8 -->
+<section class="ch" id="precond">
+ <div class="tag">§8.8</div>
+ <h2>Preconditioning</h2>
+ <div class="cols" data-l="zh">
+  <div>
+   <p>收斂速度取決於 condition number 與 eigenvalue 的分布。把 \(Ax=b\) 換成等價的</p>
+   \[(M^{-1}A)\,x=M^{-1}b,\]
+   <p>目標：\(M^{-1}A\approx I\)，也就是 <span class="hl">preconditioner \(M\approx A\)</span>；限制：解 \(My=u\) 要<b>便宜</b>。</p>
+   <div class="algo"><b>在 Krylov method 內部計算 \(y=M^{-1}Av\)</b><span class="ind">\(u=Av\)</span><span class="ind">解 \(My=u\)　<span class="pen">（不要形成 \(M^{-1}\)）</span></span></div>
+  </div>
+  <div>
+   <ul>
+    <li><b>Jacobi</b>：\(M=\mathrm{diag}(A)\)，最便宜。</li>
+    <li><b>Incomplete LU (ILU)</b>：Gaussian elimination 但<span class="pen">禁止 fill-in</span>，只保留 \(A\) 的 sparsity pattern。FNC Example 8.8.1：GMRES 約 300 步 → 約 78 步。</li>
+    <li><b>SPD</b>：\(M=R^TR\)，解 \((R^{-T}AR^{-1})(Rx)=R^{-T}b\)，仍是 SPD，可以用 CG（PCG）。\(R\) 取自 <b>incomplete Cholesky</b>：MINRES 約 345 → 約 85 步（Example 8.8.2）。</li>
+    <li>好的 \(M\) 讓 \(M^{-1}A\) 的 eigenvalue <span class="hl">clustered 在 1 附近</span>，正是 GMRES polynomial view 喜歡的情形。</li>
+   </ul>
+  </div>
+ </div>
+ <div class="cols" data-l="en">
+  <div>
+   <p>Convergence depends on the condition number and on how the eigenvalues are distributed. So replace \(Ax=b\) by the equivalent system</p>
+   \[(M^{-1}A)\,x=M^{-1}b,\]
+   <p>Goal: \(M^{-1}A\approx I\), i.e. a <span class="hl">preconditioner \(M\approx A\)</span>. Constraint: solving \(My=u\) must be <b>cheap</b>.</p>
+   <div class="algo"><b>Computing \(y=M^{-1}Av\) inside a Krylov method</b><span class="ind">\(u=Av\)</span><span class="ind">solve \(My=u\)&ensp;<span class="pen">(never form \(M^{-1}\))</span></span></div>
+  </div>
+  <div>
+   <ul>
+    <li><b>Jacobi</b>: \(M=\mathrm{diag}(A)\), the cheapest choice.</li>
+    <li><b>Incomplete LU (ILU)</b>: Gaussian elimination that <span class="pen">forbids fill-in</span>, keeping only the sparsity pattern of \(A\). FNC Example 8.8.1: GMRES drops from about 300 to about 78 iterations.</li>
+    <li><b>SPD</b>: with \(M=R^TR\), solve \((R^{-T}AR^{-1})(Rx)=R^{-T}b\), which is still SPD, so CG applies (PCG). Take \(R\) from an <b>incomplete Cholesky</b> factorization: MINRES drops from about 345 to about 85 iterations (Example 8.8.2).</li>
+    <li>A good \(M\) leaves the eigenvalues of \(M^{-1}A\) <span class="hl">clustered near 1</span> — exactly what the GMRES polynomial view likes.</li>
+   </ul>
+  </div>
+ </div>
+ <div class="demo" id="demo-pre">
+  <h3><span data-l="zh">實驗：Jacobi 與 IC(0) preconditioner</span><span data-l="en">Experiment: Jacobi and IC(0) preconditioners</span></h3>
+  <p class="hint"><span data-l="zh">Diffusion 方程 \(-\nabla\cdot(a\nabla u)=1\) 的 5-point 離散（\(d\times d\) 網格）。IC(0) 是 zero fill-in 的 incomplete Cholesky。上圖：eigenvalue（\(d=16\)，對數座標）；下圖：residual history。</span><span data-l="en">5-point discretization of the diffusion equation \(-\nabla\cdot(a\nabla u)=1\) on a \(d\times d\) grid. IC(0) is incomplete Cholesky with zero fill-in. Top: eigenvalues (\(d=16\), log scale); bottom: residual histories.</span></p>
+  <div class="controls">
+   <div class="ctl"><label for="pr-prob"><span data-l="zh">係數 \(a(x,y)\)</span><span data-l="en">Coefficient \(a(x,y)\)</span></label><select id="pr-prob"><option value="jump" data-zh="係數跳躍：中央方塊 a = 100，其他 a = 1" data-en="jump: a = 100 in the central square, a = 1 elsewhere">jump</option><option value="const" data-zh="常係數 a = 1（標準 Poisson）" data-en="constant a = 1 (standard Poisson)">constant</option></select></div>
+   <div class="ctl"><label for="pr-d"><span data-l="zh">網格 \(d\)（residual 圖）</span><span data-l="en">Grid size \(d\) (residual plot)</span></label><select id="pr-d"><option value="16">16 (n = 256)</option><option value="32" selected>32 (n = 1024)</option><option value="48">48 (n = 2304)</option></select></div>
+   <div class="ctl"><span class="lab"><span data-l="zh">方法</span><span data-l="en">Method</span></span><div class="seg" id="pr-meth" role="group" data-al="方法|Method"><button class="btn" data-m="cg" aria-pressed="true">CG</button><button class="btn" data-m="gmres" aria-pressed="false">GMRES</button></div></div>
+  </div>
+  <div class="plots one"><figure class="plot"><canvas class="cv wide" id="pr-spec" role="img" data-al="Preconditioning 前後的 eigenvalue 分布|Eigenvalues before and after preconditioning"></canvas><div class="legend" id="pr-leg1"></div></figure></div>
+  <div class="plots one" style="margin-top:12px"><figure class="plot"><canvas class="cv wide" id="pr-res" role="img" data-al="Preconditioning 前後的 residual history|Residual histories with and without preconditioning"></canvas><div class="legend" id="pr-leg2"></div></figure></div>
+  <div class="readout" id="pr-out" aria-live="polite"></div>
+ </div>
+ <div class="quiz">
+  <h3><span data-l="zh">自我檢測</span><span data-l="en">Self-check</span></h3>
+  <div class="q" data-answer="2"><p class="stem"><span data-l="zh">為什麼 \(M=A\) 不是好的 preconditioner？</span><span data-l="en">Why is \(M=A\) a bad preconditioner?</span></p>
+   <div class="opts"><button class="opt"><span data-l="zh">(A) 因為 \(M^{-1}A=I\) 會讓 Krylov method 失敗</span><span data-l="en">(A) \(M^{-1}A=I\) breaks the Krylov method</span></button><button class="opt"><span data-l="zh">(B) 因為 \(A\) 不一定 symmetric</span><span data-l="en">(B) \(A\) need not be symmetric</span></button><button class="opt"><span data-l="zh">(C) 因為解 \(My=u\) 和原問題一樣難</span><span data-l="en">(C) Solving \(My=u\) is as hard as the original problem</span></button></div>
+   <div class="exp" hidden><span data-l="zh">\(M=A\) 時一步就收斂，但那一步要解 \(Ay=u\)：等於沒有省事。另一極端 \(M=I\) 很便宜卻沒有效果。好的 \(M\) 在兩者之間取捨。</span><span data-l="en">With \(M=A\) the iteration converges in one step, but that step requires solving \(Ay=u\) — nothing gained. At the other extreme, \(M=I\) is free but does nothing. A good \(M\) sits somewhere in between.</span></div></div>
+  <div class="q" data-answer="0"><p class="stem"><span data-l="zh">在常係數 Poisson 問題上，Jacobi preconditioner 為什麼完全沒有效果？</span><span data-l="en">Why does the Jacobi preconditioner do nothing for the constant-coefficient Poisson problem?</span></p>
+   <div class="opts"><button class="opt"><span data-l="zh">(A) 因為 \(\mathrm{diag}(A)=4I\)，\(M^{-1}A=A/4\) 只是縮放</span><span data-l="en">(A) \(\mathrm{diag}(A)=4I\), so \(M^{-1}A=A/4\) is just a rescaling</span></button><button class="opt"><span data-l="zh">(B) 因為 Poisson 矩陣不是 SPD</span><span data-l="en">(B) The Poisson matrix is not SPD</span></button><button class="opt"><span data-l="zh">(C) 因為 Jacobi 只能用在 GMRES</span><span data-l="en">(C) Jacobi only works with GMRES</span></button></div>
+   <div class="exp" hidden><span data-l="zh">縮放不改變 eigenvalue 的相對分布與 condition number，所以迭代次數不變。在實驗中切到「常係數」就能看到兩條曲線重疊；係數跳躍時對角線變化很大，Jacobi 才有幫助。</span><span data-l="en">Rescaling changes neither the relative spread of the eigenvalues nor the condition number, so the iteration count stays the same. Switch the experiment to "constant" and the two curves coincide; with the coefficient jump the diagonal varies a lot, and then Jacobi does help.</span></div></div>
+  <div class="q" data-answer="1"><p class="stem"><span data-l="zh">Incomplete Cholesky IC(0) 的「incomplete」是指？</span><span data-l="en">What makes IC(0) "incomplete"?</span></p>
+   <div class="opts"><button class="opt"><span data-l="zh">(A) 只分解矩陣的一半</span><span data-l="en">(A) Only half of the matrix is factored</span></button><button class="opt"><span data-l="zh">(B) 消去時只保留 \(A\) 原本的非零位置，捨棄所有 fill-in，所以 \(LL^T\neq A\)</span><span data-l="en">(B) Elimination keeps only the original nonzero positions of \(A\) and discards all fill-in, so \(LL^T\neq A\)</span></button><button class="opt"><span data-l="zh">(C) 只做到一半的列就停止</span><span data-l="en">(C) It stops halfway through the rows</span></button></div>
+   <div class="exp" hidden><span data-l="zh">捨棄 fill-in 讓 \(L\) 和 \(A\) 一樣 sparse，解 \(LL^Ty=u\) 只要 \(O(\mathrm{nnz})\)。代價是 \(LL^T\) 只是近似 \(A\)（FNC 的 ILU 例子 \(\|A-LU\|=1.52\)）。</span><span data-l="en">Dropping fill-in keeps \(L\) as sparse as \(A\), so solving \(LL^Ty=u\) costs only \(O(\mathrm{nnz})\). The price is that \(LL^T\) only approximates \(A\) (in FNC's ILU example, \(\|A-LU\|=1.52\)).</span></div></div>
+ </div>
+</section>
+
+<!-- ============================================================ summary -->
+<section class="ch" id="summary">
+ <div class="tag"><span data-l="zh">總整理</span><span data-l="en">Summary</span></div>
+ <h2><span data-l="zh">Krylov methods 一覽</span><span data-l="en">Krylov methods at a glance</span></h2>
+ <div class="tscroll"><table class="t sum">
+  <thead><tr><th><span data-l="zh">方法</span><span data-l="en">Method</span></th><th><span data-l="zh">矩陣類型</span><span data-l="en">Matrix type</span></th><th><span data-l="zh">求什麼／minimize 什麼</span><span data-l="en">Finds / minimizes</span></th><th><span data-l="zh">每步成本</span><span data-l="en">Cost per step</span></th><th><span data-l="zh">儲存</span><span data-l="en">Storage</span></th></tr></thead>
+  <tbody>
+   <tr><td>Power iteration</td><td><span data-l="zh">任意，\(|\lambda_1|>|\lambda_2|\)</span><span data-l="en">any, with \(|\lambda_1|>|\lambda_2|\)</span></td><td><span data-l="zh">dominant eigenpair；誤差 \(\sim|\lambda_2/\lambda_1|^k\)</span><span data-l="en">dominant eigenpair; error \(\sim|\lambda_2/\lambda_1|^k\)</span></td><td><span data-l="zh">1 次 \(A\cdot x\) + \(O(n)\)</span><span data-l="en">one \(A\cdot x\) + \(O(n)\)</span></td><td>\(O(n)\)</td></tr>
+   <tr><td>Inverse iteration</td><td><span data-l="zh">任意</span><span data-l="en">any</span></td><td><span data-l="zh">最靠近 \(\sigma\) 的 eigenvalue；rate \(\frac{|\lambda_{\rm near}-\sigma|}{|\lambda_{\rm next}-\sigma|}\)</span><span data-l="en">eigenvalue closest to \(\sigma\); rate \(\frac{|\lambda_{\rm near}-\sigma|}{|\lambda_{\rm next}-\sigma|}\)</span></td><td><span data-l="zh">解 \((A-\sigma I)y=x\)（LU 只做一次）</span><span data-l="en">solve \((A-\sigma I)y=x\) (one LU, reused)</span></td><td><span data-l="zh">LU 因子</span><span data-l="en">LU factors</span></td></tr>
+   <tr><td>Rayleigh quotient iteration</td><td><span data-l="zh">任意（symmetric 最好）</span><span data-l="en">any (best if symmetric)</span></td><td><span data-l="zh">附近的 eigenpair；quadratic／cubic convergence</span><span data-l="en">a nearby eigenpair; quadratic/cubic convergence</span></td><td><span data-l="zh">每步新的 LU</span><span data-l="en">a new LU every step</span></td><td><span data-l="zh">LU 因子</span><span data-l="en">LU factors</span></td></tr>
+   <tr><td>Arnoldi</td><td><span data-l="zh">任意</span><span data-l="en">any</span></td><td><span data-l="zh">\(\mathcal K_m\) 的 orthonormal basis，\(AQ_m=Q_{m+1}H_m\)；Ritz values</span><span data-l="en">orthonormal basis of \(\mathcal K_m\), \(AQ_m=Q_{m+1}H_m\); Ritz values</span></td><td><span data-l="zh">1 次 \(A\cdot q\) + \(O(mn)\)</span><span data-l="en">one \(A\cdot q\) + \(O(mn)\)</span></td><td><span data-l="zh">\(m+1\) 個向量</span><span data-l="en">\(m+1\) vectors</span></td></tr>
+   <tr><td>Lanczos</td><td>symmetric / Hermitian</td><td><span data-l="zh">同上，\(H\) 為 tridiagonal</span><span data-l="en">same, with \(H\) tridiagonal</span></td><td><span data-l="zh">1 次 \(A\cdot q\) + \(O(n)\)</span><span data-l="en">one \(A\cdot q\) + \(O(n)\)</span></td><td><span data-l="zh">\(O(1)\) 個向量</span><span data-l="en">\(O(1)\) vectors</span></td></tr>
+   <tr><td>GMRES</td><td><span data-l="zh">任意（可逆）</span><span data-l="en">any (invertible)</span></td><td>\(\|b-Ax_m\|_2\) over \(\mathcal K_m\)</td><td><span data-l="zh">1 次 \(A\cdot q\) + \(O(mn)\)</span><span data-l="en">one \(A\cdot q\) + \(O(mn)\)</span></td><td><span data-l="zh">\(m\) 個向量</span><span data-l="en">\(m\) vectors</span></td></tr>
+   <tr><td>GMRES(\(k\))</td><td><span data-l="zh">任意</span><span data-l="en">any</span></td><td><span data-l="zh">同上，每 \(k\) 步 restart</span><span data-l="en">same, restarted every \(k\) steps</span></td><td><span data-l="zh">1 次 \(A\cdot q\) + \(O(kn)\)</span><span data-l="en">one \(A\cdot q\) + \(O(kn)\)</span></td><td><span data-l="zh">\(k\) 個向量</span><span data-l="en">\(k\) vectors</span></td></tr>
+   <tr><td>MINRES</td><td><span data-l="zh">symmetric（可為 indefinite）</span><span data-l="en">symmetric (indefinite is fine)</span></td><td><span data-l="zh">\(\|b-Ax_m\|_2\)；\(m=O(\sqrt\kappa)\)</span><span data-l="en">\(\|b-Ax_m\|_2\); \(m=O(\sqrt\kappa)\)</span></td><td><span data-l="zh">1 次 \(A\cdot q\) + \(O(n)\)</span><span data-l="en">one \(A\cdot q\) + \(O(n)\)</span></td><td><span data-l="zh">\(O(1)\) 個向量</span><span data-l="en">\(O(1)\) vectors</span></td></tr>
+   <tr><td>CG</td><td>SPD</td><td><span data-l="zh">\(\|x-x_m\|_A\)；\(m\approx\frac12\sqrt\kappa\ln\frac2\varepsilon\)</span><span data-l="en">\(\|x-x_m\|_A\); \(m\approx\frac12\sqrt\kappa\ln\frac2\varepsilon\)</span></td><td><span data-l="zh">1 次 \(A\cdot p\) + \(O(n)\)</span><span data-l="en">one \(A\cdot p\) + \(O(n)\)</span></td><td><span data-l="zh">4 個向量</span><span data-l="en">4 vectors</span></td></tr>
+   <tr><td>Preconditioner \(M\)</td><td><span data-l="zh">搭配以上任一方法</span><span data-l="en">combined with any of the above</span></td><td><span data-l="zh">讓 \(M^{-1}A\) 的 eigenvalue clustered</span><span data-l="en">clusters the eigenvalues of \(M^{-1}A\)</span></td><td><span data-l="zh">+ 解一次 \(My=u\)</span><span data-l="en">+ one solve \(My=u\)</span></td><td><span data-l="zh">\(M\) 的因子</span><span data-l="en">factors of \(M\)</span></td></tr>
+  </tbody></table></div>
+ <div class="cols" style="margin-top:14px">
+  <div class="box"><span data-l="zh"><b>只需要 \(A\cdot u\)</b>：sparse 矩陣、matrix-free operator（\(Au=\mathrm{vec}(B^k\,\mathrm{unvec}(u)\,C^k)\)）都能用。</span><span data-l="en"><b>Only \(A\cdot u\) is needed</b>: works for sparse matrices and for matrix-free operators (\(Au=\mathrm{vec}(B^k\,\mathrm{unvec}(u)\,C^k)\)).</span></div>
+  <div class="box"><span data-l="zh"><b>Arnoldi 是引擎</b>：\(AQ_m=Q_{m+1}H_m\)；GMRES 把 \(n\) 維問題縮成 \(\min\|H_mz-\|b\|e_1\|\)。</span><span data-l="en"><b>Arnoldi is the engine</b>: \(AQ_m=Q_{m+1}H_m\); GMRES shrinks the \(n\)-dimensional problem to \(\min\|H_mz-\|b\|e_1\|\).</span></div>
+  <div class="box"><span data-l="zh"><b>收斂看 eigenvalue</b>：power iteration \(|\lambda_2/\lambda_1|\)；GMRES \(r_m=q(A)b,\ q(0)=1\)；CG/MINRES \(m=O(\sqrt\kappa)\)。</span><span data-l="en"><b>Convergence is about eigenvalues</b>: power iteration \(|\lambda_2/\lambda_1|\); GMRES \(r_m=q(A)b,\ q(0)=1\); CG/MINRES \(m=O(\sqrt\kappa)\).</span></div>
+  <div class="box"><span data-l="zh"><b>太慢？</b>用 preconditioner \(M\approx A\)，且 \(My=u\) 要便宜（Jacobi、ILU、incomplete Cholesky）。</span><span data-l="en"><b>Too slow?</b> Use a preconditioner \(M\approx A\) whose solves \(My=u\) are cheap (Jacobi, ILU, incomplete Cholesky).</span></div>
+ </div>
+</section>
+</main>
+<footer><div class="wrap"><span data-l="zh">依據：本課程 Ch8 上課筆記（48 頁講義）；Driscoll &amp; Braun, <i>Fundamentals of Numerical Computation</i>, Ch. 8；ALAFF。所有圖表與數值都在你的瀏覽器中即時計算（亂數使用固定種子，與講義的 numpy 數值會略有不同）。</span><span data-l="en">Sources: the course's Chapter 8 lecture notes (48 slides); Driscoll &amp; Braun, <i>Fundamentals of Numerical Computation</i>, Ch. 8; ALAFF. Every chart and number is computed live in your browser (random matrices use fixed seeds, so values differ slightly from the numpy figures in the notes).</span></div></footer>
+
+<script>
+{
+'use strict';
+/* ================================================================ utilities */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)');
+const SUP = {'-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹'};
+const sup = n => String(n).split('').map(c => SUP[c] || c).join('');
+function fe(v, d = 1) {
+  if (!isFinite(v)) return '—';
+  if (v === 0) return '0';
+  let e = Math.floor(Math.log10(Math.abs(v))), m = v / 10 ** e;
+  if (Math.abs(+m.toFixed(d)) >= 10) { e += 1; m /= 10; }
+  if (e >= -2 && e <= 3) return (+v.toPrecision(d + 2)).toString();
+  return m.toFixed(d) + '×10' + sup(e);
+}
+const fx = (v, d = 3) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ---------------- linear algebra helpers */
+const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
+const nrm = a => Math.sqrt(dot(a, a));
+const axpy = (al, x, y) => { for (let i = 0; i < y.length; i++) y[i] += al * x[i]; return y; };
+const scl = (al, x) => { const y = new Float64Array(x.length); for (let i = 0; i < x.length; i++) y[i] = al * x[i]; return y; };
+const sub = (a, b) => { const y = new Float64Array(a.length); for (let i = 0; i < a.length; i++) y[i] = a[i] - b[i]; return y; };
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function randn(r) { let u = 0; while (u === 0) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+const denseOp = A => x => { const n = A.length, y = new Float64Array(n); for (let i = 0; i < n; i++) { const Ai = A[i]; let s = 0; for (let j = 0; j < Ai.length; j++) s += Ai[j] * x[j]; y[i] = s; } return y; };
+function randOrth(n, r) {   // columns of a random orthogonal matrix (MGS, twice)
+  const Q = [];
+  for (let j = 0; j < n; j++) {
+    const v = Float64Array.from({length: n}, () => randn(r));
+    for (let pass = 0; pass < 2; pass++) for (const q of Q) axpy(-dot(q, v), q, v);
+    Q.push(scl(1 / nrm(v), v));
+  }
+  return Q;
+}
+function fromEig(Q, lam, T) {  // rows of Q * T * Q^T where T = diag(lam) (+ optional strict upper part T)
+  const n = lam.length, M = Array.from({length: n}, (_, i) => Float64Array.from({length: n}, (_, j) => (i === j ? lam[i] : (T && j > i ? T[i][j] : 0))));
+  const QM = Array.from({length: n}, () => new Float64Array(n));
+  for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) { const q = Q[k][i]; if (!q) continue; const Mk = M[k]; for (let j = 0; j < n; j++) QM[i][j] += q * Mk[j]; }
+  const A = Array.from({length: n}, () => new Float64Array(n));
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { let s = 0; for (let k = 0; k < n; k++) s += QM[i][k] * Q[k][j]; A[i][j] = s; }
+  return A;
+}
+function arnoldi(op, u, m) {   // returns {Q:[q1..q_{m+1}], H:(m+1) x m}
+  const Q = [scl(1 / nrm(u), u)], H = Array.from({length: m + 1}, () => new Float64Array(m));
+  for (let j = 0; j < m; j++) {
+    const v = op(Q[j]);
+    for (let i = 0; i <= j; i++) { H[i][j] = dot(Q[i], v); axpy(-H[i][j], Q[i], v); }
+    H[j + 1][j] = nrm(v);
+    Q.push(H[j + 1][j] > 1e-300 ? scl(1 / H[j + 1][j], v) : new Float64Array(u.length));
+  }
+  return {Q, H};
+}
+/* GMRES with Givens rotations; step-by-step; optional restart and initial guess */
+class GMRES {
+  constructor(op, b, opt = {}) {
+    this.op = op; this.b = b; this.restart = opt.restart || Infinity; this.tol = opt.tol ?? 1e-15;
+    this.x = opt.x0 ? Float64Array.from(opt.x0) : new Float64Array(b.length);
+    this.bn = nrm(b); this.hist = []; this.steps = 0; this.done = false;
+    this.start(); this.hist.push(this.beta);
+  }
+  start() {
+    const r = this.x.some(v => v !== 0) ? sub(this.b, this.op(this.x)) : Float64Array.from(this.b);
+    this.beta = nrm(r); this.Q = [scl(1 / (this.beta || 1), r)]; this.R = []; this.cs = []; this.sn = []; this.g = [this.beta]; this.j = 0;
+    if (this.beta === 0) this.done = true;
+  }
+  step() {
+    if (this.done) return this.hist[this.hist.length - 1];
+    if (this.j >= this.restart) { this.x = this.currentX(); this.start(); }
+    const j = this.j, v = this.op(this.Q[j]), h = new Float64Array(j + 2);
+    for (let i = 0; i <= j; i++) { h[i] = dot(this.Q[i], v); axpy(-h[i], this.Q[i], v); }   // modified Gram-Schmidt
+    const hn = nrm(v); h[j + 1] = hn;
+    for (let i = 0; i < j; i++) { const t = this.cs[i] * h[i] + this.sn[i] * h[i + 1]; h[i + 1] = -this.sn[i] * h[i] + this.cs[i] * h[i + 1]; h[i] = t; }
+    const d = Math.hypot(h[j], h[j + 1]), c = d ? h[j] / d : 1, s = d ? h[j + 1] / d : 0;
+    h[j] = d; h[j + 1] = 0; this.cs.push(c); this.sn.push(s); this.R.push(h);
+    this.g[j + 1] = -s * this.g[j]; this.g[j] = c * this.g[j];
+    this.Q.push(hn > 1e-14 * this.bn ? scl(1 / hn, v) : new Float64Array(v.length));
+    this.j++; this.steps++;
+    const res = Math.abs(this.g[j + 1]); this.hist.push(res);
+    if (hn <= 1e-14 * this.bn || res <= this.tol * this.bn) this.done = true;   // stop at round-off level
+    return res;
+  }
+  currentX() {
+    const j = this.j, y = new Float64Array(j);
+    for (let i = j - 1; i >= 0; i--) { let s = this.g[i]; for (let k = i + 1; k < j; k++) s -= this.R[k][i] * y[k]; y[i] = s / this.R[i][i]; }
+    const x = Float64Array.from(this.x); for (let i = 0; i < j; i++) axpy(y[i], this.Q[i], x);
+    return x;
+  }
+}
+function gmresHist(op, b, maxit, restart) { const g = new GMRES(op, b, {restart}); while (g.steps < maxit && !g.done) g.step(); return {hist: g.hist.map(v => v / g.bn), x: g.currentX(), g}; }
+/* least squares by Householder QR: min || [cols] z - b || */
+function lsq(cols, b) {
+  const m = cols.length, n = b.length, R = cols.map(c => Float64Array.from(c)), y = Float64Array.from(b);
+  for (let k = 0; k < m; k++) {
+    const a = R[k]; let s = 0; for (let i = k; i < n; i++) s += a[i] * a[i]; s = Math.sqrt(s); if (s === 0) continue;
+    const alpha = a[k] > 0 ? -s : s, v = new Float64Array(n);
+    for (let i = k; i < n; i++) v[i] = a[i]; v[k] -= alpha;
+    let vn = 0; for (let i = k; i < n; i++) vn += v[i] * v[i]; if (vn === 0) continue;
+    const refl = w => { let t = 0; for (let i = k; i < n; i++) t += v[i] * w[i]; t *= 2 / vn; for (let i = k; i < n; i++) w[i] -= t * v[i]; };
+    for (let j = k; j < m; j++) refl(R[j]); refl(y);
+  }
+  const z = new Float64Array(m);
+  for (let k = m - 1; k >= 0; k--) { let s = y[k]; for (let j = k + 1; j < m; j++) s -= R[j][k] * z[j]; z[k] = R[k][k] ? s / R[k][k] : 0; }
+  return z;
+}
+/* singular values by one-sided Jacobi (Hestenes) */
+function svals(cols) {
+  const U = cols.map(c => Float64Array.from(c)), m = U.length;
+  for (let sw = 0; sw < 60; sw++) {
+    let rot = 0;
+    for (let p = 0; p < m - 1; p++) for (let q = p + 1; q < m; q++) {
+      const a = dot(U[p], U[p]), b = dot(U[q], U[q]), g = dot(U[p], U[q]);
+      if (Math.abs(g) <= 1e-15 * Math.sqrt(a * b) || g === 0) continue;
+      rot++;
+      const z = (b - a) / (2 * g), t = (z >= 0 ? 1 : -1) / (Math.abs(z) + Math.sqrt(1 + z * z)), c = 1 / Math.sqrt(1 + t * t), s = c * t;
+      const P = U[p], Qv = U[q];
+      for (let i = 0; i < P.length; i++) { const up = P[i], uq = Qv[i]; P[i] = c * up - s * uq; Qv[i] = s * up + c * uq; }
+    }
+    if (!rot) break;
+  }
+  return U.map(nrm).sort((x, y) => y - x);
+}
+const cond = cols => { const s = svals(cols); return s[0] / s[s.length - 1]; };
+/* symmetric eigenvalues: Householder tridiagonalisation + Sturm bisection */
+function tridiagEig(d, e) {
+  const n = d.length; let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < n; i++) { const r = (i > 0 ? Math.abs(e[i - 1]) : 0) + (i < n - 1 ? Math.abs(e[i]) : 0); lo = Math.min(lo, d[i] - r); hi = Math.max(hi, d[i] + r); }
+  const count = x => { let c = 0, q = 1; for (let i = 0; i < n; i++) { q = d[i] - x - (i ? e[i - 1] * e[i - 1] / q : 0); if (q === 0) q = -1e-300; if (q < 0) c++; } return c; };
+  const ev = [];
+  for (let k = 0; k < n; k++) { let a = lo, b = hi; for (let it = 0; it < 64; it++) { const mid = 0.5 * (a + b); if (count(mid) > k) b = mid; else a = mid; } ev.push(0.5 * (a + b)); }
+  return ev;
+}
+function symEig(rows) {
+  const n = rows.length, A = rows.map(r => Float64Array.from(r)), p = new Float64Array(n), w = new Float64Array(n);
+  for (let k = 0; k < n - 2; k++) {
+    let s = 0; for (let i = k + 1; i < n; i++) s += A[i][k] * A[i][k]; s = Math.sqrt(s); if (s < 1e-300) continue;
+    const alpha = A[k + 1][k] > 0 ? -s : s, v = new Float64Array(n);
+    for (let i = k + 1; i < n; i++) v[i] = A[i][k]; v[k + 1] -= alpha;
+    let vn = 0; for (let i = k + 1; i < n; i++) vn += v[i] * v[i]; if (vn === 0) continue;
+    for (let i = k + 1; i < n; i++) { let t = 0; const Ai = A[i]; for (let j = k + 1; j < n; j++) t += Ai[j] * v[j]; p[i] = 2 * t / vn; }
+    let K = 0; for (let i = k + 1; i < n; i++) K += v[i] * p[i]; K /= vn;
+    for (let i = k + 1; i < n; i++) w[i] = p[i] - K * v[i];
+    for (let i = k + 1; i < n; i++) { const Ai = A[i]; for (let j = k + 1; j < n; j++) Ai[j] -= v[i] * w[j] + w[i] * v[j]; }
+    A[k + 1][k] = A[k][k + 1] = alpha; for (let i = k + 2; i < n; i++) A[i][k] = A[k][i] = 0;
+  }
+  return tridiagEig(A.map((r, i) => r[i]), Array.from({length: n - 1}, (_, i) => A[i + 1][i]));
+}
+/* general small eigenvalues (complex): Faddeev-LeVerrier + Durand-Kerner */
+function eigSmall(H) {
+  const m = H.length; if (m === 1) return [[H[0][0], 0]];
+  const c = new Float64Array(m + 1); c[m] = 1; let M = Array.from({length: m}, () => new Float64Array(m));
+  for (let k = 1; k <= m; k++) {
+    const AM = Array.from({length: m}, (_, i) => Float64Array.from({length: m}, (_, j) => { let s = 0; for (let l = 0; l < m; l++) s += H[i][l] * M[l][j]; return s; }));
+    for (let i = 0; i < m; i++) AM[i][i] += c[m - k + 1];
+    M = AM;
+    let tr = 0; for (let i = 0; i < m; i++) for (let l = 0; l < m; l++) tr += H[i][l] * M[l][i];
+    c[m - k] = -tr / k;
+  }
+  let R = 1; for (let i = 0; i < m; i++) R = Math.max(R, 1 + Math.abs(c[i]) ** (1 / (m - i)));
+  let z = Array.from({length: m}, (_, k) => { const a = 0.4 + 2 * Math.PI * k / m; return [R * Math.cos(a), R * Math.sin(a)]; });
+  const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+  const div = (a, b) => { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; };
+  for (let it = 0; it < 800; it++) {
+    let mv = 0;
+    z = z.map((zi, i) => {
+      let pv = [1, 0]; for (let k = m - 1; k >= 0; k--) { pv = mul(pv, zi); pv[0] += c[k]; }
+      let den = [1, 0]; z.forEach((zj, j) => { if (j !== i) den = mul(den, [zi[0] - zj[0], zi[1] - zj[1]]); });
+      const dz = div(pv, den); mv = Math.max(mv, Math.hypot(dz[0], dz[1])); return [zi[0] - dz[0], zi[1] - dz[1]];
+    });
+    if (mv < 1e-14 * R) break;
+  }
+  return z.map(v => (Math.abs(v[1]) < 1e-9 * R ? [v[0], 0] : v)).sort((a, b) => a[0] - b[0]);
+}
+
+/* ================================================================ colours, canvas, plotting */
+const C = {};
+const probe = document.createElement('span'); probe.style.display = 'none'; document.body.appendChild(probe);
+function readColors() { for (const k of ['ink', 'ink2', 'pen', 'blue', 'green', 'hl', 'hlsoft', 'gray', 'rule', 'card', 'paper', 'bluesoft']) { probe.style.color = `var(--${k})`; C[k] = getComputedStyle(probe).color; } }
+readColors();
+const views = [];
+const ro = new ResizeObserver(ents => ents.forEach(e => { const v = views.find(v => v.el === e.target); if (v) v.redraw(); }));
+function view(el, draw) {
+  const v = {el, ctx: el.getContext('2d'), draw, w: 0, h: 0,
+    redraw() {
+      const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
+      const dpr = window.devicePixelRatio || 1, W = Math.round(w * dpr), H = Math.round(h * dpr);
+      if (el.width !== W || el.height !== H) { el.width = W; el.height = H; }
+      v.w = w; v.h = h; v.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); v.ctx.clearRect(0, 0, w, h);
+      try { draw(v.ctx, w, h); } catch (err) { console.error(err); }
+    }};
+  views.push(v); ro.observe(el); return v;
+}
+function onTheme() { readColors(); views.forEach(v => v.redraw()); }
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onTheme);
+new MutationObserver(onTheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme', 'class', 'style']});
+function legend(el, items) { el.innerHTML = items.map(it => `<span><i class="${it.dash ? 'dash' : ''}${it.dot ? 'dot' : ''}" style="--c:var(--${it.c})"></i>${it.t}</span>`).join(''); }
+function niceTicks(a, b, n) {
+  const st0 = (b - a) / n, mag = 10 ** Math.floor(Math.log10(st0)), f = st0 / mag, st = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag, t = [];
+  for (let v = Math.ceil(a / st - 1e-9) * st; v <= b + 1e-9 * st; v += st) t.push(+v.toFixed(10));
+  return t;
+}
+const tickLab = v => (Math.abs(v) >= 1e4 ? fe(v, 0) : String(+v.toFixed(3)));
+function plot(ctx, w, h, o) {
+  const small = w < 430, F = small ? 11 : 12;
+  const L = o.ylog ? (small ? 46 : 54) : (small ? 40 : 48), Rr = 12, T = 12, B = small ? 34 : 40;
+  const X0 = L, X1 = w - Rr, Y0 = T, Y1 = h - B;
+  const ly = v => (o.ylog ? Math.log10(Math.max(v, 1e-300)) : v);
+  const [xa, xb] = o.x, ya = ly(o.y[0]), yb = ly(o.y[1]);
+  const xlog = o.xlog, lx = v => (xlog ? Math.log10(v) : v), xla = lx(xa), xlb = lx(xb);
+  const px = v => X0 + (lx(v) - xla) / (xlb - xla) * (X1 - X0), py = v => Y1 - (ly(v) - ya) / (yb - ya) * (Y1 - Y0);
+  ctx.font = `${F}px "Noto Sans TC", system-ui, sans-serif`; ctx.lineWidth = 1;
+  ctx.strokeStyle = C.rule; ctx.fillStyle = C.ink2; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  if (!o.noYticks) {
+    if (o.ylog) { const span = yb - ya, st = span > 14 ? 4 : span > 7 ? 2 : 1; for (let e = Math.ceil(ya); e <= yb + 1e-9; e += st) { const y = py(10 ** e); ctx.beginPath(); ctx.moveTo(X0, y); ctx.lineTo(X1, y); ctx.stroke(); ctx.fillText('10' + sup(e), X0 - 5, y); } }
+    else for (const t of niceTicks(o.y[0], o.y[1], small ? 4 : 5)) { const y = py(t); ctx.beginPath(); ctx.moveTo(X0, y); ctx.lineTo(X1, y); ctx.stroke(); ctx.fillText(tickLab(t), X0 - 5, y); }
+  }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  const xt = xlog ? (() => { const t = []; for (let e = Math.ceil(xla); e <= xlb + 1e-9; e++) t.push(10 ** e); return t; })() : niceTicks(xa, xb, small ? 4 : 7);
+  for (const t of xt) { const x = px(t); ctx.beginPath(); ctx.moveTo(x, Y0); ctx.lineTo(x, Y1); ctx.stroke(); ctx.fillText(xlog ? '10' + sup(Math.round(Math.log10(t))) : tickLab(t), x, Y1 + 5); }
+  ctx.strokeStyle = C.ink2; ctx.beginPath(); ctx.moveTo(X0, Y0); ctx.lineTo(X0, Y1); ctx.lineTo(X1, Y1); ctx.stroke();
+  if (o.xlabel) { ctx.fillStyle = C.ink2; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText(o.xlabel, X1, h - 2); }
+  if (o.ylabel) { ctx.save(); ctx.translate(12, (Y0 + Y1) / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.ink2; ctx.fillText(o.ylabel, 0, 0); ctx.restore(); }
+  ctx.save(); ctx.beginPath(); ctx.rect(X0, Y0 - 1, X1 - X0, Y1 - Y0 + 2); ctx.clip();
+  for (const s of o.series || []) {
+    const col = C[s.c] || s.c; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = s.w || 2; ctx.setLineDash(s.dash ? [6, 5] : []);
+    if (!s.noline) { ctx.beginPath(); let pen = false; for (const [x, y] of s.pts) { if (!isFinite(y) || (o.ylog && y <= 0)) { pen = false; continue; } const X = px(x), Y = py(y); if (pen) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); pen = true; } ctx.stroke(); }
+    ctx.setLineDash([]);
+    if (s.mk) for (const [x, y] of s.pts) { if (!isFinite(y) || (o.ylog && y <= 0)) continue; ctx.beginPath(); ctx.arc(px(x), py(y), s.mk, 0, 7); if (s.ring) { ctx.lineWidth = 2; ctx.stroke(); } else ctx.fill(); }
+  }
+  ctx.restore();
+  return {px, py, X0, X1, Y0, Y1};
+}
+function arrow(ctx, x0, y0, x1, y1, col, w = 2, head = 9) {
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  const a = Math.atan2(y1 - y0, x1 - x0); ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - head * Math.cos(a - 0.4), y1 - head * Math.sin(a - 0.4)); ctx.lineTo(x1 - head * Math.cos(a + 0.4), y1 - head * Math.sin(a + 0.4)); ctx.closePath(); ctx.fill();
+}
+function bindRange(id, fmt, cb) { const el = $('#' + id), out = $('#' + id + '-o'); const f = () => { if (out) out.textContent = fmt(+el.value); cb && cb(+el.value); }; el.addEventListener('input', f); if (out) out.textContent = fmt(+el.value); return el; }
+function segGroup(id, cb) { const g = $('#' + id); $$('button', g).forEach(b => b.addEventListener('click', () => { $$('button', g).forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); cb(b.dataset.m); })); }
+function planeMap(w, h, R) { const s = Math.min(w, h) / 2 / R; return {s, P: (x, y) => [w / 2 + x * s, h / 2 - y * s], inv: (X, Y) => [(X - w / 2) / s, (h / 2 - Y) / s]}; }
+function canvasClick(el, f) { el.addEventListener('click', e => { const r = el.getBoundingClientRect(); f(e.clientX - r.left, e.clientY - r.top, r.width, r.height); }); }
+const later = (() => { let q = new Map(); return (key, fn) => { if (q.has(key)) return; q.set(key, requestAnimationFrame(() => { q.delete(key); fn(); })); }; })();
+
+/* ================================================================ language */
+let LANG = 'zh';
+try { const s = window.localStorage.getItem('ch8-krylov-lang'); if (s === 'en' || s === 'zh') LANG = s; } catch (e) { /* storage unavailable */ }
+const T = (zh, en) => (LANG === 'en' ? en : zh);
+const onLang = [];
+function applyStatic() {
+  document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+  $$('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG ? 'true' : 'false'));
+  $$('option[data-zh]').forEach(o => { o.textContent = LANG === 'en' ? o.dataset.en : o.dataset.zh; });
+  $$('[data-al]').forEach(el => { const [zh, en] = el.dataset.al.split('|'); el.setAttribute('aria-label', LANG === 'en' ? en : zh); });
+}
+function setLang(l) {
+  if (l === LANG) return;
+  LANG = l;
+  try { window.localStorage.setItem('ch8-krylov-lang', l); } catch (e) { /* ignore */ }
+  applyStatic();
+  onLang.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+  views.forEach(v => v.redraw());
+}
+applyStatic();
+$$('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+const sep = () => T('，', ', ');
+const colon = () => T('：', ': ');
+
+/* ================================================================ §8.1 spy / fill-in */
+function initSpy() {
+  let d = 8, Apat = null, Lpat = null, nnzA = 0, nnzL = 0;
+  function compute() {
+    const n = d * d, A = Array.from({length: n}, () => new Float64Array(n));
+    for (let j = 0; j < d; j++) for (let i = 0; i < d; i++) { const p = i + d * j; A[p][p] = 4; if (i > 0) A[p][p - 1] = A[p - 1][p] = -1; if (j > 0) A[p][p - d] = A[p - d][p] = -1; }
+    const L = Array.from({length: n}, () => new Float64Array(n));   // dense Cholesky
+    for (let j = 0; j < n; j++) {
+      let s = A[j][j]; for (let k = 0; k < j; k++) s -= L[j][k] * L[j][k]; L[j][j] = Math.sqrt(s);
+      for (let i = j + 1; i < n; i++) { let t = A[i][j]; for (let k = 0; k < j; k++) t -= L[i][k] * L[j][k]; L[i][j] = t / L[j][j]; }
+    }
+    Apat = A.map(r => Array.from(r, v => v !== 0)); Lpat = L.map(r => Array.from(r, v => Math.abs(v) > 1e-13));
+    nnzA = Apat.flat().filter(Boolean).length; nnzL = Lpat.flat().filter(Boolean).length;
+    text(); va.redraw(); vl.redraw();
+  }
+  function text() {
+    const n = d * d, pa = (100 * nnzA / n / n).toFixed(1), pl = (200 * nnzL / n / (n + 1)).toFixed(0), tot = n * (n + 1) / 2;
+    $('#spy-a-cap').textContent = T(`A：${n}×${n}，nnz = ${nnzA}`, `A: ${n}×${n}, nnz = ${nnzA}`);
+    $('#spy-l-cap').textContent = T(`Cholesky factor L：nnz = ${nnzL}`, `Cholesky factor L: nnz = ${nnzL}`);
+    $('#spy-out').innerHTML = T(`n = ${n}：A 有 <b>${nnzA}</b> 個非零（${pa}%），L 有 <b>${nnzL}</b> 個（下三角 ${tot} 格中的 ${pl}%）。L 在 band 內幾乎全被填滿：這就是 fill-in。一次 A·x 只要約 ${nnzA} 次乘法。`,
+      `n = ${n}: A has <b>${nnzA}</b> nonzeros (${pa}%), L has <b>${nnzL}</b> (${pl}% of the ${tot} lower-triangular entries). Inside its band L is almost completely filled: that is fill-in. One product A·x costs only about ${nnzA} multiplications.`);
+  }
+  const drawPat = pat => (ctx, w, h) => {
+    if (!pat) return; const n = pat.length, s = Math.min(w, h) - 16, c = s / n, ox = (w - s) / 2, oy = (h - s) / 2;
+    ctx.strokeStyle = C.rule; ctx.strokeRect(ox, oy, s, s); ctx.fillStyle = C.ink;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (pat[i][j]) ctx.fillRect(ox + j * c, oy + i * c, Math.max(c * 0.9, 1), Math.max(c * 0.9, 1));
+  };
+  const va = view($('#spy-a'), (ctx, w, h) => drawPat(Apat)(ctx, w, h)), vl = view($('#spy-l'), (ctx, w, h) => drawPat(Lpat)(ctx, w, h));
+  bindRange('spy-d', v => `${v} (n = ${v * v})`, v => { d = v; later('spy', compute); });
+  onLang.push(text);
+  compute();
+}
+
+/* ================================================================ §8.2 power iteration */
+function initPower() {
+  const st = {mode: 'power', l1: 2, l2: 1.5, th: 30, sig: 1.3, phi: 140, k: 0, K: 30, run: null};
+  let R = null;
+  function compute() {
+    const th = st.th * Math.PI / 180, c = Math.cos(th), s = Math.sin(th), v1 = [c, s], v2 = [-s, c], l1 = st.l1, l2 = st.l2;
+    const A = [[l1 * c * c + l2 * s * s, (l1 - l2) * c * s], [(l1 - l2) * c * s, l1 * s * s + l2 * c * c]];
+    const rq = x => x[0] * (A[0][0] * x[0] + A[0][1] * x[1]) + x[1] * (A[1][0] * x[0] + A[1][1] * x[1]);
+    let x = [Math.cos(st.phi * Math.PI / 180), Math.sin(st.phi * Math.PI / 180)];
+    const xs = [x], mus = [rq(x)];
+    for (let k = 0; k < st.K; k++) {
+      let y;
+      if (st.mode === 'power') y = [A[0][0] * x[0] + A[0][1] * x[1], A[1][0] * x[0] + A[1][1] * x[1]];
+      else {
+        const sh = st.mode === 'inverse' ? st.sig : rq(x), a = A[0][0] - sh, b = A[0][1], cc = A[1][0], d = A[1][1] - sh, det = a * d - b * cc;
+        if (!isFinite(det) || det === 0) break;
+        y = [(d * x[0] - b * x[1]) / det, (-cc * x[0] + a * x[1]) / det];      // solve (A - shift I) y = x
+      }
+      const n = Math.hypot(y[0], y[1]); if (!(n > 0) || !isFinite(n)) break;
+      x = [y[0] / n, y[1] / n]; xs.push(x); mus.push(rq(x));
+    }
+    const cross = (a, b) => Math.abs(a[0] * b[1] - a[1] * b[0]);
+    let tgt = null, tl = null, rate = null;
+    if (st.mode === 'power') { if (Math.abs(l1) > Math.abs(l2) + 1e-12) { tgt = v1; tl = l1; rate = Math.abs(l2 / l1); } else if (Math.abs(l2) > Math.abs(l1) + 1e-12) { tgt = v2; tl = l2; rate = Math.abs(l1 / l2); } }
+    else if (st.mode === 'inverse') { const d1 = Math.abs(l1 - st.sig), d2 = Math.abs(l2 - st.sig); if (Math.abs(d1 - d2) > 1e-12) { tgt = d1 < d2 ? v1 : v2; tl = d1 < d2 ? l1 : l2; rate = Math.min(d1, d2) / Math.max(d1, d2); } }
+    else { const xe = xs[xs.length - 1]; tgt = cross(xe, v1) < cross(xe, v2) ? v1 : v2; tl = tgt === v1 ? l1 : l2; }
+    const errs = xs.map(x => (tgt ? cross(x, tgt) : NaN));
+    R = {A, v1, v2, xs, mus, errs, tgt, tl, rate};
+  }
+  function readout() {
+    const k = Math.min(st.k, R.xs.length - 1), x = R.xs[k], e = R.errs[k], gap = T('　', ' · ');
+    let s = `k = <b>${k}</b>${gap}x<sub>k</sub> = (${fx(x[0], 4)}, ${fx(x[1], 4)})${gap}Rayleigh quotient μ<sub>k</sub> = ${R.mus[k].toFixed(10)}`;
+    if (R.tgt) {
+      s += '<br>' + T(`目標：λ = ${R.tl.toFixed(2)} 的 eigenvector　誤差 |sin∠| = <b>${fe(e, 2)}</b>`, `Target: the eigenvector for λ = ${R.tl.toFixed(2)} · error |sin∠| = <b>${fe(e, 2)}</b>`);
+      if (k > 0 && R.errs[k - 1] > 1e-14 && e > 1e-15) {
+        const r = e / R.errs[k - 1];
+        s += st.mode === 'rqi'
+          ? T(`　e<sub>k</sub>/e<sub>k−1</sub>³ = ${fe(e / R.errs[k - 1] ** 3, 2)}（cubic convergence：約為常數）`, ` · e<sub>k</sub>/e<sub>k−1</sub>³ = ${fe(e / R.errs[k - 1] ** 3, 2)} (cubic convergence: roughly constant)`)
+          : T(`　觀察到 e<sub>k</sub>/e<sub>k−1</sub> = ${r.toFixed(4)}，理論值 ${R.rate.toFixed(4)}`, ` · observed e<sub>k</sub>/e<sub>k−1</sub> = ${r.toFixed(4)}, theory ${R.rate.toFixed(4)}`);
+      }
+    } else s += '<br><span class="err">' + (st.mode === 'power'
+      ? T('|λ₁| = |λ₂|：沒有 dominant eigenvalue，power iteration 不會收斂。', '|λ₁| = |λ₂|: there is no dominant eigenvalue, so power iteration does not converge.')
+      : T('σ 與兩個 eigenvalue 等距：沒有唯一最近的 eigenvalue。', 'σ is equally far from both eigenvalues: there is no unique closest eigenvalue.')) + '</span>';
+    $('#pw-out').innerHTML = s;
+  }
+  const vp = view($('#pw-plane'), (ctx, w, h) => {
+    if (!R) return; const {s, P} = planeMap(w, h, 1.45);
+    ctx.strokeStyle = C.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(...P(-1.45, 0)); ctx.lineTo(...P(1.45, 0)); ctx.moveTo(...P(0, -1.45)); ctx.lineTo(...P(0, 1.45)); ctx.stroke();
+    ctx.beginPath(); ctx.arc(w / 2, h / 2, s, 0, 7); ctx.stroke();
+    if (st.mode === 'power') {   // image of the unit circle, scaled
+      const m = Math.max(Math.abs(st.l1), Math.abs(st.l2)) || 1; ctx.strokeStyle = C.bluesoft; ctx.lineWidth = 2; ctx.beginPath();
+      for (let t = 0; t <= 64; t++) { const a = t / 64 * 2 * Math.PI, x = [Math.cos(a), Math.sin(a)], y = [(R.A[0][0] * x[0] + R.A[0][1] * x[1]) / m, (R.A[1][0] * x[0] + R.A[1][1] * x[1]) / m]; t ? ctx.lineTo(...P(...y)) : ctx.moveTo(...P(...y)); }
+      ctx.stroke();
+    }
+    const eline = (v, col, dash, lab) => { ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.setLineDash(dash ? [6, 5] : []); ctx.beginPath(); ctx.moveTo(...P(-1.4 * v[0], -1.4 * v[1])); ctx.lineTo(...P(1.4 * v[0], 1.4 * v[1])); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = col; ctx.font = '13px "Noto Sans TC", sans-serif'; const q = P(1.22 * v[0], 1.22 * v[1]); ctx.textAlign = 'center'; ctx.fillText(lab, q[0] + 14 * v[1], q[1] + 14 * v[0]); };
+    eline(R.v1, C.blue, false, `v₁ (λ₁=${st.l1.toFixed(2)})`); eline(R.v2, C.gray, true, `v₂ (λ₂=${st.l2.toFixed(2)})`);
+    const k = Math.min(st.k, R.xs.length - 1);
+    for (let j = 0; j < k; j++) { const p = P(...R.xs[j]); ctx.globalAlpha = 0.25 + 0.5 * j / Math.max(k, 1); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(p[0], p[1], 4, 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    if (k > 0) arrow(ctx, w / 2, h / 2, ...P(...R.xs[k - 1]), C.ink2, 1.5, 7);
+    arrow(ctx, w / 2, h / 2, ...P(...R.xs[k]), C.pen, 3, 11);
+    ctx.fillStyle = C.pen; ctx.font = '600 14px "Noto Sans TC", sans-serif'; const q = P(1.12 * R.xs[k][0], 1.12 * R.xs[k][1]); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('x' + String(k).split('').map(c => '₀₁₂₃₄₅₆₇₈₉'[c]).join(''), q[0], q[1]);
+  });
+  const ve = view($('#pw-err'), (ctx, w, h) => {
+    if (!R) return; const k = Math.min(st.k, R.xs.length - 1);
+    const pts = R.errs.slice(0, k + 1).map((e, i) => [i, Math.max(e, 1e-17)]);
+    const series = [];
+    if (R.rate !== null && R.errs[0] > 0) series.push({pts: Array.from({length: st.K + 1}, (_, i) => [i, R.errs[0] * R.rate ** i]), c: 'gray', dash: true, w: 1.5});
+    series.push({pts, c: 'pen', mk: 3.5});
+    const p = plot(ctx, w, h, {x: [0, st.K], y: [1e-16, 2], ylog: true, xlabel: T('迭代 k', 'iteration k'), ylabel: '|sin∠(xₖ, v)|', series});
+    ctx.fillStyle = C.ink2; ctx.font = '11px "Noto Sans TC", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText('machine precision ε ≈ 2.2×10⁻¹⁶', p.X0 + 4, p.py(1e-16) - 2);
+  });
+  function legends() {
+    legend($('#pw-leg1'), [{c: 'pen', t: T('目前的 xₖ', 'current xₖ')}, {c: 'blue', t: 'v₁'}, {c: 'gray', dash: 1, t: 'v₂'}, {c: 'bluesoft', t: T('A·(單位圓)/max|λ|', 'A·(unit circle)/max|λ|')}]);
+    legend($('#pw-leg2'), [{c: 'pen', t: T('量測到的誤差', 'measured error')}].concat(st.mode === 'rqi' ? [] : [{c: 'gray', dash: 1, t: st.mode === 'power' ? T('理論 e₀·|λ₂/λ₁|ᵏ', 'theory e₀·|λ₂/λ₁|ᵏ') : T('理論 e₀·(|λnear−σ|/|λnext−σ|)ᵏ', 'theory e₀·(|λnear−σ|/|λnext−σ|)ᵏ')}]));
+  }
+  const playLabel = () => { $('#pw-play').textContent = st.run ? T('暫停', 'Pause') : T('播放', 'Play'); };
+  function stop() { if (st.run) { clearInterval(st.run); st.run = null; } playLabel(); }
+  function refresh(reset) { if (reset) { stop(); st.k = 0; } compute(); readout(); vp.redraw(); ve.redraw(); legends(); }
+  bindRange('pw-l1', v => v.toFixed(2), v => { st.l1 = v; refresh(true); });
+  bindRange('pw-l2', v => v.toFixed(2), v => { st.l2 = v; refresh(true); });
+  bindRange('pw-th', v => v + '°', v => { st.th = v; refresh(true); });
+  bindRange('pw-sig', v => v.toFixed(2), v => { st.sig = v; refresh(true); });
+  const phiEl = bindRange('pw-phi', v => v + '°', v => { st.phi = v; refresh(true); });
+  segGroup('pw-mode', m => { st.mode = m; refresh(true); });
+  canvasClick($('#pw-plane'), (X, Y, w, h) => { const [x, y] = planeMap(w, h, 1.45).inv(X, Y); if (Math.hypot(x, y) < 0.05) return; let a = Math.round(Math.atan2(y, x) * 180 / Math.PI); if (a < 0) a += 360; phiEl.value = a; phiEl.dispatchEvent(new Event('input')); });
+  const last = () => { const n = R.xs.length - 1; for (let i = 0; i <= n; i++) if (R.errs[i] < 1e-15) return i; return n; };
+  $('#pw-step').addEventListener('click', () => { stop(); if (st.k < R.xs.length - 1) st.k++; readout(); vp.redraw(); ve.redraw(); });
+  $('#pw-reset').addEventListener('click', () => refresh(true));
+  $('#pw-play').addEventListener('click', () => {
+    if (st.run) { stop(); return; }
+    if (st.k >= last()) st.k = 0;
+    if (RM.matches) { st.k = last(); readout(); vp.redraw(); ve.redraw(); return; }
+    st.run = setInterval(() => { st.k++; readout(); vp.redraw(); ve.redraw(); if (st.k >= last()) stop(); }, 420);
+    playLabel();
+  });
+  onLang.push(() => { readout(); legends(); playLabel(); });
+  refresh(true);
+}
+
+/* ================================================================ §8.4 Krylov subspace */
+function initKrylov() {
+  const st = {r: 0.6, m: 6, psi: 100, q: false}, th = 20 * Math.PI / 180, v1 = [Math.cos(th), Math.sin(th)], v2 = [-Math.sin(th), Math.cos(th)];
+  const Amul = x => { const a = v1[0] * x[0] + v1[1] * x[1], b = v2[0] * x[0] + v2[1] * x[1]; return [a * v1[0] + st.r * b * v2[0], a * v1[1] + st.r * b * v2[1]]; };
+  const pw = ['u', 'Au', 'A²u', 'A³u', 'A⁴u', 'A⁵u', 'A⁶u', 'A⁷u', 'A⁸u', 'A⁹u'];
+  let W = [];
+  function compute() {
+    W = []; let x = [Math.cos(st.psi * Math.PI / 180), Math.sin(st.psi * Math.PI / 180)];
+    for (let k = 0; k < st.m; k++) { W.push(x); const y = Amul(x), n = Math.hypot(...y); x = [y[0] / n, y[1] / n]; }
+  }
+  // cond(K_m) for Example 8.4.1 (n = 100)
+  const n = 100, r = rng(7), A = Array.from({length: n}, (_, i) => Float64Array.from({length: n}, (_, j) => (j === i ? 11 + i : j > i ? r() : 0))), b = Float64Array.from({length: n}, () => r());
+  const op = denseOp(A), K = [scl(1 / nrm(b), b)];
+  for (let m = 1; m < 30; m++) { const v = op(K[m - 1]); K.push(scl(1 / nrm(v), v)); }
+  const condK = [], {Q} = arnoldi(op, b, 30), condQ = [];
+  for (let m = 1; m <= 30; m++) { condK.push([m, cond(K.slice(0, m))]); condQ.push([m, cond(Q.slice(0, m))]); }
+  const deck = [[5, 5.9e3], [10, 4.9e7], [20, 6.7e15], [30, 1.9e17]];
+  function text() {
+    const a = W[W.length - 2], bb = W[W.length - 1], cth = Math.abs(a[0] * bb[0] + a[1] * bb[1]), ang = Math.acos(Math.min(1, cth)) * 180 / Math.PI;
+    const ck = Math.sqrt((1 + cth) / Math.max(1 - cth, 1e-300));
+    const angs = W.map((w, i) => pw[i] + ' ' + (Math.acos(Math.min(1, Math.abs(w[0] * v1[0] + w[1] * v1[1]))) * 180 / Math.PI).toFixed(1) + '°').join(sep());
+    const P2 = pw[st.m - 2], P1 = pw[st.m - 1], live = m => fe(condK[m - 1][1], 1), lv = [5, 10, 20, 30].map(live).join(sep()), dk = ['5.9×10³', '4.9×10⁷', '6.7×10¹⁵', '1.9×10¹⁷'].join(sep());
+    $('#kr-out').innerHTML = T(
+      `與 v₁ 的夾角：${angs}<br>最後兩個向量 ${P2}、${P1} 的夾角只有 <b>${ang.toFixed(ang < 0.1 ? 4 : 2)}°</b>，κ([${P2}, ${P1}]) = <b>${fe(ck, 2)}</b>；Arnoldi 的 [q₁, q₂] 永遠是 κ = 1。<br>右圖 κ(Kₘ) 在 m = 5, 10, 20, 30：${lv}（講義：${dk}）；κ(Q₃₀) = ${condQ[29][1].toFixed(12)}`,
+      `Angle to v₁: ${angs}<br>The last two vectors ${P2} and ${P1} are only <b>${ang.toFixed(ang < 0.1 ? 4 : 2)}°</b> apart; κ([${P2}, ${P1}]) = <b>${fe(ck, 2)}</b>. The Arnoldi basis [q₁, q₂] always has κ = 1.<br>Right plot, κ(Kₘ) at m = 5, 10, 20, 30: ${lv} (notes: ${dk}); κ(Q₃₀) = ${condQ[29][1].toFixed(12)}`);
+  }
+  const vf = view($('#kr-fan'), (ctx, w, h) => {
+    const {s, P} = planeMap(w, h, 1.3);
+    ctx.strokeStyle = C.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(w / 2, h / 2, s, 0, 7); ctx.stroke();
+    ctx.strokeStyle = C.blue; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(...P(-1.25 * v1[0], -1.25 * v1[1])); ctx.lineTo(...P(1.25 * v1[0], 1.25 * v1[1])); ctx.stroke();
+    ctx.fillStyle = C.blue; ctx.font = '13px "Noto Sans TC", sans-serif'; ctx.textAlign = 'left'; ctx.fillText('v₁', ...P(1.1 * v1[0] + 0.03, 1.1 * v1[1] + 0.08));
+    W.forEach((x, k) => { const t = k / Math.max(W.length - 1, 1); ctx.globalAlpha = 0.35 + 0.65 * t; arrow(ctx, w / 2, h / 2, ...P(...x), k === W.length - 1 ? C.pen : C.ink, 2, 9); ctx.globalAlpha = 1;
+      if (k < 2 || k === W.length - 1) { ctx.fillStyle = k === W.length - 1 ? C.pen : C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const o = k === 1 ? 0.1 : -0.1; ctx.fillText(pw[k], ...P(1.14 * x[0] - o * x[1], 1.14 * x[1] + o * x[0])); } });
+    if (st.q) { const q1 = W[0], q2 = [-q1[1], q1[0]], a = W[1]; const sgn = a[0] * q2[0] + a[1] * q2[1] >= 0 ? 1 : -1; arrow(ctx, w / 2, h / 2, ...P(q1[0] * 0.8, q1[1] * 0.8), C.green, 3.5, 11); arrow(ctx, w / 2, h / 2, ...P(sgn * q2[0] * 0.8, sgn * q2[1] * 0.8), C.green, 3.5, 11);
+      ctx.fillStyle = C.green; ctx.fillText('q₁', ...P(q1[0] * 0.62 + 0.08, q1[1] * 0.62 + 0.08)); ctx.fillText('q₂', ...P(sgn * q2[0] * 0.62 + 0.08, sgn * q2[1] * 0.62 + 0.08)); }
+  });
+  const vc = view($('#kr-cond'), (ctx, w, h) => {
+    const p = plot(ctx, w, h, {x: [0, 31], y: [0.5, 1e19], ylog: true, xlabel: 'm', ylabel: 'condition number κ', series: [
+      {pts: condK, c: 'pen', mk: 3}, {pts: deck, c: 'ink', mk: 6, ring: true, noline: true}, {pts: condQ, c: 'blue', mk: 2.5}, {pts: [[0, 1 / 2.2e-16], [31, 1 / 2.2e-16]], c: 'gray', dash: true, w: 1.2}]});
+    ctx.fillStyle = C.ink2; ctx.font = '11px "Noto Sans TC", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText('1/ε_mach', p.X0 + 4, p.py(1 / 2.2e-16) - 2);
+  });
+  function legends() {
+    legend($('#kr-leg1'), [{c: 'ink', t: 'Aᵏu / ‖Aᵏu‖'}, {c: 'pen', t: T('最新的一個', 'newest')}, {c: 'blue', t: 'dominant eigenvector v₁'}, {c: 'green', t: T('q₁, q₂（勾選時）', 'q₁, q₂ (when checked)')}]);
+    legend($('#kr-leg2'), [{c: 'pen', t: T('κ(Kₘ)（本頁即時計算）', 'κ(Kₘ) (computed live)')}, {c: 'ink', dot: 1, t: T('講義數值', 'values from the notes')}, {c: 'blue', t: 'κ(Qₘ), Arnoldi'}]);
+  }
+  function refresh() { compute(); text(); vf.redraw(); }
+  bindRange('kr-r', v => v.toFixed(2), v => { st.r = v; refresh(); });
+  bindRange('kr-m', v => v, v => { st.m = v; refresh(); });
+  $('#kr-q').addEventListener('change', e => { st.q = e.target.checked; vf.redraw(); });
+  canvasClick($('#kr-fan'), (X, Y, w, h) => { const [x, y] = planeMap(w, h, 1.3).inv(X, Y); if (Math.hypot(x, y) < 0.05) return; st.psi = Math.atan2(y, x) * 180 / Math.PI; refresh(); });
+  onLang.push(() => { text(); legends(); });
+  legends(); refresh(); vc.redraw();
+}
+
+/* ================================================================ §8.4 Arnoldi step-through */
+function initArnoldi() {
+  const n = 8, lam = [1, 2, 2.5, 3, 4, 5, 6, 9];
+  let A, u, op, ar, m = 0, seed = 11, ritz = [];
+  function build() {
+    const r = rng(seed), Qo = randOrth(n, rng(3));
+    const Tm = $('#ar-mat').value === 'non' ? Array.from({length: n}, () => Float64Array.from({length: n}, () => 2 * r() - 0.5)) : null;
+    A = fromEig(Qo, lam, Tm); op = denseOp(A); u = Float64Array.from({length: n}, () => randn(r));
+    ar = arnoldi(op, u, n); m = 0; ritz = [];
+    for (let k = 1; k <= n; k++) { const Hk = Array.from({length: k}, (_, i) => Array.from({length: k}, (_, j) => ar.H[i][j])); ritz.push($('#ar-mat').value === 'sym' ? symEig(Hk.map((row, i) => row.map((v, j) => 0.5 * (v + ar.H[j][i])))).map(v => [v, 0]) : eigSmall(Hk)); }
+    show();
+  }
+  function grids() {
+    const Hg = $('#ar-H'), Qg = $('#ar-Q');
+    Hg.style.gridTemplateColumns = `repeat(${n}, auto)`; let hs = '';
+    for (let i = 0; i <= n; i++) for (let j = 0; j < n; j++) {
+      const structZero = i > j + 1, filled = j < m && !structZero, cls = structZero ? 'z' : !filled ? 'e' : (j === m - 1 ? 'new' : '') + (i === j + 1 ? ' sub' : '');
+      const val = structZero ? '0' : filled ? (Math.abs(ar.H[i][j]) < 5e-4 ? (ar.H[i][j] === 0 ? '0' : fe(ar.H[i][j], 0)) : ar.H[i][j].toFixed(3)) : '·';
+      hs += `<span class="${cls}">${val}</span>`;
+    }
+    Hg.innerHTML = hs;
+    const qc = Math.min(m + 1, n); Qg.style.gridTemplateColumns = `repeat(${qc}, auto)`; let qs = '';
+    for (let i = 0; i < n; i++) for (let j = 0; j < qc; j++) qs += `<span class="${j === m && m > 0 ? 'new' : ''}">${ar.Q[j][i].toFixed(3)}</span>`;
+    Qg.innerHTML = qs;
+  }
+  function text() {
+    let s;
+    if (m === 0) s = T('m = 0：q₁ = u/‖u‖。按「下一步」開始。', 'm = 0: q₁ = u/‖u‖. Press Step to begin.');
+    else {
+      const mm = m, Qm1 = ar.Q.slice(0, mm + 1), AQ = ar.Q.slice(0, mm).map(op), full = mm === n;
+      let e1 = 0;
+      for (let j = 0; j < mm; j++) for (let i = 0; i < n; i++) { let t = AQ[j][i]; for (let l = 0; l <= (full ? mm - 1 : mm); l++) if (l <= j + 1) t -= Qm1[l][i] * ar.H[l][j]; e1 += t * t; }
+      let e2 = 0; const QQ = full ? ar.Q.slice(0, n) : Qm1; for (let a = 0; a < QQ.length; a++) for (let b = 0; b < QQ.length; b++) { const t = dot(QQ[a], QQ[b]) - (a === b ? 1 : 0); e2 += t * t; }
+      const hcoef = Array.from({length: mm}, (_, i) => `h<sub>${i + 1},${mm}</sub> = ${ar.H[i][mm - 1].toFixed(4)}`).join(sep());
+      const sub = `<b>h<sub>${mm + 1},${mm}</sub> = ‖v‖ = ${fe(ar.H[mm][mm - 1], 3)}</b>` + (full ? '' : `${sep()}q<sub>${mm + 1}</sub> = v / h<sub>${mm + 1},${mm}</sub>`);
+      const ritzS = ritz[mm - 1].map(z => (z[1] ? `${z[0].toFixed(3)}${z[1] > 0 ? '+' : '−'}${Math.abs(z[1]).toFixed(3)}i` : z[0].toFixed(4))).join(sep());
+      s = T(`第 ${mm} 步：v = A q<sub>${mm}</sub>；MGS：${hcoef}；${sub}`, `Step ${mm}: v = A q<sub>${mm}</sub>; MGS gives ${hcoef}; ${sub}`) +
+        `<br>${full ? '‖A Qₙ − Qₙ H̃ₙ‖' : `‖A Q<sub>${mm}</sub> − Q<sub>${mm + 1}</sub> H<sub>${mm}</sub>‖`} = <b>${fe(Math.sqrt(e1), 1)}</b>${T('　', ' · ')}‖QᵀQ − I‖ = <b>${fe(Math.sqrt(e2), 1)}</b>` +
+        '<br>' + T(`Ritz values（H̃<sub>${mm}</sub> 的 eigenvalue）：${ritzS}`, `Ritz values (eigenvalues of H̃<sub>${mm}</sub>): ${ritzS}`) +
+        (full ? '<br><span class="pen">' + T(`m = n：h<sub>9,8</sub> ≈ ${fe(ar.H[n][n - 1], 1)} ≈ 0（breakdown）。𝒦₈ = ℝ⁸ 是 invariant subspace，Ritz values 就是 A 的 eigenvalue ${lam.join(', ')}。`,
+          `m = n: h<sub>9,8</sub> ≈ ${fe(ar.H[n][n - 1], 1)} ≈ 0 (breakdown). 𝒦₈ = ℝ⁸ is an invariant subspace, so the Ritz values are exactly the eigenvalues of A: ${lam.join(', ')}.`) + '</span>' : '');
+    }
+    $('#ar-out').innerHTML = s;
+  }
+  function show() { grids(); text(); $('#ar-step').disabled = m >= n; vr.redraw(); }
+  const vr = view($('#ar-ritz'), (ctx, w, h) => {
+    if (!ar) return; const lo = Math.min(0, ...lam) - 0.5, hi = Math.max(...lam) + 1;
+    const p = plot(ctx, w, h, {x: [lo, hi], y: [n + 0.7, 0.3], xlabel: 'λ', ylabel: 'm', series: [], noYticks: true});
+    ctx.fillStyle = C.ink2; ctx.font = '11px "Noto Sans TC", sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let k = 1; k <= n; k++) ctx.fillText(String(k), p.X0 - 6, p.py(k));
+    ctx.strokeStyle = C.gray; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2; for (const l of lam) { ctx.beginPath(); ctx.moveTo(p.px(l), p.Y0); ctx.lineTo(p.px(l), p.Y1); ctx.stroke(); } ctx.setLineDash([]);
+    for (let k = 1; k <= m; k++) for (const z of ritz[k - 1]) { ctx.beginPath(); ctx.arc(p.px(z[0]), p.py(k), 5, 0, 7); const col = k === m ? C.pen : C.ink; if (z[1]) { ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke(); } else { ctx.fillStyle = col; ctx.fill(); } }
+  });
+  const legends = () => legend($('#ar-leg'), [{c: 'gray', dash: 1, t: T('A 的 eigenvalue', 'eigenvalues of A')}, {c: 'ink', dot: 1, t: T('Ritz values（空心 = 複數，畫實部）', 'Ritz values (hollow = complex, real part shown)')}, {c: 'pen', dot: 1, t: T('最新一步', 'latest step')}]);
+  $('#ar-step').addEventListener('click', () => { if (m < n) { m++; show(); } });
+  $('#ar-all').addEventListener('click', () => { m = n; show(); });
+  $('#ar-reset').addEventListener('click', () => { m = 0; show(); });
+  $('#ar-new').addEventListener('click', () => { seed++; build(); });
+  $('#ar-mat').addEventListener('change', build);
+  onLang.push(() => { text(); legends(); });
+  legends(); build();
+}
+
+/* ================================================================ §8.5 GMRES */
+function poissonOp(d, scale) { return u => { const v = new Float64Array(d * d); for (let j = 0; j < d; j++) for (let i = 0; i < d; i++) { const p = i + d * j; let s = 4 * u[p]; if (i > 0) s -= u[p - 1]; if (i < d - 1) s -= u[p + 1]; if (j > 0) s -= u[p - d]; if (j < d - 1) s -= u[p + d]; v[p] = scale * s; } return v; }; }
+function krylovLS(op, b, M) {   // least squares with the (column-normalised) Krylov matrix: unstable
+  const K = [scl(1 / nrm(b), b)], AK = [], out = [[0, 1]], bn = nrm(b);
+  for (let m = 1; m <= M; m++) {
+    const v = op(K[m - 1]); AK.push(v); K.push(scl(1 / nrm(v), v));
+    const z = lsq(AK, b), r = Float64Array.from(b); for (let j = 0; j < m; j++) axpy(-z[j], AK[j], r); out.push([m, nrm(r) / bn]);
+  }
+  return out;
+}
+function initGmres() {
+  const probs = {};
+  { const n = 100, r = rng(7), A = Array.from({length: n}, (_, i) => Float64Array.from({length: n}, (_, j) => (j === i ? 11 + i : j > i ? r() : 0))); probs.tri = {op: denseOp(A), b: Float64Array.from({length: n}, () => r()), M: 60, name: () => T('Triangular', 'Triangular')}; }
+  { const d = 50; probs.poi = {op: poissonOp(d, d * d), b: new Float64Array(d * d).fill(1), M: 120, name: () => 'Poisson'}; }
+  const cache = {}; const st = {p: 'tri', k: 20, kry: true}; let cur = null;
+  function compute() {
+    const P = probs[st.p];
+    if (!cache[st.p]) { const g = gmresHist(P.op, P.b, P.M); cache[st.p] = {full: g.hist, tr: nrm(sub(P.b, P.op(g.x))) / nrm(P.b), kry: krylovLS(P.op, P.b, 30)}; }
+    cur = {P, full: cache[st.p].full, tr: cache[st.p].tr, kry: cache[st.p].kry, res: gmresHist(P.op, P.b, P.M, st.k).hist};
+    text(); vg.redraw();
+  }
+  function text() {
+    const {P, full, tr, kry, res} = cur, mono = full.every((v, i) => i === 0 || v <= full[i - 1] * (1 + 1e-12)), kmin = Math.min(...kry.map(p => p[1]));
+    const mf = full.length - 1, mr = res.length - 1, vf = fe(full[mf], 1), vr = fe(res[mr], 1);
+    $('#gm-out').innerHTML = T(
+      `${P.name()}：完整 GMRES 在 m = ${mf} 步時 ‖r‖/‖b‖ = <b>${vf}</b>（真 residual ${fe(tr, 1)}，單調不增：${mono ? '是' : '否'}）；GMRES(${st.k}) 在 m = ${mr} 步時為 <b>${vr}</b>；Krylov matrix 版本最低只到 <b>${fe(kmin, 1)}</b>（κ(Kₘ) 太大而 stagnation）。`,
+      `${P.name()}: full GMRES reaches ‖r‖/‖b‖ = <b>${vf}</b> at m = ${mf} (true residual ${fe(tr, 1)}, monotone: ${mono ? 'yes' : 'no'}); GMRES(${st.k}) is at <b>${vr}</b> after m = ${mr}; the Krylov-matrix version never gets below <b>${fe(kmin, 1)}</b> (κ(Kₘ) is too large, so it stagnates).`);
+  }
+  const vg = view($('#gm-res'), (ctx, w, h) => {
+    if (!cur) return; const M = cur.P.M, pts = a => a.map((v, i) => [i, v]);
+    const series = [];
+    if (st.kry) series.push({pts: cur.kry, c: 'pen', mk: 2.5, w: 1.8});
+    series.push({pts: pts(cur.res), c: 'blue', w: 2.2}, {pts: pts(cur.full), c: 'ink', w: 2.2});
+    const p = plot(ctx, w, h, {x: [0, M], y: [1e-16, 2], ylog: true, xlabel: T('迭代 m（matrix-vector product 次數）', 'iteration m (number of matrix–vector products)'), ylabel: '‖rₘ‖ / ‖b‖', series});
+    ctx.strokeStyle = C.gray; ctx.setLineDash([3, 4]); ctx.lineWidth = 1; for (let r = st.k; r < M; r += st.k) { ctx.beginPath(); ctx.moveTo(p.px(r), p.Y0); ctx.lineTo(p.px(r), p.Y1); ctx.stroke(); } ctx.setLineDash([]);
+  });
+  function legends() { legend($('#gm-leg'), [{c: 'ink', t: T('完整 GMRES', 'full GMRES')}, {c: 'blue', t: T(`GMRES(${st.k})（灰色虛線 = restart）`, `GMRES(${st.k}) (grey dashes = restarts)`)}].concat(st.kry ? [{c: 'pen', t: T('直接用 Krylov matrix Kₘ 解（不穩定）', 'least squares with the Krylov matrix Kₘ (unstable)')}] : [])); }
+  bindRange('gm-k', v => v, v => { st.k = v; legends(); later('gm', compute); });
+  $('#gm-prob').addEventListener('change', e => { st.p = e.target.value; compute(); });
+  $('#gm-kry').addEventListener('change', e => { st.kry = e.target.checked; legends(); vg.redraw(); });
+  onLang.push(() => { text(); legends(); });
+  legends(); compute();
+}
+/* residual polynomial of GMRES for A = diag(lam), b = ones */
+function gmresPoly(lam, m) {
+  const n = lam.length, b = new Float64Array(n).fill(1), lo = Math.min(...lam), hi = Math.max(...lam);
+  const s = z => (2 * z - lo - hi) / (hi - lo);
+  const phi = (z, j) => { let t0 = 1, t1 = s(z); if (j === 1) return z; let Tj = j === 2 ? t1 : 0; for (let k = 2; k < j; k++) { Tj = 2 * s(z) * t1 - t0; t0 = t1; t1 = Tj; } return z * (j === 2 ? t1 : Tj); };   // z * T_{j-1}(s(z))
+  if (m === 0) return {q: () => 1, c: []};
+  const cols = []; for (let j = 1; j <= m; j++) cols.push(Float64Array.from(lam, (l, i) => phi(l, j) * b[i]));
+  const c = lsq(cols, scl(-1, b));
+  return {q: z => { let v = 1; for (let j = 1; j <= m; j++) v += c[j - 1] * phi(z, j); return v; }, c};
+}
+const polySets = (() => { const r = rng(5), n = 30, S = {};
+  S.uni = Array.from({length: n}, (_, i) => 1 + 9 * i / (n - 1));
+  S.clu = Array.from({length: n}, () => 5 + 0.8 * (r() - 0.5));
+  S.two = Array.from({length: n}, (_, i) => (i < n / 2 ? 1 + 2 * i / n : 8 + 2 * (i - n / 2) / n));
+  S.near0 = [0.05].concat(Array.from({length: n - 1}, (_, i) => 1 + 9 * i / (n - 2)));
+  S.indef = Array.from({length: n}, (_, i) => (i < n / 2 ? -5 + 8 * i / n : 1 + 8 * (i - n / 2) / n));
+  return S; })();
+function initPoly() {
+  const st = {set: 'uni', m: 3}; let Q = null, R = null;
+  function compute() {
+    const lam = polySets[st.set]; Q = gmresPoly(lam, st.m);
+    const qv = lam.map(Q.q), res = Math.sqrt(qv.reduce((s, v) => s + v * v, 0) / lam.length), mx = Math.max(...qv.map(Math.abs));
+    const g = gmresHist(x => Float64Array.from(x, (v, i) => lam[i] * v), new Float64Array(lam.length).fill(1), st.m).hist;
+    R = {res, mx, g: g[g.length - 1], q0: Q.q(0)}; text(); vp.redraw();
+  }
+  function text() {
+    const gap = T('　', ' · ');
+    $('#po-out').innerHTML = `m = ${st.m}${colon()}‖rₘ‖/‖b‖ = ‖q(Λ)b‖/‖b‖ = <b>${fe(R.res, 2)}</b>${T(`（直接跑 GMRES：${fe(R.g, 2)}）`, ` (running GMRES directly: ${fe(R.g, 2)})`)}${gap}max<sub>j</sub>|q(λ<sub>j</sub>)| = ${fe(R.mx, 2)}${gap}q(0) = ${R.q0.toFixed(3)}`;
+  }
+  const vp = view($('#po-cv'), (ctx, w, h) => {
+    if (!Q) return; const lam = polySets[st.set], lo = Math.min(0, ...lam) - 0.5, hi = Math.max(...lam) + 0.8;
+    const N = 400, pts = Array.from({length: N + 1}, (_, i) => { const z = lo + (hi - lo) * i / N; return [z, Q.q(z)]; });
+    const p = plot(ctx, w, h, {x: [lo, hi], y: [-1.6, 1.6], xlabel: 'z', ylabel: 'qₘ(z)', series: [{pts, c: 'ink', w: 2.4}, {pts: lam.map(l => [l, Q.q(l)]), c: 'blue', mk: 3.5, noline: true}]});
+    ctx.strokeStyle = C.ink2; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.X0, p.py(0)); ctx.lineTo(p.X1, p.py(0)); ctx.stroke();
+    ctx.fillStyle = C.blue; ctx.globalAlpha = 0.45; for (const l of lam) { ctx.beginPath(); ctx.arc(p.px(l), p.py(0), 3, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
+    ctx.fillStyle = C.pen; ctx.beginPath(); ctx.arc(p.px(0), p.py(1), 6, 0, 7); ctx.fill(); ctx.font = '600 13px "Noto Sans TC", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText('q(0) = 1', p.px(0) + 8, p.py(1) - 4);
+  });
+  const legends = () => legend($('#po-leg'), [{c: 'ink', t: T('GMRES 的 residual polynomial qₘ(z)', 'GMRES residual polynomial qₘ(z)')}, {c: 'blue', dot: 1, t: '(λⱼ, qₘ(λⱼ))'}, {c: 'pen', dot: 1, t: 'q(0) = 1'}]);
+  bindRange('po-m', v => v, v => { st.m = v; compute(); });
+  $('#po-set').addEventListener('change', e => { st.set = e.target.value; compute(); });
+  onLang.push(() => { text(); legends(); });
+  legends(); compute();
+}
+
+/* ================================================================ §8.6 CG */
+function initCG2() {
+  const st = {lk: 1.3, th: 25, x0: [-1.2, -0.15]}; let R = null;
+  function compute() {
+    const k = 10 ** st.lk, t = st.th * Math.PI / 180, c = Math.cos(t), s = Math.sin(t), v1 = [c, s], v2 = [-s, c];
+    const A = [[c * c + k * s * s, (1 - k) * c * s], [(1 - k) * c * s, s * s + k * c * c]];
+    const Av = x => [A[0][0] * x[0] + A[0][1] * x[1], A[1][0] * x[0] + A[1][1] * x[1]], d2 = (a, b) => a[0] * b[0] + a[1] * b[1], eA = x => Math.sqrt(Math.max(d2(x, Av(x)), 0));
+    const e0 = eA(st.x0);
+    let x = st.x0.slice(); const sd = [x.slice()]; let nsd = 0;
+    while (nsd < 5000 && eA(x) > 1e-8 * e0) { const r = Av(x).map(v => -v), rr = d2(r, r); if (rr === 0) break; const al = rr / d2(r, Av(r)); x = [x[0] + al * r[0], x[1] + al * r[1]]; nsd++; if (sd.length < 400) sd.push(x.slice()); }
+    let y = st.x0.slice(), r = Av(y).map(v => -v), pdir = r.slice(); const cg = [y.slice()], ps = [];
+    for (let it = 0; it < 2; it++) { const Ap = Av(pdir), rr = d2(r, r); if (rr === 0) break; const al = rr / d2(pdir, Ap); y = [y[0] + al * pdir[0], y[1] + al * pdir[1]]; ps.push(pdir.slice()); const rn = [r[0] - al * Ap[0], r[1] - al * Ap[1]]; const be = d2(rn, rn) / rr; pdir = [rn[0] + be * pdir[0], rn[1] + be * pdir[1]]; r = rn; cg.push(y.slice()); }
+    const conj = ps.length === 2 ? d2(ps[0], Av(ps[1])) / (Math.hypot(...ps[0]) * Math.hypot(...ps[1]) * k) : 0;
+    R = {A, v1, v2, k, sd, nsd, cg, err2: eA(y) / e0, conj, phi0: 0.5 * e0 * e0};
+    text();
+  }
+  function text() {
+    const k = R.k, q = ((k - 1) / (k + 1)).toFixed(4);
+    $('#c2-out').innerHTML = T(
+      `κ = ${k.toFixed(1)}：<span class="pen">Steepest descent</span> 需要 <b>${R.nsd}</b> 步才讓 ‖x − x*‖<sub>A</sub> 降到起點的 10⁻⁸（每步上界 (κ−1)/(κ+1) = ${q}）。<br><b>CG</b>：2 步，‖x₂ − x*‖<sub>A</sub>/‖x₀ − x*‖<sub>A</sub> = <b>${fe(R.err2, 1)}</b>；A-conjugate 檢查 p₀ᵀAp₁ / (‖p₀‖‖p₁‖κ) = ${fe(R.conj, 1)}。`,
+      `κ = ${k.toFixed(1)}: <span class="pen">steepest descent</span> needs <b>${R.nsd}</b> steps to cut ‖x − x*‖<sub>A</sub> to 10⁻⁸ of its starting value (per-step bound (κ−1)/(κ+1) = ${q}).<br><b>CG</b>: 2 steps, ‖x₂ − x*‖<sub>A</sub>/‖x₀ − x*‖<sub>A</sub> = <b>${fe(R.err2, 1)}</b>; A-conjugacy check p₀ᵀAp₁ / (‖p₀‖‖p₁‖κ) = ${fe(R.conj, 1)}.`);
+  }
+  const vc = view($('#c2-cv'), (ctx, w, h) => {
+    if (!R) return; const sx = h / 2.7, P = (x, y) => [w / 2 + x * sx, h / 2 - y * sx];
+    ctx.strokeStyle = C.rule; ctx.lineWidth = 1;
+    for (let j = 0; j < 16; j++) { const cl = R.phi0 * 0.5 ** j; ctx.beginPath(); for (let t = 0; t <= 96; t++) { const a = t / 96 * 2 * Math.PI, r1 = Math.sqrt(2 * cl) * Math.cos(a), r2 = Math.sqrt(2 * cl / R.k) * Math.sin(a), x = r1 * R.v1[0] + r2 * R.v2[0], y = r1 * R.v1[1] + r2 * R.v2[1]; t ? ctx.lineTo(...P(x, y)) : ctx.moveTo(...P(x, y)); } ctx.stroke(); }
+    const path = (pts, col, wd, rad) => { ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = wd; ctx.beginPath(); pts.forEach((q, i) => (i ? ctx.lineTo(...P(...q)) : ctx.moveTo(...P(...q)))); ctx.stroke(); pts.forEach(q => { ctx.beginPath(); ctx.arc(...P(...q), rad, 0, 7); ctx.fill(); }); };
+    path(R.sd, C.pen, 1.6, 2.4); path(R.cg, C.blue, 3, 4.5);
+    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(...P(0, 0), 5, 0, 7); ctx.fill(); ctx.font = '13px "Noto Sans TC", sans-serif'; ctx.textAlign = 'left'; ctx.fillText('x*', ...P(0.04, -0.12));
+    ctx.fillText('x₀', ...P(st.x0[0] + 0.04, st.x0[1] + 0.06));
+  });
+  const legends = () => legend($('#c2-leg'), [{c: 'pen', t: 'steepest descent (exact line search)'}, {c: 'blue', t: T('CG（2 步）', 'CG (2 steps)')}, {c: 'rule', t: T('φ 的 level sets', 'level sets of φ')}]);
+  const refresh = () => { compute(); vc.redraw(); };
+  bindRange('c2-k', v => (10 ** v).toFixed(1), v => { st.lk = v; refresh(); });
+  bindRange('c2-th', v => v + '°', v => { st.th = v; refresh(); });
+  canvasClick($('#c2-cv'), (X, Y, w, h) => { const sx = h / 2.7; const x = (X - w / 2) / sx, y = (h / 2 - Y) / sx; if (Math.hypot(x, y) < 0.03) return; st.x0 = [x, y]; refresh(); });
+  onLang.push(() => { text(); legends(); });
+  legends(); refresh();
+}
+function initCGn() {
+  const n = 200, Qo = randOrth(n, rng(3)), xt = Float64Array.from({length: n}, (_, i) => (i + 1) / n); const st = {lk: 3, sd: true}; let R = null;
+  function compute() {
+    const kap = 10 ** st.lk, lam = Array.from({length: n}, (_, i) => (kap + 1) / 2 + (kap - 1) / 2 * Math.cos(Math.PI * i / (n - 1)));
+    const A = fromEig(Qo, lam), op = denseOp(A), b = op(xt), eA = e => Math.sqrt(Math.max(dot(e, op(e)), 0)), e0 = eA(xt), M = 200;
+    const x = new Float64Array(n), r = Float64Array.from(b), p = Float64Array.from(r); let rr = dot(r, r); const cg = [[0, 1]];
+    for (let k = 1; k <= M; k++) { const Ap = op(p), al = rr / dot(p, Ap); axpy(al, p, x); axpy(-al, Ap, r); const rn = dot(r, r); for (let i = 0; i < n; i++) p[i] = r[i] + (rn / rr) * p[i]; rr = rn; cg.push([k, eA(sub(x, xt)) / e0]); if (rr === 0) break; }
+    const sd = [[0, 1]]; if (st.sd) { const y = new Float64Array(n), s = Float64Array.from(b); for (let k = 1; k <= M; k++) { const As = op(s), al = dot(s, s) / dot(s, As); axpy(al, s, y); axpy(-al, As, s); sd.push([k, eA(sub(y, xt)) / e0]); } }
+    const q = (Math.sqrt(kap) - 1) / (Math.sqrt(kap) + 1), bound = Array.from({length: M + 1}, (_, m) => [m, Math.min(2 * q ** m, 10)]), sdb = Array.from({length: M + 1}, (_, m) => [m, ((kap - 1) / (kap + 1)) ** m]);
+    const hit = cg.find(p => p[1] <= 1e-6), pred = Math.ceil(0.5 * Math.sqrt(kap) * Math.log(2 / 1e-6));
+    R = {cg, sd, bound, sdb, M, kap, q, hit, pred}; text(); vc.redraw();
+  }
+  function text() {
+    const {kap, q, hit, pred, M, sd} = R, hm = hit ? hit[0] : '> ' + M, fin = hit && hit[0] >= n - 3, sr = ((kap - 1) / (kap + 1)).toFixed(5), sdEnd = fe(sd[sd.length - 1][1], 1);
+    $('#cn-out').innerHTML = T(
+      `κ = ${fe(kap, 1)}：每步 bound 的縮小率 (√κ−1)/(√κ+1) = <b>${q.toFixed(4)}</b>。CG 在 m = <b>${hm}</b> 步達到 10⁻⁶${fin ? '（這是 m ≈ n = 200 的有限步終止，不是收斂速率）' : ''}；bound 預測 ½√κ·ln(2/ε) = <b>${pred}</b> 步。` + (st.sd ? `　Steepest descent ${M} 步後只到 ${sdEnd}（速率 (κ−1)/(κ+1) = ${sr}）。` : ''),
+      `κ = ${fe(kap, 1)}: per-step bound factor (√κ−1)/(√κ+1) = <b>${q.toFixed(4)}</b>. CG reaches 10⁻⁶ at m = <b>${hm}</b>${fin ? ' (this is finite termination at m ≈ n = 200, not the convergence rate)' : ''}; the bound predicts ½√κ·ln(2/ε) = <b>${pred}</b> steps.` + (st.sd ? ` Steepest descent is only at ${sdEnd} after ${M} steps (rate (κ−1)/(κ+1) = ${sr}).` : ''));
+  }
+  const vc = view($('#cn-cv'), (ctx, w, h) => {
+    if (!R) return; const series = [{pts: R.bound, c: 'gray', dash: true, w: 1.6}];
+    if (st.sd) series.push({pts: R.sdb, c: 'pen', dash: true, w: 1.2}, {pts: R.sd, c: 'pen', w: 2});
+    series.push({pts: R.cg, c: 'ink', w: 2.4});
+    plot(ctx, w, h, {x: [0, R.M], y: [1e-14, 10], ylog: true, xlabel: T('迭代 m', 'iteration m'), ylabel: '‖xₘ − x‖_A / ‖x‖_A', series});
+  });
+  const legends = () => legend($('#cn-leg'), [{c: 'ink', t: 'CG'}, {c: 'gray', dash: 1, t: '2((√κ−1)/(√κ+1))ᵐ'}].concat(st.sd ? [{c: 'pen', t: 'steepest descent'}, {c: 'pen', dash: 1, t: '((κ−1)/(κ+1))ᵐ'}] : []));
+  bindRange('cn-k', v => fe(10 ** v, 1), v => { st.lk = v; later('cn', compute); });
+  $('#cn-sd').addEventListener('change', e => { st.sd = e.target.checked; legends(); compute(); });
+  onLang.push(() => { text(); legends(); });
+  legends(); compute();
+}
+
+/* ================================================================ §8.7 matrix-free */
+function triB(k) { return Array.from({length: k}, (_, i) => Array.from({length: k}, (_, j) => (i === j ? 0.5 : Math.abs(i - j) === 1 ? 0.25 : 0))); }
+function kron(Ct, B) { const p = Ct.length, m = B.length, K = Array.from({length: p * m}, () => new Float64Array(p * m)); for (let a = 0; a < p; a++) for (let c = 0; c < p; c++) for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) K[a * m + i][c * m + j] = Ct[a][c] * B[i][j]; return K; }
+const mm = (X, Y) => X.map(r => Y[0].map((_, j) => r.reduce((s, v, l) => s + v * Y[l][j], 0)));
+function initVec() {
+  const B = triB(3), Cm = triB(2), Ct = Cm[0].map((_, j) => Cm.map(r => r[j])), A = kron(Ct, B);
+  $('#vec-A').innerHTML = A.map((r, i) => '<tr>' + Array.from(r).map((v, j) => `<td class="${(i < 3) === (j < 3) ? 'y' : 'b'}">${Math.round(16 * v)}</td>`).join('') + '</tr>').join('');
+  const stage = $('#vec-stage'), cells = [], sub2 = ['₁₁', '₂₁', '₃₁', '₁₂', '₂₂', '₃₂'];
+  stage.innerHTML = '<span class="vlabel" style="left:4px;top:216px"><span data-l="zh">X：3×2</span><span data-l="en">X: 3×2</span></span><span class="vlabel" style="left:206px;top:-2px">x = vec(X)</span>';
+  for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) { const el = document.createElement('div'); el.className = 'vcell ' + (j ? 'c2' : 'c1'); el.textContent = 'x' + sub2[i + 3 * j]; el.dataset.i = i; el.dataset.j = j; stage.appendChild(el); cells.push(el); }
+  let stacked = false, last = null;
+  const place = () => cells.forEach(el => { const i = +el.dataset.i, j = +el.dataset.j; const [x, y] = stacked ? [210, 22 + (i + 3 * j) * 38] : [8 + j * 62, 70 + i * 44]; el.style.transform = `translate(${x}px, ${y}px)`; });
+  const goLabel = () => { $('#vec-go').textContent = stacked ? T('unvec：拆回 3×2 影像', 'unvec: back to the 3×2 image') : T('vec：把各行疊起來', 'vec: stack the columns'); };
+  function text() {
+    if (!last) { $('#vec-out').textContent = T('按「隨機 X」比較兩種算法：一種用 6×6 的 A，一種只做 B·X·C。', 'Press "Random X" to compare two ways of computing the same thing: one uses the 6×6 matrix A, the other only computes B·X·C.'); return; }
+    const {X, v1, v2, diff} = last, dz = diff === 0 ? T('0（完全相同）', '0 (identical)') : fe(diff, 1);
+    $('#vec-out').innerHTML = `X = [${X.map(r => r.join(' ')).join('; ')}]<br>vec(BXC) = (${v1.map(v => v.toFixed(4)).join(', ')})<br>A·vec(X) = (${v2.map(v => v.toFixed(4)).join(', ')})<br>` +
+      T(`差的 norm = <b>${dz}</b>。小影像沒有省到：兩種都是 36 個數。大影像時 A 根本存不下。`, `norm of the difference = <b>${dz}</b>. For a tiny image nothing is saved — both ways handle 36 numbers. For a real photo, A cannot even be stored.`);
+  }
+  place(); goLabel(); text();
+  $('#vec-go').addEventListener('click', () => { stacked = !stacked; place(); goLabel(); });
+  $('#vec-rand').addEventListener('click', () => {
+    const X = Array.from({length: 3}, () => Array.from({length: 2}, () => Math.floor(Math.random() * 10)));
+    const BXC = mm(mm(B, X), Cm), vecX = [X[0][0], X[1][0], X[2][0], X[0][1], X[1][1], X[2][1]], v1 = [BXC[0][0], BXC[1][0], BXC[2][0], BXC[0][1], BXC[1][1], BXC[2][1]], v2 = Array.from(denseOp(A)(vecX));
+    last = {X, v1, v2, diff: Math.sqrt(v1.reduce((s, v, i) => s + (v - v2[i]) ** 2, 0))}; text();
+  });
+  onLang.push(() => { goLabel(); text(); });
+}
+function initCost() {
+  const f = () => {
+    const m = Math.max(1, +$('#co-m').value || 1), n = Math.max(1, +$('#co-n').value || 1), k = Math.max(1, +$('#co-k').value || 1), N = m * n, E = N * N;
+    const bytes = 8 * E, unit = bytes >= 1e12 ? [(bytes / 1e12), 'TB'] : bytes >= 1e9 ? [bytes / 1e9, 'GB'] : bytes >= 1e6 ? [bytes / 1e6, 'MB'] : [bytes / 1e3, 'kB'];
+    const Ns = N.toLocaleString('en-US'), Es = fe(E, 1), mem = `${unit[0].toFixed(1)} ${unit[1]}`, fl = fe(6 * k * N, 1);
+    $('#co-t').innerHTML = T(
+      `<thead><tr><th></th><th>用矩陣 A</th><th>matrix-free：blur</th></tr></thead><tbody>
+      <tr><td>未知數 mn</td><td colspan="2">${Ns}</td></tr>
+      <tr><td>儲存</td><td>A 有 (mn)² = <b class="pen">${Es}</b> 個元素 ≈ <b class="pen">${mem}</b></td><td>只存影像：${Ns} 個數</td></tr>
+      <tr><td>一次 A·u</td><td>≈ ${Es} 次乘法</td><td>2k 次 tridiagonal 乘法，每像素 3 次乘法：≈ 6kmn = <b>${fl}</b></td></tr></tbody>`,
+      `<thead><tr><th></th><th>with the matrix A</th><th>matrix-free: blur</th></tr></thead><tbody>
+      <tr><td>unknowns mn</td><td colspan="2">${Ns}</td></tr>
+      <tr><td>storage</td><td>A has (mn)² = <b class="pen">${Es}</b> entries ≈ <b class="pen">${mem}</b></td><td>just the image: ${Ns} numbers</td></tr>
+      <tr><td>one A·u</td><td>≈ ${Es} multiplications</td><td>2k tridiagonal products, 3 multiplications per pixel: ≈ 6kmn = <b>${fl}</b></td></tr></tbody>`);
+  };
+  ['co-m', 'co-n', 'co-k'].forEach(id => $('#' + id).addEventListener('input', f));
+  onLang.push(f); f();
+}
+function makeImage(m, n) {
+  const cv = document.createElement('canvas'); cv.width = n; cv.height = m; const g = cv.getContext('2d');
+  g.fillStyle = 'rgb(235,235,235)'; g.fillRect(0, 0, n, m); g.fillStyle = 'rgb(40,40,40)'; g.beginPath(); g.arc(14, 17, 10, 0, 7); g.fill();
+  g.fillStyle = 'rgb(20,20,20)'; g.font = 'bold 21px Arial, Helvetica, sans-serif'; g.textBaseline = 'alphabetic'; g.fillText('NLA', 30, 27);
+  g.fillStyle = 'rgb(90,90,90)'; g.fillRect(8, 37, 64, 5); g.fillStyle = 'rgb(60,60,60)'; g.beginPath(); g.moveTo(52, 56); g.lineTo(74, 56); g.lineTo(63, 45); g.closePath(); g.fill();
+  const d = g.getImageData(0, 0, n, m).data, X = new Float64Array(m * n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) X[i + j * m] = d[4 * (i * n + j)];   // column-major vec
+  return X;
+}
+function blurOp(m, n, k) {   // u -> vec(B^k unvec(u) C^k), B,C tridiag(1/4,1/2,1/4), zero boundary
+  const tmp = new Float64Array(Math.max(m, n));
+  return u => {
+    const X = Float64Array.from(u);
+    for (let r = 0; r < k; r++) for (let j = 0; j < n; j++) { const o = j * m; for (let i = 0; i < m; i++) tmp[i] = 0.5 * X[o + i] + 0.25 * ((i > 0 ? X[o + i - 1] : 0) + (i < m - 1 ? X[o + i + 1] : 0)); for (let i = 0; i < m; i++) X[o + i] = tmp[i]; }
+    for (let r = 0; r < k; r++) for (let i = 0; i < m; i++) { for (let j = 0; j < n; j++) tmp[j] = 0.5 * X[j * m + i] + 0.25 * ((j > 0 ? X[(j - 1) * m + i] : 0) + (j < n - 1 ? X[(j + 1) * m + i] : 0)); for (let j = 0; j < n; j++) X[j * m + i] = tmp[j]; }
+    return X;
+  };
+}
+function paint(cv, x, m, n) { const g = cv.getContext('2d'), im = g.createImageData(n, m); for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) { const v = clamp(Math.round(x[i + j * m]), 0, 255), p = 4 * (i * n + j); im.data[p] = im.data[p + 1] = im.data[p + 2] = v; im.data[p + 3] = 255; } g.putImageData(im, 0, 0); }
+function initDeblur() {
+  const m = 60, n = 80, X = makeImage(m, n), Xn = nrm(X); const st = {k: 8, run: null}; let Tb, Z, G, res = [], err = [];
+  paint($('#db-x'), X, m, n);
+  const done = () => G.done || res[res.length - 1][1] < 1e-5 || G.steps >= 300;
+  const runLabel = () => { $('#db-run').textContent = st.run ? T('暫停', 'Pause') : T('執行到收斂', 'Run to convergence'); };
+  function reset() {
+    stop(); Tb = blurOp(m, n, st.k); Z = Tb(X); paint($('#db-z'), Z, m, n);
+    G = new GMRES(Tb, Z, {restart: 50, x0: Z}); res = [[0, G.hist[0] / G.bn]]; err = [[0, nrm(sub(Z, X)) / Xn]];
+    paint($('#db-y'), Z, m, n); upd();
+  }
+  function text() {
+    const r = fe(res[res.length - 1][1], 2), e = (100 * err[err.length - 1][1]).toFixed(2), e0 = (100 * err[0][1]).toFixed(2), fin = done();
+    $('#db-out').innerHTML = T(`GMRES 步數 <b>${G.steps}</b>　‖r‖/‖b‖ = <b>${r}</b>　還原誤差 ‖Y − X‖/‖X‖ = <b>${e}%</b>（blur 後的影像本身是 ${e0}%）`, `GMRES steps <b>${G.steps}</b> · ‖r‖/‖b‖ = <b>${r}</b> · restoration error ‖Y − X‖/‖X‖ = <b>${e}%</b> (the blurred image itself: ${e0}%)`) +
+      (fin ? '<span class="pen">' + T('　已達 tolerance 10⁻⁵。', ' · Tolerance 10⁻⁵ reached.') + '</span>' : '');
+  }
+  function upd() { const fin = done(); text(); $('#db-step').disabled = fin; $('#db-run').disabled = fin && !st.run; vc.redraw(); return fin; }
+  function one() { G.step(); const Y = G.currentX(); res.push([G.steps, G.hist[G.hist.length - 1] / G.bn]); err.push([G.steps, nrm(sub(Y, X)) / Xn]); paint($('#db-y'), Y, m, n); return upd(); }
+  function stop() { if (st.run) { clearTimeout(st.run); st.run = null; } runLabel(); }
+  const vc = view($('#db-cv'), (ctx, w, h) => { if (!G) return; const M = Math.max(40, res.length + 5); plot(ctx, w, h, {x: [0, M], y: [1e-6, 2], ylog: true, xlabel: T('GMRES 步數', 'GMRES steps'), ylabel: T('相對大小', 'relative size'), series: [{pts: res, c: 'ink', w: 2.2}, {pts: err, c: 'pen', w: 2.2}, {pts: [[0, 1e-5], [M, 1e-5]], c: 'gray', dash: true, w: 1.2}]}); });
+  const legends = () => legend($('#db-leg'), [{c: 'ink', t: 'residual ‖r‖/‖b‖'}, {c: 'pen', t: T('誤差 ‖Y − X‖/‖X‖', 'error ‖Y − X‖/‖X‖')}, {c: 'gray', dash: 1, t: 'tolerance 10⁻⁵'}]);
+  $('#db-step').addEventListener('click', () => { stop(); one(); });
+  $('#db-run').addEventListener('click', () => {
+    if (st.run) { stop(); upd(); return; }
+    if (RM.matches) { while (!one()); return; }
+    const tick = () => { if (one()) { stop(); upd(); return; } st.run = setTimeout(tick, 40); };
+    st.run = setTimeout(tick, 0); runLabel(); $('#db-run').disabled = false;
+  });
+  $('#db-reset').addEventListener('click', reset);
+  bindRange('db-k', v => v, v => { st.k = v; reset(); });
+  onLang.push(() => { text(); legends(); runLabel(); });
+  legends(); reset();
+}
+
+/* ================================================================ §8.8 preconditioning */
+function diffusion(d, prob) {   // 5-point stencil of -div(a grad u), Dirichlet; stored as diagonals
+  const n = d * d, a = new Float64Array(n);
+  for (let j = 0; j < d; j++) for (let i = 0; i < d; i++) { const x = (i + 1) / (d + 1), y = (j + 1) / (d + 1); a[i + d * j] = prob === 'jump' && x > 0.3 && x < 0.7 && y > 0.3 && y < 0.7 ? 100 : 1; }
+  const hm = (p, q) => 2 * a[p] * a[q] / (a[p] + a[q]), D = new Float64Array(n), W = new Float64Array(n), S = new Float64Array(n);
+  for (let j = 0; j < d; j++) for (let i = 0; i < d; i++) {
+    const p = i + d * j;
+    D[p] += (i === 0 ? a[p] : 0) + (i === d - 1 ? a[p] : 0) + (j === 0 ? a[p] : 0) + (j === d - 1 ? a[p] : 0);
+    if (i > 0) { const c = hm(p, p - 1); W[p] = -c; D[p] += c; D[p - 1] += c; }
+    if (j > 0) { const c = hm(p, p - d); S[p] = -c; D[p] += c; D[p - d] += c; }
+  }
+  const op = x => { const y = new Float64Array(n); for (let p = 0; p < n; p++) { let s = D[p] * x[p]; if (W[p]) s += W[p] * x[p - 1]; if (p + 1 < n && W[p + 1]) s += W[p + 1] * x[p + 1]; if (S[p]) s += S[p] * x[p - d]; if (p + d < n) s += S[p + d] * x[p + d]; y[p] = s; } return y; };
+  // IC(0): L has the pattern of the lower triangle of A
+  const Ld = new Float64Array(n), Lw = new Float64Array(n), Ls = new Float64Array(n);
+  for (let p = 0; p < n; p++) { Lw[p] = W[p] ? W[p] / Ld[p - 1] : 0; Ls[p] = S[p] ? S[p] / Ld[p - d] : 0; Ld[p] = Math.sqrt(D[p] - Lw[p] ** 2 - Ls[p] ** 2); }
+  const Lsolve = r => { const y = new Float64Array(n); for (let p = 0; p < n; p++) { let s = r[p]; if (Lw[p]) s -= Lw[p] * y[p - 1]; if (Ls[p]) s -= Ls[p] * y[p - d]; y[p] = s / Ld[p]; } return y; };
+  const LTsolve = y => { const z = new Float64Array(n); for (let p = n - 1; p >= 0; p--) { let s = y[p]; if (p + 1 < n && Lw[p + 1]) s -= Lw[p + 1] * z[p + 1]; if (p + d < n && Ls[p + d]) s -= Ls[p + d] * z[p + d]; z[p] = s / Ld[p]; } return z; };
+  const prec = {none: r => Float64Array.from(r), jacobi: r => Float64Array.from(r, (v, p) => v / D[p]), ic: r => LTsolve(Lsolve(r))};
+  return {n, d, D, op, prec, Lsolve};
+}
+function pcg(op, b, Minv, maxit, tol) { const x = new Float64Array(b.length), r = Float64Array.from(b); let z = Minv(r); const p = Float64Array.from(z); let rz = dot(r, z); const bn = nrm(b), h = [1]; for (let k = 0; k < maxit; k++) { const Ap = op(p), al = rz / dot(p, Ap); axpy(al, p, x); axpy(-al, Ap, r); const rel = nrm(r) / bn; h.push(rel); if (rel < tol) break; z = Minv(r); const rz2 = dot(r, z); for (let i = 0; i < p.length; i++) p[i] = z[i] + (rz2 / rz) * p[i]; rz = rz2; } return h; }
+function pgmres(op, b, Minv, maxit, tol) { const g = new GMRES(u => op(Minv(u)), b); while (g.steps < maxit && !g.done && g.hist[g.hist.length - 1] / g.bn >= tol) g.step(); return g.hist.map(v => v / g.bn); }
+function initPrecond() {
+  const st = {prob: 'jump', d: 32, meth: 'cg'}, specCache = {}, resCache = {}; let spec = null, curves = null;
+  const name = k => (k === 'none' ? T('無 preconditioner', 'no preconditioner') : k === 'jacobi' ? 'Jacobi' : 'IC(0)'), cols = {none: 'ink', jacobi: 'blue', ic: 'pen'};
+  function spectra() {
+    if (specCache[st.prob]) return specCache[st.prob];
+    const P = diffusion(16, st.prob), n = P.n, A = Array.from({length: n}, (_, j) => { const e = new Float64Array(n); e[j] = 1; return P.op(e); });   // columns = rows (symmetric)
+    const J = A.map((r, i) => Float64Array.from(r, (v, j) => v / Math.sqrt(P.D[i] * P.D[j])));
+    const S = A.map(col => P.Lsolve(col)), SS = Array.from({length: n}, (_, i) => Float64Array.from({length: n}, (_, j) => S[j][i])).map(row => P.Lsolve(row));   // L^{-1} A L^{-T}
+    const IC = SS.map((r, i) => Float64Array.from(r, (v, j) => 0.5 * (v + SS[j][i])));
+    return (specCache[st.prob] = {none: symEig(A), jacobi: symEig(J), ic: symEig(IC)});
+  }
+  function compute() {
+    spec = spectra();
+    const key = st.prob + st.d + st.meth;
+    if (!resCache[key]) { const P = diffusion(st.d, st.prob), b = new Float64Array(P.n).fill(1), out = {}; for (const k of ['none', 'jacobi', 'ic']) out[k] = st.meth === 'cg' ? pcg(P.op, b, P.prec[k], 1500, 1e-8) : pgmres(P.op, b, P.prec[k], 400, 1e-8); resCache[key] = out; }
+    curves = resCache[key]; text(); vs.redraw(); vr.redraw();
+  }
+  function text() {
+    const kap = k => fe(spec[k][spec[k].length - 1] / spec[k][0], 1), its = k => { const h = curves[k]; return h[h.length - 1] < 1e-8 ? String(h.length - 1) : `> ${h.length - 1}`; };
+    const meth = st.meth === 'cg' ? 'CG / PCG' : T('GMRES（right preconditioning）', 'GMRES (right preconditioning)');
+    $('#pr-out').innerHTML = T(
+      `Condition number（d = 16）：A 的 κ = <b>${kap('none')}</b>，Jacobi 後 ${kap('jacobi')}，IC(0) 後 <b>${kap('ic')}</b>。<br>${meth}，d = ${st.d}，達到 ‖r‖/‖b‖ &lt; 10⁻⁸ 的步數：無 preconditioner <b>${its('none')}</b>，Jacobi <b>${its('jacobi')}</b>，IC(0) <b>${its('ic')}</b>。`,
+      `Condition numbers (d = 16): κ(A) = <b>${kap('none')}</b>, after Jacobi ${kap('jacobi')}, after IC(0) <b>${kap('ic')}</b>.<br>${meth}, d = ${st.d}, iterations to reach ‖r‖/‖b‖ &lt; 10⁻⁸: no preconditioner <b>${its('none')}</b>, Jacobi <b>${its('jacobi')}</b>, IC(0) <b>${its('ic')}</b>.`);
+  }
+  const vs = view($('#pr-spec'), (ctx, w, h) => {
+    if (!spec) return; const all = [].concat(spec.none, spec.jacobi, spec.ic).filter(v => v > 0), lo = 10 ** Math.floor(Math.log10(Math.min(...all))), hi = 10 ** Math.ceil(Math.log10(Math.max(...all)));
+    const rows = ['none', 'jacobi', 'ic'], p = plot(ctx, w, h, {x: [lo, hi], xlog: true, y: [3.6, 0.4], xlabel: T('eigenvalue（對數座標）', 'eigenvalue (log scale)'), series: [], noYticks: true});
+    ctx.font = '12px "Noto Sans TC", sans-serif'; ctx.textBaseline = 'bottom'; ctx.textAlign = 'left';
+    rows.forEach((k, r) => { const y = p.py(r + 1); ctx.fillStyle = C[cols[k]]; ctx.globalAlpha = 0.55; for (const l of spec[k]) { if (l <= 0) continue; ctx.fillRect(p.px(l) - 1, y - 9, 2, 18); } ctx.globalAlpha = 1; ctx.fillText(`${k === 'none' ? 'A' : k === 'jacobi' ? 'D^-½ A D^-½' : 'L⁻¹ A L⁻ᵀ'}   κ = ${fe(spec[k][spec[k].length - 1] / spec[k][0], 1)}`, p.X0 + 6, y - 12); });
+  });
+  const vr = view($('#pr-res'), (ctx, w, h) => {
+    if (!curves) return; const M = Math.max(...Object.values(curves).map(c => c.length)) + 2;
+    plot(ctx, w, h, {x: [0, M], y: [1e-9, 20], ylog: true, xlabel: T('迭代次數', 'iterations'), ylabel: '‖rₘ‖ / ‖b‖', series: ['none', 'jacobi', 'ic'].map(k => ({pts: curves[k].map((v, i) => [i, v]), c: cols[k], w: 2.2}))});
+  });
+  const legends = () => { const it = ['none', 'jacobi', 'ic'].map(k => ({c: cols[k], t: name(k)})); legend($('#pr-leg1'), it); legend($('#pr-leg2'), it); };
+  $('#pr-prob').addEventListener('change', e => { st.prob = e.target.value; compute(); });
+  $('#pr-d').addEventListener('change', e => { st.d = +e.target.value; compute(); });
+  segGroup('pr-meth', m => { st.meth = m; compute(); });
+  onLang.push(() => { text(); legends(); });
+  legends(); compute();
+}
+
+/* ================================================================ quizzes, nav, math */
+function initQuiz() {
+  $$('.q').forEach(q => {
+    const ans = +q.dataset.answer, opts = $$('.opt', q), exp = $('.exp', q), v = document.createElement('b'); v.className = 'verdict'; exp.prepend(v);
+    let chosen = -1;
+    const verdict = () => { if (chosen < 0) return; v.className = 'verdict ' + (chosen === ans ? 'good' : 'bad'); v.textContent = chosen === ans ? T('答對了。', 'Correct.') : T(`正解是 (${'ABCD'[ans]})。`, `The answer is (${'ABCD'[ans]}).`); };
+    opts.forEach((b, i) => { b.type = 'button'; b.addEventListener('click', () => {
+      chosen = i; opts.forEach(o => o.classList.remove('ok', 'no')); opts[ans].classList.add('ok'); if (i !== ans) b.classList.add('no');
+      verdict(); exp.hidden = false; }); });
+    onLang.push(verdict);
+  });
+}
+function initNav() {
+  const links = $$('nav.sec a'), map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { links.forEach(a => a.removeAttribute('aria-current')); const a = map.get(e.target.id); if (a) { a.setAttribute('aria-current', 'true'); const ul = a.closest('ul'); if (ul) ul.scrollTo({left: a.offsetLeft - 40, behavior: RM.matches ? 'auto' : 'smooth'}); } } }), {rootMargin: '-45% 0px -50% 0px'});
+  $$('section.ch').forEach(s => io.observe(s));
+}
+function renderMath() { if (window.renderMathInElement) { try { window.renderMathInElement(document.body, {delimiters: [{left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}], throwOnError: false}); } catch (e) { console.error(e); } } }
+
+const inits = [['demo-spy', initSpy], ['demo-power', initPower], ['demo-krylov', initKrylov], ['demo-arnoldi', initArnoldi], ['demo-gmres', initGmres], ['demo-poly', initPoly],
+  ['demo-cg2', initCG2], ['demo-cgn', initCGn], ['demo-vec', initVec], ['demo-cost', initCost], ['demo-deblur', initDeblur], ['demo-pre', initPrecond]];
+try { initQuiz(); } catch (e) { console.error(e); }
+try { initNav(); } catch (e) { console.error(e); }
+for (const [id, f] of inits) {
+  try { f(); } catch (e) {
+    console.error(id, e); const el = document.getElementById(id);
+    if (el) { const p = document.createElement('p'); p.className = 'fail'; p.innerHTML = `<span data-l="zh">這個互動示範載入失敗，其他部分不受影響。</span><span data-l="en">This demo failed to load; the rest of the page still works.</span> (${String(e.message).replace(/[<>&]/g, '')})`; el.appendChild(p); }
+  }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderMath); else renderMath();
+window.__krylov = {GMRES, gmresHist, arnoldi, lsq, svals, symEig, eigSmall, gmresPoly, polySets, blurOp, makeImage, diffusion, pcg, pgmres, poissonOp, krylovLS, denseOp, rng, randOrth, fromEig, nrm, sub, dot, triB, kron, setLang};
+}
+</script>
+</body>
+</html>
