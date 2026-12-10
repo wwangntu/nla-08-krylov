@@ -138,6 +138,25 @@ table.sum{min-width:660px}
 .imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .imgs canvas{width:100%;aspect-ratio:4/3;image-rendering:pixelated;border:1px solid var(--rule);border-radius:6px;display:block;background:#000}
 .cost{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;max-width:520px}
+.dsteps{margin:6px 0 0;padding-left:1.6em}
+.dsteps>li{margin:8px 0;padding:6px 12px;border-left:3px solid var(--hl);background:var(--paper);border-radius:0 8px 8px 0}
+.dsteps .why{margin:.2em 0 .3em;font-size:.95rem}
+.dmath .katex-display{margin:.4em 0}
+.ipic{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:8px 0 4px}
+.ipic .op{font-size:1.3rem;color:var(--ink2)}
+.mfig{display:flex;flex-direction:column;align-items:center;gap:4px}
+.mini{display:grid;gap:2px}
+.mini span{height:22px;display:flex;align-items:center;justify-content:center;font-size:.8rem;border-radius:3px;background:var(--card);color:var(--ink)}
+.mini span.z{color:var(--gray);opacity:.6}
+.mini span.id{background:var(--hl);color:#1e1c19;font-weight:700}
+.mini span.zc{background:color-mix(in srgb,var(--blue) 22%,transparent)}
+.mini span.h{background:color-mix(in srgb,var(--blue) 28%,transparent)}
+.mini span.del{background:color-mix(in srgb,var(--pen) 22%,transparent);color:var(--pen);text-decoration:line-through;outline:1.5px solid var(--pen)}
+.mcap{font-size:.82rem;color:var(--ink2)}
+.codewrap{position:relative}
+.codewrap .btn{position:absolute;top:8px;right:8px}
+pre.code{margin:0;padding:14px 92px 14px 16px;background:var(--paper);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;font:13.5px/1.55 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--ink)}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.92em}
 /* quiz */
 .quiz{margin-top:18px}
 .quiz>h3{font-size:1.02rem;margin:0 0 .4em}
@@ -177,7 +196,7 @@ footer{padding:30px 0 50px;color:var(--ink2);font-size:.9rem}
  <div class="navin">
   <ul>
    <li><a href="#intro">8.1 Sparsity</a></li><li><a href="#power">8.2 Power iteration</a></li><li><a href="#krylov">8.4 Krylov subspace</a></li>
-   <li><a href="#arnoldi">8.4 Arnoldi</a></li><li><a href="#gmres">8.5 GMRES</a></li><li><a href="#cg">8.6 CG</a></li>
+   <li><a href="#arnoldi">8.4 Arnoldi</a></li><li><a href="#ritz">8.4 Ritz values</a></li><li><a href="#gmres">8.5 GMRES</a></li><li><a href="#cg">8.6 CG</a></li>
    <li><a href="#matrix-free">8.7 Matrix-free</a></li><li><a href="#precond">8.8 Preconditioning</a></li><li><a href="#summary"><span data-l="zh">總整理</span><span data-l="en">Summary</span></a></li>
   </ul>
   <div class="lang" role="group" data-al="語言|Language" aria-label="語言">
@@ -428,6 +447,78 @@ footer{padding:30px 0 50px;color:var(--ink2);font-size:.9rem}
   <div class="q" data-answer="2"><p class="stem"><span data-l="zh">若 \(h_{m+1,m}=0\)（breakdown），代表什麼？</span><span data-l="en">What does \(h_{m+1,m}=0\) (breakdown) mean?</span></p>
    <div class="opts"><button class="opt"><span data-l="zh">(A) 演算法失敗，要換初始向量</span><span data-l="en">(A) The algorithm failed; pick another starting vector</span></button><button class="opt"><span data-l="zh">(B) \(A\) 是 singular 矩陣</span><span data-l="en">(B) \(A\) is singular</span></button><button class="opt"><span data-l="zh">(C) \(\mathcal K_m\) 是 \(A\) 的 invariant subspace，Ritz values 就是 \(A\) 的 eigenvalue</span><span data-l="en">(C) \(\mathcal K_m\) is an invariant subspace of \(A\), and the Ritz values are eigenvalues of \(A\)</span></button></div>
    <div class="exp" hidden><span data-l="zh">\(Aq_m\) 已完全落在 \(\mathcal K_m\) 裡，所以 \(AQ_m=Q_m\tilde H_m\) 精確成立，\(\tilde H_m\) 的 eigenvalue 就是 \(A\) 的 eigenvalue。在上面的實驗做到 \(m=n=8\)，就會看到 \(h_{9,8}\) 只剩 round-off 大小（約 \(10^{-12}\)）。</span><span data-l="en">\(Aq_m\) already lies entirely in \(\mathcal K_m\), so \(AQ_m=Q_m\tilde H_m\) holds exactly and the eigenvalues of \(\tilde H_m\) are eigenvalues of \(A\). Run the experiment above to \(m=n=8\) and you'll see \(h_{9,8}\) at round-off level (about \(10^{-12}\)).</span></div></div>
+ </div>
+</section>
+
+<!-- ============================================================ 8.4 Ritz values (Exercise 8.4.7) -->
+<section class="ch" id="ritz">
+ <div class="tag">§8.4 · Exercise 8.4.7 (p. 338)</div>
+ <h2><span data-l="zh">Arnoldi 用於 eigenvalue problem</span><span data-l="en">Arnoldi for the eigenvalue problem</span></h2>
+ <div class="prose">
+  <p data-l="zh">問題：如何<span class="hl">在 \(\mathcal K_m\) 上</span> <span class="hl">approximate</span> eigenvalue problem \(Ax=\lambda x\)？想法和 GMRES 一樣：不在整個 \(\mathbb C^n\) 裡找，只在 Krylov subspace 裡找，再用 Arnoldi 的 orthonormal basis 把問題縮成 \(m\times m\)。下面的推導一次打開一步，每一步都附上理由。</p>
+  <p data-l="en">Question: how do we <span class="hl">approximate</span> the eigenvalue problem \(Ax=\lambda x\) <span class="hl">over \(\mathcal K_m\)</span>? The idea is the same as for GMRES: instead of searching all of \(\mathbb C^n\), search only the Krylov subspace, and let the Arnoldi basis shrink the problem to size \(m\times m\). Open the derivation below one step at a time; each step comes with its reason.</p>
+ </div>
+ <div class="demo" id="demo-derive">
+  <h3><span data-l="zh">推導：一步一步打開</span><span data-l="en">Derivation, one step at a time</span></h3>
+  <div class="btns" style="align-items:center;margin:4px 0 8px"><button class="btn primary" id="dv-next"><span data-l="zh">下一步</span><span data-l="en">Next step</span></button><button class="btn" id="dv-all"><span data-l="zh">全部顯示</span><span data-l="en">Show all</span></button><button class="btn" id="dv-reset"><span data-l="zh">重設</span><span data-l="en">Reset</span></button><span class="muted" id="dv-prog" aria-live="polite"></span></div>
+  <ol class="dsteps" id="dv-list">
+   <li><div class="dmath">\[x=Q_mz,\qquad z\in\mathbb C^m\]</div>
+    <p class="why"><span data-l="zh">把 \(x\) 限制在 \(\mathcal K_m\)。理由：\(Q_m\) 的行是 \(\mathcal K_m\) 的 orthonormal basis（Arnoldi iteration），所以 \(\mathcal K_m\) 中每個向量都能寫成 \(Q_mz\)，未知數從 \(n\) 個變成 \(m\) 個。</span><span data-l="en">Restrict \(x\) to \(\mathcal K_m\). Why: the columns of \(Q_m\) form an orthonormal basis of \(\mathcal K_m\) (from the Arnoldi iteration), so every vector in \(\mathcal K_m\) can be written as \(Q_mz\); the unknowns drop from \(n\) to \(m\).</span></p></li>
+   <li><div class="dmath">\[AQ_mz\approx\lambda\,Q_mz\]</div>
+    <p class="why"><span data-l="zh">代入 \(Ax=\lambda x\)。理由：這是 \(n\) 個方程式，卻只有 \(m\) 個未知數（加上 \(\lambda\)），一般無法精確成立，所以只能 <span class="hl">approximate</span>：「≈」。</span><span data-l="en">Substitute into \(Ax=\lambda x\). Why "≈": these are \(n\) equations but only \(m\) unknowns (plus \(\lambda\)), so in general they cannot all hold — we can only <span class="hl">approximate</span>.</span></p></li>
+   <li><div class="dmath">\[Q_m^*AQ_mz\approx\lambda\,Q_m^*Q_mz=\lambda z\]</div>
+    <p class="why"><span data-l="zh">左乘 \(Q_m^*\)。理由：\(Q_m^*Q_m=I_m\)（orthonormal columns）。左乘 \(Q_m^*\) 等於只要求方程式在 \(\mathcal K_m\) 的方向上成立：\(n\) 個方程式變成 \(m\) 個。</span><span data-l="en">Multiply on the left by \(Q_m^*\). Why: \(Q_m^*Q_m=I_m\) (orthonormal columns). Multiplying by \(Q_m^*\) means we only ask the equation to hold in the directions of \(\mathcal K_m\): \(n\) equations become \(m\).</span></p></li>
+   <li><div class="dmath">\[Q_m^*AQ_m\overset{(8.4.6)}{=}Q_m^*Q_{m+1}H_m=\begin{bmatrix}I_m&0\end{bmatrix}H_m=\tilde H_m\]</div>
+    <p class="why"><span data-l="zh">(a) 用 (8.4.6) \(AQ_m=Q_{m+1}H_m\)。理由：\(Q_m^*Q_{m+1}\) 是 \(m\times(m+1)\)：\(q_i^*q_j=\delta_{ij}\)，前 \(m\) 行給出 \(I_m\)，而 \(q_{m+1}\perp q_1,\dots,q_m\) 給出最後一行 0。乘上 \(H_m\) 剛好<span class="pen">刪掉 \(H_m\) 的最後一列</span>，留下 \(m\times m\) 的 upper Hessenberg 矩陣 \(\tilde H_m\)（\(m=4\) 的圖）：</span><span data-l="en">(a) Use (8.4.6), \(AQ_m=Q_{m+1}H_m\). Why: \(Q_m^*Q_{m+1}\) is \(m\times(m+1)\); since \(q_i^*q_j=\delta_{ij}\), its first \(m\) columns give \(I_m\) and \(q_{m+1}\perp q_1,\dots,q_m\) gives a final zero column. Multiplying by \(H_m\) simply <span class="pen">deletes the last row of \(H_m\)</span>, leaving the \(m\times m\) upper Hessenberg matrix \(\tilde H_m\) (picture for \(m=4\)):</span></p>
+    <div class="ipic" id="dv-pic"></div></li>
+   <li><div class="dmath">\[\tilde H_mz=\theta z\qquad\Longrightarrow\qquad Q_m^*(AQ_mz-\theta Q_mz)=\tilde H_mz-\theta z=0\]</div>
+    <p class="why"><span data-l="zh">(b) 所以 \(\tilde H_mz\approx\lambda z\) 是一個 \(m\times m\) 的 eigenvalue problem。\(\tilde H_m\) 的 eigenvalue \(\theta\) 稱為 <b>Ritz values</b>，\(x=Q_mz\) 稱為 <b>Ritz vector</b>。意義：residual \(Ax-\theta x\) 與 \(\mathcal K_m\) orthogonal（Galerkin／Rayleigh–Ritz condition）——上式說的正是 \(Q_m^*(Ax-\theta x)=0\)。</span><span data-l="en">(b) So \(\tilde H_mz\approx\lambda z\) is an \(m\times m\) eigenvalue problem. The eigenvalues \(\theta\) of \(\tilde H_m\) are the <b>Ritz values</b> and \(x=Q_mz\) is a <b>Ritz vector</b>. Meaning: the residual \(Ax-\theta x\) is orthogonal to \(\mathcal K_m\) (the Galerkin, or Rayleigh–Ritz, condition) — the line above says exactly \(Q_m^*(Ax-\theta x)=0\).</span></p></li>
+   <li><div class="dmath">\[AQ_m=Q_m\tilde H_m+h_{m+1,m}\,q_{m+1}e_m^T\]\[Ax-\theta x=Q_m\underbrace{(\tilde H_mz-\theta z)}_{=0}+h_{m+1,m}(e_m^Tz)\,q_{m+1}\]\[\|Ax-\theta x\|=|h_{m+1,m}|\,|e_m^Tz|\qquad(\|z\|=1)\]</div>
+    <p class="why"><span data-l="zh">Bonus：免費的誤差估計。理由：把 \(Q_{m+1}H_m\) 拆成前 \(m\) 列 \(Q_m\tilde H_m\) 與最後一列 \(h_{m+1,m}q_{m+1}e_m^T\)，再乘上 \(z\)。\(q_{m+1}\) 是單位向量，所以 residual 的 norm 只需要 \(h_{m+1,m}\) 與 \(z\) 的最後一個分量——完全不必再碰 \(A\)。</span><span data-l="en">Bonus: a free error estimate. Why: split \(Q_{m+1}H_m\) into the first \(m\) rows, \(Q_m\tilde H_m\), plus the last one, \(h_{m+1,m}q_{m+1}e_m^T\), and multiply by \(z\). Since \(q_{m+1}\) is a unit vector, the residual norm needs only \(h_{m+1,m}\) and the last entry of \(z\) — no further work with \(A\) at all.</span></p></li>
+   <li><div class="dmath">\[A^*=A\;\Longrightarrow\;\tilde H_m=Q_m^*AQ_m=\tilde H_m^*\ \text{is tridiagonal}\]</div>
+    <p class="why"><span data-l="zh">Symmetric 的情形：\(\tilde H_m\) 既 symmetric 又 upper Hessenberg，所以是 tridiagonal——這就是 Lanczos（§8.6）。Ritz values 是 tridiagonal 矩陣的 eigenvalue，上面的 residual 公式照樣成立。</span><span data-l="en">The symmetric case: \(\tilde H_m\) is both symmetric and upper Hessenberg, hence tridiagonal — that is the Lanczos iteration (§8.6). The Ritz values are eigenvalues of a tridiagonal matrix, and the residual formula above still holds.</span></p></li>
+  </ol>
+ </div>
+ <div class="demo" id="demo-ritz">
+  <h3><span data-l="zh">實驗 (c)：Example 8.4.1 的 Ritz values</span><span data-l="en">Experiment (c): Ritz values for Example 8.4.1</span></h3>
+  <p class="hint"><span data-l="zh">\(n=100\)：對角線是 eigenvalue \(11,12,\dots,110\)，strictly upper triangular 部分與 \(b\) 都是隨機數（和 Krylov subspace 實驗同一個 seeded 矩陣）。Arnoldi 跑一次 40 步，滑桿選 \(m\)。左：\(H_m\) 的 heatmap，紅框那一列就是被刪掉、得到 \(\tilde H_m\) 的那一列。右：最大 Ritz value 的誤差與免費估計 \(|h_{m+1,m}||e_m^Tz|\)。下：每個 \(\tilde H_k\)（\(k\le m\)）的 Ritz values；淡灰橫線是 \(A\) 的 eigenvalue。</span><span data-l="en">\(n=100\): eigenvalues \(11,12,\dots,110\) on the diagonal, with a random strictly upper triangular part and a random \(b\) (the same seeded matrix as in the Krylov subspace experiment). Arnoldi runs 40 steps once; the slider picks \(m\). Left: a heatmap of \(H_m\) — the row framed in red is the one deleted to get \(\tilde H_m\). Right: the error of the largest Ritz value and the free estimate \(|h_{m+1,m}||e_m^Tz|\). Bottom: the Ritz values of every \(\tilde H_k\) with \(k\le m\); the faint grey lines are the eigenvalues of \(A\).</span></p>
+  <div class="controls">
+   <div class="ctl"><label for="rz-m">\(m\)<span data-l="zh">：</span><span data-l="en">: </span><output id="rz-m-o"></output></label><input type="range" id="rz-m" min="1" max="40" step="1" value="10"></div>
+   <div class="btns"><button class="btn primary" id="rz-play"><span data-l="zh">播放</span><span data-l="en">Play</span></button></div>
+  </div>
+  <div class="plots">
+   <figure class="plot"><canvas class="cv sq" id="rz-heat" role="img" data-al="H_m 的 heatmap|Heatmap of H_m"></canvas><div class="legend" id="rz-leg0"></div></figure>
+   <figure class="plot"><canvas class="cv sq" id="rz-err" role="img" data-al="最大 Ritz value 的誤差與估計|Error of the largest Ritz value and its estimate"></canvas><div class="legend" id="rz-leg1"></div></figure>
+  </div>
+  <div class="plots one" style="margin-top:12px"><figure class="plot"><canvas class="cv wide" id="rz-conv" role="img" data-al="Ritz values 隨 m 收斂|Convergence of the Ritz values as m grows"></canvas><div class="legend" id="rz-leg2"></div></figure></div>
+  <div class="readout" id="rz-out" aria-live="polite"></div>
+ </div>
+ <div class="demo" id="demo-code">
+  <h3><span data-l="zh">MATLAB：Exercise 8.4.7 (c)</span><span data-l="en">MATLAB: Exercise 8.4.7 (c)</span></h3>
+  <p class="hint"><span data-l="zh">Function 8.4.1 是課本的 <code>arnoldi</code>。把這段貼進 MATLAB 就能畫出和上面右圖相同的曲線（隨機數不同，數值會略有差異）。</span><span data-l="en">Function 8.4.1 is the textbook's <code>arnoldi</code>. Paste this into MATLAB to draw the same curve as the error plot above (different random numbers, so the values differ slightly).</span></p>
+  <div class="codewrap"><button class="btn" id="code-copy"><span data-l="zh">複製</span><span data-l="en">Copy</span></button><pre class="code" id="code-ml"><code>lambda = 10 + (1:100);
+A = triu(rand(100),1) + diag(lambda);
+b = rand(100,1);
+[Q,H] = arnoldi(A,b,40);              % Function 8.4.1
+err = zeros(40,1);
+for m = 1:40
+    theta = eig(H(1:m,1:m));          % Ritz values = eig of H~_m
+    err(m) = abs(max(abs(theta)) - max(lambda));
+end
+semilogy(1:40, err, 'o-'), xlabel('m'), ylabel('error')</code></pre></div>
+  <p class="muted" id="code-msg" aria-live="polite"></p>
+ </div>
+ <div class="quiz">
+  <h3><span data-l="zh">自我檢測</span><span data-l="en">Self-check</span></h3>
+  <div class="q" data-answer="1"><p class="stem"><span data-l="zh">\(\tilde H_m=Q_m^*AQ_m\) 的大小是？</span><span data-l="en">What is the size of \(\tilde H_m=Q_m^*AQ_m\)?</span></p>
+   <div class="opts"><button class="opt">(A) \((m+1)\times m\)</button><button class="opt">(B) \(m\times m\)</button><button class="opt">(C) \(n\times m\)</button></div>
+   <div class="exp" hidden><span data-l="zh">\((m\times n)(n\times n)(n\times m)=m\times m\)；也就是 \(H_m\) 去掉最後一列。方陣才有 eigenvalue，所以 Ritz values 來自 \(\tilde H_m\) 而不是 \(H_m\)。</span><span data-l="en">\((m\times n)(n\times n)(n\times m)=m\times m\); equivalently, \(H_m\) without its last row. Only a square matrix has eigenvalues, so the Ritz values come from \(\tilde H_m\), not from \(H_m\).</span></div></div>
+  <div class="q" data-answer="2"><p class="stem"><span data-l="zh">為什麼 \(Q_m^*Q_{m+1}=\begin{bmatrix}I_m&0\end{bmatrix}\)？</span><span data-l="en">Why is \(Q_m^*Q_{m+1}=\begin{bmatrix}I_m&0\end{bmatrix}\)?</span></p>
+   <div class="opts"><button class="opt"><span data-l="zh">(A) 因為 \(Q_{m+1}\) 是方陣</span><span data-l="en">(A) Because \(Q_{m+1}\) is square</span></button><button class="opt"><span data-l="zh">(B) 因為 \(H_m\) 是 upper Hessenberg</span><span data-l="en">(B) Because \(H_m\) is upper Hessenberg</span></button><button class="opt"><span data-l="zh">(C) 因為 \(q_i^*q_j=\delta_{ij}\)：前 \(m\) 行給出 \(I_m\)，\(q_{m+1}\perp q_1,\dots,q_m\) 給出 0 那一行</span><span data-l="en">(C) Because \(q_i^*q_j=\delta_{ij}\): the first \(m\) columns give \(I_m\), and \(q_{m+1}\perp q_1,\dots,q_m\) gives the zero column</span></button></div>
+   <div class="exp" hidden><span data-l="zh">\((Q_m^*Q_{m+1})_{ij}=q_i^*q_j\)，\(i\le m\)、\(j\le m+1\)。\(Q_{m+1}\) 是 \(n\times(m+1)\)，不是方陣；這只用到 Arnoldi 產生的 orthonormal columns。</span><span data-l="en">\((Q_m^*Q_{m+1})_{ij}=q_i^*q_j\) for \(i\le m\), \(j\le m+1\). \(Q_{m+1}\) is \(n\times(m+1)\), not square; all we use is that Arnoldi produces orthonormal columns.</span></div></div>
+  <div class="q" data-answer="0"><p class="stem"><span data-l="zh">Ritz pair \((\theta,\,x=Q_mz)\)、\(\|z\|=1\)，不再做任何 \(A\cdot u\)，怎麼得到 \(\|Ax-\theta x\|\)？</span><span data-l="en">For a Ritz pair \((\theta,\,x=Q_mz)\) with \(\|z\|=1\), how do you get \(\|Ax-\theta x\|\) without another product \(A\cdot u\)?</span></p>
+   <div class="opts"><button class="opt">(A) \(|h_{m+1,m}|\,|e_m^Tz|\)</button><button class="opt">(B) \(\|\tilde H_mz\|\)</button><button class="opt">(C) \(|\theta-h_{mm}|\)</button></div>
+   <div class="exp" hidden><span data-l="zh">由 \(AQ_m=Q_m\tilde H_m+h_{m+1,m}q_{m+1}e_m^T\)，\(Ax-\theta x=h_{m+1,m}(e_m^Tz)\,q_{m+1}\)。在實驗中看右圖：估計和真正的 residual 完全重疊。也注意最先收斂的是最外側的 eigenvalue（110 和 11），中間的很慢。</span><span data-l="en">From \(AQ_m=Q_m\tilde H_m+h_{m+1,m}q_{m+1}e_m^T\) we get \(Ax-\theta x=h_{m+1,m}(e_m^Tz)\,q_{m+1}\). In the experiment the estimate lies right on top of the true residual. Notice too that the outermost eigenvalues (110 and 11) converge first, the interior ones much more slowly.</span></div></div>
  </div>
 </section>
 
@@ -917,33 +1008,6 @@ function symEig(rows) {
   }
   return tridiagEig(A.map((r, i) => r[i]), Array.from({length: n - 1}, (_, i) => A[i + 1][i]));
 }
-/* general small eigenvalues (complex): Faddeev-LeVerrier + Durand-Kerner */
-function eigSmall(H) {
-  const m = H.length; if (m === 1) return [[H[0][0], 0]];
-  const c = new Float64Array(m + 1); c[m] = 1; let M = Array.from({length: m}, () => new Float64Array(m));
-  for (let k = 1; k <= m; k++) {
-    const AM = Array.from({length: m}, (_, i) => Float64Array.from({length: m}, (_, j) => { let s = 0; for (let l = 0; l < m; l++) s += H[i][l] * M[l][j]; return s; }));
-    for (let i = 0; i < m; i++) AM[i][i] += c[m - k + 1];
-    M = AM;
-    let tr = 0; for (let i = 0; i < m; i++) for (let l = 0; l < m; l++) tr += H[i][l] * M[l][i];
-    c[m - k] = -tr / k;
-  }
-  let R = 1; for (let i = 0; i < m; i++) R = Math.max(R, 1 + Math.abs(c[i]) ** (1 / (m - i)));
-  let z = Array.from({length: m}, (_, k) => { const a = 0.4 + 2 * Math.PI * k / m; return [R * Math.cos(a), R * Math.sin(a)]; });
-  const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
-  const div = (a, b) => { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; };
-  for (let it = 0; it < 800; it++) {
-    let mv = 0;
-    z = z.map((zi, i) => {
-      let pv = [1, 0]; for (let k = m - 1; k >= 0; k--) { pv = mul(pv, zi); pv[0] += c[k]; }
-      let den = [1, 0]; z.forEach((zj, j) => { if (j !== i) den = mul(den, [zi[0] - zj[0], zi[1] - zj[1]]); });
-      const dz = div(pv, den); mv = Math.max(mv, Math.hypot(dz[0], dz[1])); return [zi[0] - dz[0], zi[1] - dz[1]];
-    });
-    if (mv < 1e-14 * R) break;
-  }
-  return z.map(v => (Math.abs(v[1]) < 1e-9 * R ? [v[0], 0] : v)).sort((a, b) => a[0] - b[0]);
-}
-
 /* ================================================================ colours, canvas, plotting */
 const C = {};
 const probe = document.createElement('span'); probe.style.display = 'none'; document.body.appendChild(probe);
@@ -1233,7 +1297,7 @@ function initArnoldi() {
     const Tm = $('#ar-mat').value === 'non' ? Array.from({length: n}, () => Float64Array.from({length: n}, () => 2 * r() - 0.5)) : null;
     A = fromEig(Qo, lam, Tm); op = denseOp(A); u = Float64Array.from({length: n}, () => randn(r));
     ar = arnoldi(op, u, n); m = 0; ritz = [];
-    for (let k = 1; k <= n; k++) { const Hk = Array.from({length: k}, (_, i) => Array.from({length: k}, (_, j) => ar.H[i][j])); ritz.push($('#ar-mat').value === 'sym' ? symEig(Hk.map((row, i) => row.map((v, j) => 0.5 * (v + ar.H[j][i])))).map(v => [v, 0]) : eigSmall(Hk)); }
+    for (let k = 1; k <= n; k++) { const Hk = Array.from({length: k}, (_, i) => Array.from({length: k}, (_, j) => ar.H[i][j])); ritz.push(hqr(Hk)); }
     show();
   }
   function grids() {
@@ -1606,6 +1670,199 @@ function initPrecond() {
   legends(); compute();
 }
 
+/* ================================================================ §8.4 Exercise 8.4.7: Ritz values */
+/* eigenvalues of a real upper Hessenberg matrix: Francis double-shift QR (after EISPACK hqr / Numerical Recipes hqr).
+   Returns [[re, im], ...] sorted by real part. */
+function hqr(Hin) {
+  const n = Hin.length; if (!n) return [];
+  const a = Array.from({length: n + 1}, (_, i) => { const r = new Float64Array(n + 1); if (i) for (let j = 1; j <= n; j++) r[j] = Hin[i - 1][j - 1]; return r; });
+  const wr = new Float64Array(n + 1), wi = new Float64Array(n + 1), SIGN = (x1, x2) => (x2 >= 0 ? Math.abs(x1) : -Math.abs(x1));
+  let anorm = 0; for (let i = 1; i <= n; i++) for (let j = Math.max(i - 1, 1); j <= n; j++) anorm += Math.abs(a[i][j]);
+  let nn = n, t = 0, x = 0, y = 0, z = 0, w = 0, v = 0, u = 0, s = 0, r = 0, q = 0, p = 0, l = 1, m = 1, its = 0;
+  while (nn >= 1) {
+    its = 0;
+    do {
+      for (l = nn; l >= 2; l--) { s = Math.abs(a[l - 1][l - 1]) + Math.abs(a[l][l]); if (s === 0) s = anorm; if (Math.abs(a[l][l - 1]) + s === s) { a[l][l - 1] = 0; break; } }
+      x = a[nn][nn];
+      if (l === nn) { wr[nn] = x + t; wi[nn] = 0; nn--; }
+      else {
+        y = a[nn - 1][nn - 1]; w = a[nn][nn - 1] * a[nn - 1][nn];
+        if (l === nn - 1) {
+          p = 0.5 * (y - x); q = p * p + w; z = Math.sqrt(Math.abs(q)); x += t;
+          if (q >= 0) { z = p + SIGN(z, p); wr[nn - 1] = wr[nn] = x + z; if (z) wr[nn] = x - w / z; wi[nn - 1] = wi[nn] = 0; }
+          else { wr[nn - 1] = wr[nn] = x + p; wi[nn] = z; wi[nn - 1] = -z; }
+          nn -= 2;
+        } else {
+          if (its === 60) throw new Error('hqr: too many iterations');
+          if (its === 10 || its === 20) { t += x; for (let i = 1; i <= nn; i++) a[i][i] -= x; s = Math.abs(a[nn][nn - 1]) + Math.abs(a[nn - 1][nn - 2]); y = x = 0.75 * s; w = -0.4375 * s * s; }
+          ++its;
+          for (m = nn - 2; m >= l; m--) {
+            z = a[m][m]; r = x - z; s = y - z;
+            p = (r * s - w) / a[m + 1][m] + a[m][m + 1]; q = a[m + 1][m + 1] - z - r - s; r = a[m + 2][m + 1];
+            s = Math.abs(p) + Math.abs(q) + Math.abs(r); p /= s; q /= s; r /= s;
+            if (m === l) break;
+            u = Math.abs(a[m][m - 1]) * (Math.abs(q) + Math.abs(r));
+            v = Math.abs(p) * (Math.abs(a[m - 1][m - 1]) + Math.abs(z) + Math.abs(a[m + 1][m + 1]));
+            if (u + v === v) break;
+          }
+          for (let i = m + 2; i <= nn; i++) { a[i][i - 2] = 0; if (i !== m + 2) a[i][i - 3] = 0; }
+          for (let k = m; k <= nn - 1; k++) {
+            if (k !== m) { p = a[k][k - 1]; q = a[k + 1][k - 1]; r = 0; if (k !== nn - 1) r = a[k + 2][k - 1]; x = Math.abs(p) + Math.abs(q) + Math.abs(r); if (x !== 0) { p /= x; q /= x; r /= x; } }
+            s = SIGN(Math.sqrt(p * p + q * q + r * r), p);
+            if (s !== 0) {
+              if (k === m) { if (l !== m) a[k][k - 1] = -a[k][k - 1]; } else a[k][k - 1] = -s * x;
+              p += s; x = p / s; y = q / s; z = r / s; q /= p; r /= p;
+              for (let j = k; j <= nn; j++) { p = a[k][j] + q * a[k + 1][j]; if (k !== nn - 1) { p += r * a[k + 2][j]; a[k + 2][j] -= p * z; } a[k + 1][j] -= p * y; a[k][j] -= p * x; }
+              const mmin = nn < k + 3 ? nn : k + 3;
+              for (let i = l; i <= mmin; i++) { p = x * a[i][k] + y * a[i][k + 1]; if (k !== nn - 1) { p += z * a[i][k + 2]; a[i][k + 2] -= p * r; } a[i][k + 1] -= p * q; a[i][k] -= p; }
+            }
+          }
+        }
+      }
+    } while (l < nn - 1);
+  }
+  const out = []; for (let i = 1; i <= n; i++) out.push([wr[i], wi[i]]);
+  return out.sort((e1, e2) => e1[0] - e2[0] || e1[1] - e2[1]);
+}
+/* unit eigenvector of a small matrix for a real eigenvalue theta: inverse iteration with Gaussian elimination (partial pivoting) */
+function ritzVector(Hm, theta) {
+  const m = Hm.length, M = Hm.map((row, i) => Float64Array.from(row, (v, j) => v - (i === j ? theta : 0))), piv = [];
+  let scale = 0; for (const row of M) for (const v of row) scale = Math.max(scale, Math.abs(v));
+  for (let k = 0; k < m; k++) {
+    let pr = k; for (let i = k + 1; i < m; i++) if (Math.abs(M[i][k]) > Math.abs(M[pr][k])) pr = i;
+    piv.push(pr); if (pr !== k) { const tmp = M[k]; M[k] = M[pr]; M[pr] = tmp; }
+    if (Math.abs(M[k][k]) < 1e-15 * (scale || 1)) M[k][k] = 1e-15 * (scale || 1);
+    for (let i = k + 1; i < m; i++) { const f = M[i][k] / M[k][k]; M[i][k] = f; for (let j = k + 1; j < m; j++) M[i][j] -= f * M[k][j]; }
+  }
+  let zv = new Float64Array(m).fill(1);
+  for (let it = 0; it < 3; it++) {
+    const b = Float64Array.from(zv);
+    for (let k = 0; k < m; k++) { const pr = piv[k]; if (pr !== k) { const tmp = b[k]; b[k] = b[pr]; b[pr] = tmp; } for (let i = k + 1; i < m; i++) b[i] -= M[i][k] * b[k]; }
+    for (let k = m - 1; k >= 0; k--) { let s = b[k]; for (let j = k + 1; j < m; j++) s -= M[k][j] * b[j]; b[k] = s / M[k][k]; }
+    zv = scl(1 / nrm(b), b);
+  }
+  return zv;
+}
+function initDerive() {
+  const items = $$('#dv-list > li'); let k = 1;
+  const show = () => {
+    items.forEach((li, i) => { li.hidden = i >= k; });
+    $('#dv-prog').textContent = T(`步驟 ${k} / ${items.length}`, `Step ${k} of ${items.length}`);
+    $('#dv-next').disabled = k >= items.length;
+  };
+  $('#dv-next').addEventListener('click', () => { if (k < items.length) { k++; show(); items[k - 1].scrollIntoView({block: 'nearest', behavior: RM.matches ? 'auto' : 'smooth'}); } });
+  $('#dv-all').addEventListener('click', () => { k = items.length; show(); });
+  $('#dv-reset').addEventListener('click', () => { k = 1; show(); });
+  // picture: [I_4 0] · H_4 = H~_4 (the last row of H_4 is deleted)
+  const mini = (rows, cols, cell, lab) => {
+    let h = `<div class="mfig"><div class="mini" style="grid-template-columns:repeat(${cols},22px)">`;
+    for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { const [txt, cls] = cell(i, j); h += `<span class="${cls}">${txt}</span>`; }
+    return h + `</div><div class="mcap">${lab}</div></div>`;
+  };
+  const mm4 = 4;
+  $('#dv-pic').innerHTML =
+    mini(mm4, mm4 + 1, (i, j) => (j === mm4 ? ['0', 'zc'] : i === j ? ['1', 'id'] : ['0', 'z']), '[ I₄ 0 ]  4×5') + '<span class="op">·</span>' +
+    mini(mm4 + 1, mm4, (i, j) => (i === mm4 ? [j === mm4 - 1 ? '×' : '0', 'del'] : i > j + 1 ? ['0', 'z'] : ['×', 'h']), 'H₄  5×4') + '<span class="op">=</span>' +
+    mini(mm4, mm4, (i, j) => (i > j + 1 ? ['0', 'z'] : ['×', 'h']), 'H̃₄  4×4');
+  onLang.push(show); show();
+}
+function initRitz() {
+  const n = 100, M = 40, r = rng(7), A = Array.from({length: n}, (_, i) => Float64Array.from({length: n}, (_, j) => (j === i ? 11 + i : j > i ? r() : 0))), b = Float64Array.from({length: n}, () => r());
+  const op = denseOp(A), {Q, H} = arnoldi(op, b, M), AQ = Q.slice(0, M).map(op), lamMax = 110, lamMin = 11;
+  const data = [];
+  for (let m = 1; m <= M; m++) {
+    const Ht = Array.from({length: m}, (_, i) => Array.from({length: m}, (_, j) => H[i][j])), ev = hqr(Ht), mod = e => Math.hypot(e[0], e[1]);
+    let top = ev[0], bot = ev[0]; for (const e of ev) { if (mod(e) > mod(top)) top = e; if (mod(e) < mod(bot)) bot = e; }
+    let est = NaN, res = NaN;
+    if (top[1] === 0) {
+      const z = ritzVector(Ht, top[0]); est = Math.abs(H[m][m - 1] * z[m - 1]);
+      const x = new Float64Array(n); for (let j = 0; j < m; j++) axpy(z[j], Q[j], x);
+      const rr = op(x); axpy(-top[0], x, rr); res = nrm(rr);
+    }
+    // floating-point health checks: orthogonality of Q_m, Q_m^T A Q_m vs H~_m, and the Arnoldi identity
+    let eo = 0, eg = 0, ei = 0;
+    for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) { const t1 = dot(Q[i], Q[j]) - (i === j ? 1 : 0); eo += t1 * t1; const t2 = dot(Q[i], AQ[j]) - Ht[i][j]; eg += t2 * t2; }
+    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { let t3 = AQ[j][i]; for (let l = 0; l <= j + 1; l++) t3 -= Q[l][i] * H[l][j]; ei += t3 * t3; }
+    data.push({m, ev, top, bot, err: Math.abs(mod(top) - lamMax), errB: Math.abs(mod(bot) - lamMin), est, res, orth: Math.sqrt(eo), galerkin: Math.sqrt(eg), ident: Math.sqrt(ei), ncx: ev.filter(e => e[1] !== 0).length});
+  }
+  const st = {m: 10, run: null};
+  const cur = () => data[st.m - 1];
+  function text() {
+    const d = cur(), gap = T('　', ' · '), th = d.top[1] ? `${d.top[0].toFixed(6)}±${Math.abs(d.top[1]).toFixed(3)}i` : d.top[0].toFixed(8);
+    $('#rz-out').innerHTML = T(
+      `m = <b>${d.m}</b>：最大 Ritz value θ = <b>${th}</b>${gap}誤差 |θ − 110| = <b>${fe(d.err, 2)}</b>${gap}估計 |h<sub>m+1,m</sub>||e<sub>m</sub>ᵀz| = <b>${fe(d.est, 3)}</b>${gap}真 residual ‖Ax − θx‖ = <b>${fe(d.res, 3)}</b>` +
+        `<br>最小 Ritz value = ${d.bot[0].toFixed(6)}，誤差 |θ − 11| = ${fe(d.errB, 2)}${gap}H̃<sub>m</sub> 的複數 Ritz values：${d.ncx} 個` +
+        `<br>‖AQ<sub>m</sub> − Q<sub>m+1</sub>H<sub>m</sub>‖ = ${fe(d.ident, 1)}${gap}‖Q<sub>m</sub>ᵀQ<sub>m</sub> − I‖ = ${fe(d.orth, 1)}${gap}‖Q<sub>m</sub>ᵀAQ<sub>m</sub> − H̃<sub>m</sub>‖ = ${fe(d.galerkin, 1)}` +
+        `<br><span class="pen">浮點運算中，一旦有 Ritz value 收斂，MGS Arnoldi 的 Q 會逐漸失去 orthogonality（Paige），所以 Q<sub>m</sub>ᵀAQ<sub>m</sub> = H̃<sub>m</sub> 在 m 大時不再精確；但 AQ<sub>m</sub> = Q<sub>m+1</sub>H<sub>m</sub> 仍成立到 round-off，Ritz values 依然準確。估計值量的是 residual，不是 eigenvalue 的誤差本身（誤差通常更小）。</span>`,
+      `m = <b>${d.m}</b>: largest Ritz value θ = <b>${th}</b>${gap}error |θ − 110| = <b>${fe(d.err, 2)}</b>${gap}estimate |h<sub>m+1,m</sub>||e<sub>m</sub>ᵀz| = <b>${fe(d.est, 3)}</b>${gap}true residual ‖Ax − θx‖ = <b>${fe(d.res, 3)}</b>` +
+        `<br>smallest Ritz value = ${d.bot[0].toFixed(6)}, error |θ − 11| = ${fe(d.errB, 2)}${gap}complex Ritz values of H̃<sub>m</sub>: ${d.ncx}` +
+        `<br>‖AQ<sub>m</sub> − Q<sub>m+1</sub>H<sub>m</sub>‖ = ${fe(d.ident, 1)}${gap}‖Q<sub>m</sub>ᵀQ<sub>m</sub> − I‖ = ${fe(d.orth, 1)}${gap}‖Q<sub>m</sub>ᵀAQ<sub>m</sub> − H̃<sub>m</sub>‖ = ${fe(d.galerkin, 1)}` +
+        `<br><span class="pen">In floating point, once a Ritz value converges the MGS Arnoldi basis Q gradually loses orthogonality (Paige), so Q<sub>m</sub>ᵀAQ<sub>m</sub> = H̃<sub>m</sub> stops holding exactly for large m. Yet AQ<sub>m</sub> = Q<sub>m+1</sub>H<sub>m</sub> still holds to round-off, so the Ritz values stay accurate. The estimate measures the residual, not the eigenvalue error itself (which is usually smaller).</span>`);
+  }
+  const vh = view($('#rz-heat'), (ctx, w, h) => {
+    const m = st.m, rows = m + 1, cell = Math.min((w - 16) / m, (h - 16) / rows), ox = (w - cell * m) / 2, oy = (h - cell * rows) / 2;
+    let mx = 0; for (let i = 0; i < rows; i++) for (let j = 0; j < m; j++) mx = Math.max(mx, Math.abs(H[i][j]));
+    const lo = Math.log10(mx) - 5, hiL = Math.log10(mx);
+    ctx.font = `${Math.max(9, Math.min(13, cell * 0.3))}px "Noto Sans TC", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let i = 0; i < rows; i++) for (let j = 0; j < m; j++) {
+      const X = ox + j * cell, Y = oy + i * cell;
+      if (i > j + 1) { ctx.strokeStyle = C.rule; ctx.globalAlpha = 0.35; ctx.strokeRect(X + 0.5, Y + 0.5, cell - 1, cell - 1); ctx.globalAlpha = 1; continue; }
+      const v = Math.abs(H[i][j]), a = v > 0 ? clamp((Math.log10(v) - lo) / (hiL - lo), 0.06, 1) : 0.03;
+      ctx.fillStyle = C.blue; ctx.globalAlpha = a; ctx.fillRect(X + 0.5, Y + 0.5, cell - 1, cell - 1); ctx.globalAlpha = 1;
+      if (cell >= 34) { ctx.fillStyle = a > 0.55 ? C.card : C.ink; ctx.fillText(H[i][j].toFixed(1), X + cell / 2, Y + cell / 2); }
+    }
+    ctx.strokeStyle = C.pen; ctx.lineWidth = 2.5; ctx.strokeRect(ox, oy + m * cell, cell * m, cell);
+    ctx.lineWidth = 1.5; ctx.strokeStyle = C.ink2; ctx.strokeRect(ox, oy, cell * m, cell * m);
+  });
+  const ve = view($('#rz-err'), (ctx, w, h) => {
+    const upto = data.slice(0, st.m), pts = f => upto.map(d => [d.m, f(d)]);
+    plot(ctx, w, h, {x: [0, M + 1], y: [1e-7, 1e2], ylog: true, xlabel: 'm', ylabel: T('誤差 / residual', 'error / residual'), series: [
+      {pts: pts(d => d.errB), c: 'gray', w: 1.4, mk: 2}, {pts: pts(d => d.res), c: 'ink', w: 4}, {pts: pts(d => d.est), c: 'blue', w: 1.6, dash: true, mk: 2.5}, {pts: pts(d => d.err), c: 'pen', w: 2, mk: 3.2}]});
+  });
+  const vc = view($('#rz-conv'), (ctx, w, h) => {
+    const p = plot(ctx, w, h, {x: [0, M + 1], y: [0, 120], xlabel: 'm', ylabel: T('Ritz values', 'Ritz values'), series: []});
+    ctx.save(); ctx.beginPath(); ctx.rect(p.X0, p.Y0, p.X1 - p.X0, p.Y1 - p.Y0); ctx.clip();
+    ctx.strokeStyle = C.gray; ctx.globalAlpha = 0.22; ctx.lineWidth = 1;
+    for (let l = 11; l <= 110; l++) { const y = Math.round(p.py(l)) + 0.5; ctx.beginPath(); ctx.moveTo(p.X0, y); ctx.lineTo(p.X1, y); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    const rad = Math.max(1.8, Math.min(3.2, (p.X1 - p.X0) / 160));
+    for (let k = 1; k <= st.m; k++) for (const e of data[k - 1].ev) {
+      ctx.beginPath(); ctx.arc(p.px(k), p.py(e[0]), rad, 0, 7); const col = k === st.m ? C.pen : C.ink;
+      if (e[1]) { ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.stroke(); } else { ctx.fillStyle = col; ctx.fill(); }
+    }
+    ctx.restore();
+  });
+  function legends() {
+    legend($('#rz-leg0'), [{c: 'blue', t: T('|h_ij|（對數色階）', '|h_ij| (log colour scale)')}, {c: 'pen', t: T('被刪掉的最後一列 → H̃ₘ', 'deleted last row → H̃ₘ')}]);
+    legend($('#rz-leg1'), [{c: 'pen', t: '|θmax − 110|'}, {c: 'blue', dash: 1, t: T('估計 |hₘ₊₁,ₘ||eₘᵀz|', 'estimate |hₘ₊₁,ₘ||eₘᵀz|')}, {c: 'ink', t: T('真 residual ‖Ax − θx‖', 'true residual ‖Ax − θx‖')}, {c: 'gray', t: '|θmin − 11|'}]);
+    legend($('#rz-leg2'), [{c: 'gray', t: T('A 的 eigenvalue 11…110', 'eigenvalues of A, 11…110')}, {c: 'ink', dot: 1, t: T('H̃ₖ 的 Ritz values（空心 = 複數，畫實部）', 'Ritz values of H̃ₖ (hollow = complex, real part)')}, {c: 'pen', dot: 1, t: T('目前的 m', 'current m')}]);
+  }
+  const playLabel = () => { $('#rz-play').textContent = st.run ? T('暫停', 'Pause') : T('播放', 'Play'); };
+  function stop() { if (st.run) { clearInterval(st.run); st.run = null; } playLabel(); }
+  const slider = bindRange('rz-m', v => v, v => { st.m = v; text(); vh.redraw(); ve.redraw(); vc.redraw(); });
+  const setM = v => { slider.value = v; slider.dispatchEvent(new Event('input')); };
+  slider.addEventListener('pointerdown', stop); slider.addEventListener('keydown', stop);
+  $('#rz-play').addEventListener('click', () => {
+    if (st.run) { stop(); return; }
+    if (st.m >= M) setM(1);
+    if (RM.matches) { setM(M); return; }
+    st.run = setInterval(() => { if (st.m >= M) { stop(); return; } setM(st.m + 1); }, 260); playLabel();
+  });
+  onLang.push(() => { text(); legends(); playLabel(); });
+  legends(); text();
+  window.__ritzData = data;
+}
+function initCode() {
+  const btn = $('#code-copy'), msg = $('#code-msg'), code = $('#code-ml');
+  const say = ok => { msg.textContent = ok ? T('已複製到剪貼簿。', 'Copied to the clipboard.') : T('已選取程式碼，請按 Ctrl+C（Mac：⌘C）複製。', 'The code is selected — press Ctrl+C (⌘C on a Mac) to copy it.'); };
+  const select = () => { const rg = document.createRange(); rg.selectNodeContents(code); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rg); say(false); };
+  btn.addEventListener('click', () => {
+    const txt = code.textContent;
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => say(true), select); else select(); } catch (e) { select(); }
+  });
+  onLang.push(() => { if (msg.textContent) msg.textContent = ''; });
+}
+
 /* ================================================================ quizzes, nav, math */
 function initQuiz() {
   $$('.q').forEach(q => {
@@ -1625,7 +1882,7 @@ function initNav() {
 }
 function renderMath() { if (window.renderMathInElement) { try { window.renderMathInElement(document.body, {delimiters: [{left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}], throwOnError: false}); } catch (e) { console.error(e); } } }
 
-const inits = [['demo-spy', initSpy], ['demo-power', initPower], ['demo-krylov', initKrylov], ['demo-arnoldi', initArnoldi], ['demo-gmres', initGmres], ['demo-poly', initPoly],
+const inits = [['demo-spy', initSpy], ['demo-power', initPower], ['demo-krylov', initKrylov], ['demo-arnoldi', initArnoldi], ['demo-derive', initDerive], ['demo-ritz', initRitz], ['demo-code', initCode], ['demo-gmres', initGmres], ['demo-poly', initPoly],
   ['demo-cg2', initCG2], ['demo-cgn', initCGn], ['demo-vec', initVec], ['demo-cost', initCost], ['demo-deblur', initDeblur], ['demo-pre', initPrecond]];
 try { initQuiz(); } catch (e) { console.error(e); }
 try { initNav(); } catch (e) { console.error(e); }
@@ -1636,7 +1893,7 @@ for (const [id, f] of inits) {
   }
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderMath); else renderMath();
-window.__krylov = {GMRES, gmresHist, arnoldi, lsq, svals, symEig, eigSmall, gmresPoly, polySets, blurOp, makeImage, diffusion, pcg, pgmres, poissonOp, krylovLS, denseOp, rng, randOrth, fromEig, nrm, sub, dot, triB, kron, setLang};
+window.__krylov = {GMRES, gmresHist, arnoldi, lsq, svals, symEig, hqr, ritzVector, gmresPoly, polySets, blurOp, makeImage, diffusion, pcg, pgmres, poissonOp, krylovLS, denseOp, rng, randOrth, fromEig, nrm, sub, dot, triB, kron, setLang};
 }
 </script>
 </body>
