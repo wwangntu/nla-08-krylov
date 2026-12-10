@@ -153,6 +153,12 @@ table.sum{min-width:660px}
 .mini span.h{background:color-mix(in srgb,var(--blue) 28%,transparent)}
 .mini span.del{background:color-mix(in srgb,var(--pen) 22%,transparent);color:var(--pen);text-decoration:line-through;outline:1.5px solid var(--pen)}
 .mcap{font-size:.82rem;color:var(--ink2)}
+details.pycode{margin:14px 0;border:1px solid var(--rule);border-radius:10px;background:var(--card);padding:0 14px}
+details.pycode>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;list-style:none}
+details.pycode>summary::before{content:"▸";margin-right:8px;color:var(--pen)}
+details.pycode[open]>summary::before{content:"▾"}
+details.pycode>summary::-webkit-details-marker{display:none}
+details.pycode[open]{padding-bottom:12px}
 .codewrap{position:relative}
 .codewrap .btn{position:absolute;top:8px;right:8px}
 pre.code{margin:0;padding:14px 92px 14px 16px;background:var(--paper);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;font:13.5px/1.55 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--ink)}
@@ -176,7 +182,7 @@ footer{padding:30px 0 50px;color:var(--ink2);font-size:.9rem}
 @media (max-width:600px){
   body{font-size:15.5px}.wrap{padding:0 14px}.demo{padding:12px 12px 14px;margin:18px -4px}
   .ctl{max-width:none;flex-basis:100%}.imgs{grid-template-columns:1fr 1fr}.cost{grid-template-columns:1fr}
-  canvas.wide{aspect-ratio:4/3}.lang button{padding:0 9px}}
+  canvas.wide{aspect-ratio:4/3}.lang button{padding:0 9px}.codewrap .btn{position:static;margin-bottom:6px}pre.code{padding-right:16px}}
 </style>
 </head>
 <body>
@@ -255,7 +261,7 @@ footer{padding:30px 0 50px;color:var(--ink2);font-size:.9rem}
  <h2><span data-l="zh">Power iteration 與 inverse iteration</span><span data-l="en">Power iteration and inverse iteration</span></h2>
  <div class="cols" data-l="zh">
   <div>
-   <p><b>實驗</b>（Example 8.2.1）：\(A=\texttt{magic}(5)/65\)，任取 \(x\)，連乘 8 次 \(A\) 後 \(Ax\approx x\)。因為 magic(5) 每列和都是 65，\(A\mathbf 1=\mathbf 1\)：dominant eigenvalue \(\lambda_1=1\)，其他 eigenvalue 都有 \(|\lambda|\le 0.327\)。</p>
+   <p><b>實驗</b>（Example 8.2.1）：\(A=M/65\)（\(M\) 是 5×5 的 magic square），任取 \(x\)，連乘 8 次 \(A\) 後 \(Ax\approx x\)。因為 \(M\) 每列和都是 65，\(A\mathbf 1=\mathbf 1\)：dominant eigenvalue \(\lambda_1=1\)，其他 eigenvalue 都有 \(|\lambda|\le 0.327\)。</p>
    <p><b>分析</b>：把 \(x=c_1v_1+\cdots+c_nv_n\) 用 eigenvector 展開，</p>
    \[A^kx=\lambda_1^k\Big[c_1v_1+\Big(\tfrac{\lambda_2}{\lambda_1}\Big)^k c_2v_2+\cdots+\Big(\tfrac{\lambda_n}{\lambda_1}\Big)^k c_nv_n\Big].\]
    <p>只要 \(c_1\neq 0\)，其餘各項以 \(|\lambda_j/\lambda_1|^k\to 0\) 消失，\(A^kx\) 越來越平行於 <span class="hl">dominant eigenvector \(v_1\)</span>。</p>
@@ -265,7 +271,7 @@ footer{padding:30px 0 50px;color:var(--ink2);font-size:.9rem}
     停止：\(\|Ax_k-\mu_kx_k\|&lt;\mathrm{tol}\) 或達最大迭代次數</div>
   </div>
   <div>
-   <p><b>Convergence rate</b>：誤差每步約乘上 \(|\lambda_2/\lambda_1|\)，即 linear convergence。magic(5)/65 的 \(|\lambda_2/\lambda_1|=0.327\)：每步約多半位有效數字。</p>
+   <p><b>Convergence rate</b>：誤差每步約乘上 \(|\lambda_2/\lambda_1|\)，即 linear convergence。\(M/65\) 的 \(|\lambda_2/\lambda_1|=0.327\)：每步約多半位有效數字。</p>
    <p><b>Inverse iteration</b>：\((A-\sigma I)^{-1}\) 的 eigenvalue 是 \(1/(\lambda_j-\sigma)\)，eigenvector 不變，所以<span class="hl">最靠近 shift \(\sigma\) 的 eigenvalue</span> 變成 dominant eigenvalue。速率為 \(|\lambda_{\rm near}-\sigma|/|\lambda_{\rm next}-\sigma|\)。</p>
    <p class="note">不要形成 \((A-\sigma I)^{-1}\)：LU 分解一次，之後每步解 \((A-\sigma I)y=x_k\)。</p>
    <p><b>Dynamic shift</b>：每步令 \(\sigma\leftarrow\mu_k\)，就是 Rayleigh quotient iteration (RQI)。誤差 \(\varepsilon\) 下一步變 \(O(\varepsilon^2)\)（quadratic convergence）；symmetric 矩陣更是 \(O(\varepsilon^3)\)（cubic convergence）。代價：\(A-\mu_kI\) 每步都變，要重新做 LU。</p>
@@ -273,7 +279,7 @@ footer{padding:30px 0 50px;color:var(--ink2);font-size:.9rem}
  </div>
  <div class="cols" data-l="en">
   <div>
-   <p><b>Experiment</b> (Example 8.2.1): take \(A=\texttt{magic}(5)/65\) and any \(x\); after 8 multiplications by \(A\) we find \(Ax\approx x\). Every row of magic(5) sums to 65, so \(A\mathbf 1=\mathbf 1\): the dominant eigenvalue is \(\lambda_1=1\), and all other eigenvalues have \(|\lambda|\le 0.327\).</p>
+   <p><b>Experiment</b> (Example 8.2.1): take \(A=M/65\), where \(M\) is the 5×5 magic square, and any \(x\); after 8 multiplications by \(A\) we find \(Ax\approx x\). Every row of \(M\) sums to 65, so \(A\mathbf 1=\mathbf 1\): the dominant eigenvalue is \(\lambda_1=1\), and all other eigenvalues have \(|\lambda|\le 0.327\).</p>
    <p><b>Analysis</b>: expand \(x=c_1v_1+\cdots+c_nv_n\) in eigenvectors:</p>
    \[A^kx=\lambda_1^k\Big[c_1v_1+\Big(\tfrac{\lambda_2}{\lambda_1}\Big)^k c_2v_2+\cdots+\Big(\tfrac{\lambda_n}{\lambda_1}\Big)^k c_nv_n\Big].\]
    <p>As long as \(c_1\neq 0\), every other term dies off like \(|\lambda_j/\lambda_1|^k\), so \(A^kx\) lines up with the <span class="hl">dominant eigenvector \(v_1\)</span>.</p>
@@ -283,12 +289,19 @@ footer{padding:30px 0 50px;color:var(--ink2);font-size:.9rem}
     stop when \(\|Ax_k-\mu_kx_k\|&lt;\mathrm{tol}\) or after a maximum number of steps</div>
   </div>
   <div>
-   <p><b>Convergence rate</b>: each step multiplies the error by about \(|\lambda_2/\lambda_1|\) — linear convergence. For magic(5)/65, \(|\lambda_2/\lambda_1|=0.327\): roughly half a digit per step.</p>
+   <p><b>Convergence rate</b>: each step multiplies the error by about \(|\lambda_2/\lambda_1|\) — linear convergence. For \(M/65\), \(|\lambda_2/\lambda_1|=0.327\): roughly half a digit per step.</p>
    <p><b>Inverse iteration</b>: \((A-\sigma I)^{-1}\) has eigenvalues \(1/(\lambda_j-\sigma)\) and the same eigenvectors, so <span class="hl">the eigenvalue closest to the shift \(\sigma\)</span> becomes the dominant one. The rate is \(|\lambda_{\rm near}-\sigma|/|\lambda_{\rm next}-\sigma|\).</p>
    <p class="note">Never form \((A-\sigma I)^{-1}\): factor once with LU, then solve \((A-\sigma I)y=x_k\) at every step.</p>
    <p><b>Dynamic shift</b>: update \(\sigma\leftarrow\mu_k\) every step — this is Rayleigh quotient iteration (RQI). An error \(\varepsilon\) becomes \(O(\varepsilon^2)\) after one step (quadratic convergence), and \(O(\varepsilon^3)\) for symmetric matrices (cubic convergence). The price: \(A-\mu_kI\) changes every step, so each step needs a new LU factorization.</p>
   </div>
  </div>
+<details class="pycode"><summary><span data-l="zh">Python 程式碼：Example 8.2.1（power iteration）</span><span data-l="en">Python code: Example 8.2.1 (power iteration)</span></summary><p class="hint"><span data-l="zh"><code>A @ x</code> 是 matrix-vector product；每步 normalize。</span><span data-l="en"><code>A @ x</code> is the matrix–vector product; we normalize every step.</span></p><div class="codewrap"><button class="btn copy" type="button"><span data-l="zh">複製</span><span data-l="en">Copy</span></button><pre class="code"><code>import numpy as np
+A = np.array([[17, 24,  1,  8, 15], [23,  5,  7, 14, 16],
+              [ 4,  6, 13, 20, 22], [10, 12, 19, 21,  3],
+              [11, 18, 25,  2,  9]]) / 65        # magic(5)/65
+x = np.random.randn(5)
+for j in range(8):
+    x = A @ x;  x = x / np.linalg.norm(x)</code></pre></div><p class="muted code-msg" aria-live="polite"></p></details>
  <div class="demo" id="demo-power">
   <h3><span data-l="zh">實驗：看 \(x_k\) 轉向 eigenvector</span><span data-l="en">Experiment: watch \(x_k\) turn toward an eigenvector</span></h3>
   <p class="hint"><span data-l="zh">2×2 symmetric 矩陣 \(A=\lambda_1v_1v_1^T+\lambda_2v_2v_2^T\)。點左圖（或拉「起始角度」）設定 \(x_0\)，再按「播放」或「下一步」。右圖是角度誤差 \(|\sin\angle(x_k,v)|\)（對數座標），虛線是理論速率。</span><span data-l="en">A 2×2 symmetric matrix \(A=\lambda_1v_1v_1^T+\lambda_2v_2v_2^T\). Click the left plot (or use the start-angle slider) to choose \(x_0\), then press Play or Step. The right plot shows the angle error \(|\sin\angle(x_k,v)|\) on a log scale; the dashed line is the predicted rate.</span></p>
@@ -366,6 +379,18 @@ footer{padding:30px 0 50px;color:var(--ink2);font-size:.9rem}
    <p>Compute \(A^kb\) as \(A(A\cdots(Ab))\), never as \((A\cdot A\cdots A)\,b\).</p>
   </div>
  </div>
+<details class="pycode"><summary><span data-l="zh">Python 程式碼：Example 8.4.1（Krylov matrix + least squares）</span><span data-l="en">Python code: Example 8.4.1 (Krylov matrix + least squares)</span></summary><p class="hint"><span data-l="zh">直接用 Krylov matrix 解 least squares：residual 降到約 \(10^{-5}\) 就 stagnation。</span><span data-l="en">Least squares with the Krylov matrix itself: the residual stagnates around \(10^{-5}\).</span></p><div class="codewrap"><button class="btn copy" type="button"><span data-l="zh">複製</span><span data-l="en">Copy</span></button><pre class="code"><code>import numpy as np
+rng = np.random.default_rng()
+lam = 10 + np.arange(1, 101)                     # eigenvalues 11..110
+A = np.diag(lam) + np.triu(rng.random((100, 100)), 1)
+b = rng.random(100)
+Km = np.zeros((100, 30));  Km[:, 0] = b
+for m in range(29):
+    v = A @ Km[:, m];  Km[:, m+1] = v / np.linalg.norm(v)
+resid = []
+for m in range(1, 31):
+    z = np.linalg.lstsq(A @ Km[:, :m], b, rcond=None)[0]
+    resid.append(np.linalg.norm(b - A @ Km[:, :m] @ z))</code></pre></div><p class="muted code-msg" aria-live="polite"></p></details>
  <div class="demo" id="demo-krylov">
   <h3><span data-l="zh">實驗：Krylov vectors 全部擠向 \(v_1\)</span><span data-l="en">Experiment: the Krylov vectors all crowd toward \(v_1\)</span></h3>
   <p class="hint"><span data-l="zh">左：2×2 矩陣，normalize 後的 \(u, Au, A^2u,\dots\)（點圖設定 \(u\)）。右：Example 8.4.1 的矩陣（\(n=100\)，upper triangular，eigenvalue \(11,\dots,110\)）的 condition number \(\kappa(K_m)\) 隨 \(m\) 的變化，與 Arnoldi 的 orthonormal basis \(Q_m\) 比較。</span><span data-l="en">Left: a 2×2 matrix and the normalized vectors \(u, Au, A^2u,\dots\) (click to choose \(u\)). Right: the condition number \(\kappa(K_m)\) versus \(m\) for the matrix of Example 8.4.1 (\(n=100\), upper triangular, eigenvalues \(11,\dots,110\)), compared with the Arnoldi basis \(Q_m\).</span></p>
@@ -422,6 +447,16 @@ footer{padding:30px 0 50px;color:var(--ink2);font-size:.9rem}
    <p class="note">\(A\) symmetric ⇒ \(\tilde H_m\) is symmetric and upper Hessenberg ⇒ tridiagonal: that is the Lanczos iteration (§8.6).</p>
   </div>
  </div>
+<details class="pycode"><summary><span data-l="zh">Python 程式碼：Function 8.4.1（arnoldi）</span><span data-l="en">Python code: Function 8.4.1 (arnoldi)</span></summary><p class="hint"><span data-l="zh">索引從 0 開始：<code>Q[:, j]</code> 是 \(q_{j+1}\)，<code>H[j+1, j]</code> 是 \(h_{j+2,j+1}\)。</span><span data-l="en">Indices start at 0: <code>Q[:, j]</code> is \(q_{j+1}\) and <code>H[j+1, j]</code> is \(h_{j+2,j+1}\).</span></p><div class="codewrap"><button class="btn copy" type="button"><span data-l="zh">複製</span><span data-l="en">Copy</span></button><pre class="code"><code>import numpy as np
+def arnoldi(A, u, m):                            # Function 8.4.1
+    Q = np.zeros((len(u), m+1));  H = np.zeros((m+1, m))
+    Q[:, 0] = u / np.linalg.norm(u)
+    for j in range(m):
+        v = A @ Q[:, j]
+        for i in range(j+1):                     # Gram-Schmidt
+            H[i, j] = Q[:, i] @ v;  v -= H[i, j] * Q[:, i]
+        H[j+1, j] = np.linalg.norm(v);  Q[:, j+1] = v / H[j+1, j]
+    return Q, H</code></pre></div><p class="muted code-msg" aria-live="polite"></p></details>
  <div class="demo" id="demo-arnoldi">
   <h3><span data-l="zh">實驗：一步一步填 \(Q\) 與 \(H\)</span><span data-l="en">Experiment: fill in \(Q\) and \(H\) step by step</span></h3>
   <p class="hint"><span data-l="zh">\(n=8\)。每按一次「下一步」做一次 Arnoldi step：\(v=Aq_m\)，MGS 得到第 \(m\) 行的 \(h_{im}\)；紅字是 subdiagonal \(h_{m+1,m}=\|v\|\)。下方 Ritz 圖的第 \(m\) 列是 \(\tilde H_m\) 的 eigenvalue（Ritz values），灰線是 \(A\) 的 eigenvalue。</span><span data-l="en">\(n=8\). Each press of Step performs one Arnoldi step: \(v=Aq_m\), then MGS produces column \(m\) of \(H\); the red entry is the subdiagonal \(h_{m+1,m}=\|v\|\). In the Ritz plot below, row \(m\) shows the eigenvalues of \(\tilde H_m\) (the Ritz values); the grey lines are the eigenvalues of \(A\).</span></p>
@@ -494,19 +529,29 @@ footer{padding:30px 0 50px;color:var(--ink2);font-size:.9rem}
   <div class="readout" id="rz-out" aria-live="polite"></div>
  </div>
  <div class="demo" id="demo-code">
-  <h3><span data-l="zh">MATLAB：Exercise 8.4.7 (c)</span><span data-l="en">MATLAB: Exercise 8.4.7 (c)</span></h3>
-  <p class="hint"><span data-l="zh">Function 8.4.1 是課本的 <code>arnoldi</code>。把這段貼進 MATLAB 就能畫出和上面右圖相同的曲線（隨機數不同，數值會略有差異）。</span><span data-l="en">Function 8.4.1 is the textbook's <code>arnoldi</code>. Paste this into MATLAB to draw the same curve as the error plot above (different random numbers, so the values differ slightly).</span></p>
-  <div class="codewrap"><button class="btn" id="code-copy"><span data-l="zh">複製</span><span data-l="en">Copy</span></button><pre class="code" id="code-ml"><code>lambda = 10 + (1:100);
-A = triu(rand(100),1) + diag(lambda);
-b = rand(100,1);
-[Q,H] = arnoldi(A,b,40);              % Function 8.4.1
-err = zeros(40,1);
-for m = 1:40
-    theta = eig(H(1:m,1:m));          % Ritz values = eig of H~_m
-    err(m) = abs(max(abs(theta)) - max(lambda));
-end
-semilogy(1:40, err, 'o-'), xlabel('m'), ylabel('error')</code></pre></div>
-  <p class="muted" id="code-msg" aria-live="polite"></p>
+  <h3><span data-l="zh">Python：Exercise 8.4.7 (c)</span><span data-l="en">Python: Exercise 8.4.7 (c)</span></h3>
+  <p class="hint"><span data-l="zh"><code>arnoldi</code> 是 Function 8.4.1 的 Python 版。把這段貼進 Python（NumPy + Matplotlib）就能畫出和上面右圖相同的曲線（隨機數不同，數值會略有差異）。注意 Python 的索引從 0 開始：<code>H[:m, :m]</code> 取前 \(m\) 列、前 \(m\) 行，正是 \(\tilde H_m\)（\(H_m\) 去掉最後一列）；<code>H[:m+1, :m]</code> 則是 \(H_m\)。</span><span data-l="en"><code>arnoldi</code> is the Python version of Function 8.4.1. Paste this into Python (NumPy + Matplotlib) to draw the same curve as the error plot above (different random numbers, so the values differ slightly). Note that Python indexing is 0-based: <code>H[:m, :m]</code> takes the first \(m\) rows and columns, which is exactly \(\tilde H_m\) (\(H_m\) without its last row), while <code>H[:m+1, :m]</code> is \(H_m\).</span></p>
+  <div class="codewrap"><button class="btn copy" type="button"><span data-l="zh">複製</span><span data-l="en">Copy</span></button><pre class="code"><code>import numpy as np
+rng = np.random.default_rng()
+lam = 10 + np.arange(1, 101)                     # eigenvalues 11..110
+A = np.diag(lam) + np.triu(rng.random((100, 100)), 1)
+b = rng.random(100)
+def arnoldi(A, u, m):                            # Function 8.4.1
+    Q = np.zeros((len(u), m+1));  H = np.zeros((m+1, m))
+    Q[:, 0] = u / np.linalg.norm(u)
+    for j in range(m):
+        v = A @ Q[:, j]
+        for i in range(j+1):                     # Gram-Schmidt
+            H[i, j] = Q[:, i] @ v;  v -= H[i, j] * Q[:, i]
+        H[j+1, j] = np.linalg.norm(v);  Q[:, j+1] = v / H[j+1, j]
+    return Q, H
+import matplotlib.pyplot as plt
+Q, H = arnoldi(A, b, 40)
+err = []
+for m in range(1, 41):
+    theta = np.linalg.eigvals(H[:m, :m])         # Ritz values
+    err.append(abs(max(abs(theta)) - 110))
+plt.semilogy(range(1, 41), err, 'o-');  plt.xlabel('m')</code></pre></div><p class="muted code-msg" aria-live="polite"></p>
  </div>
  <div class="quiz">
   <h3><span data-l="zh">自我檢測</span><span data-l="en">Self-check</span></h3>
@@ -562,6 +607,19 @@ semilogy(1:40, err, 'o-'), xlabel('m'), ylabel('error')</code></pre></div>
    <p>\(q\) has to be small at every eigenvalue while equal to 1 at zero. Hence: eigenvalues <span class="hl">clustered away from 0</span> ⇒ fast; eigenvalues <span class="pen">near 0 or surrounding 0</span> ⇒ slow. With \(m=n\) (exact arithmetic), \(r_n=0\) is guaranteed.</p>
   </div>
  </div>
+<details class="pycode"><summary><span data-l="zh">Python 程式碼：Example 8.5.1（GMRES = Arnoldi + 小 least squares）</span><span data-l="en">Python code: Example 8.5.1 (GMRES = Arnoldi + a small least squares problem)</span></summary><p class="hint"><span data-l="zh">接續 Exercise 8.4.7 的程式（用到 <code>A</code>、<code>b</code>、<code>arnoldi</code>）。<code>H[:m+1, :m]</code> 就是 \(H_m\)。</span><span data-l="en">Continues the Exercise 8.4.7 code (uses <code>A</code>, <code>b</code> and <code>arnoldi</code>). <code>H[:m+1, :m]</code> is \(H_m\).</span></p><div class="codewrap"><button class="btn copy" type="button"><span data-l="zh">複製</span><span data-l="en">Copy</span></button><pre class="code"><code>Q, H = arnoldi(A, b, 60)
+resid = []
+for m in range(1, 61):
+    s = np.zeros(m+1);  s[0] = np.linalg.norm(b)
+    z = np.linalg.lstsq(H[:m+1, :m], s, rcond=None)[0]
+    x = Q[:, :m] @ z
+    resid.append(np.linalg.norm(b - A @ x))</code></pre></div><p class="muted code-msg" aria-live="polite"></p></details>
+<details class="pycode"><summary><span data-l="zh">Python 程式碼：Example 8.5.2（restarted GMRES，Poisson）</span><span data-l="en">Python code: Example 8.5.2 (restarted GMRES on Poisson)</span></summary><p class="hint"><span data-l="zh"><code>scipy.sparse.linalg.gmres</code> 的 <code>restart=20</code> 就是 GMRES(20)。</span><span data-l="en"><code>restart=20</code> in <code>scipy.sparse.linalg.gmres</code> is GMRES(20).</span></p><div class="codewrap"><button class="btn copy" type="button"><span data-l="zh">複製</span><span data-l="en">Copy</span></button><pre class="code"><code>import numpy as np
+import scipy.sparse as sp, scipy.sparse.linalg as spla
+d = 50;  T = sp.diags([-1., 2., -1.], [-1, 0, 1], shape=(d, d))
+A = d**2 * (sp.kron(sp.eye(d), T) + sp.kron(T, sp.eye(d)))
+b = np.ones(d * d)
+x, info = spla.gmres(A, b, restart=20, maxiter=6, rtol=1e-8)  # 6 x 20 steps</code></pre></div><p class="muted code-msg" aria-live="polite"></p></details>
  <div class="demo" id="demo-gmres">
   <h3><span data-l="zh">實驗 1：residual history 與 restart</span><span data-l="en">Experiment 1: residual history and restarts</span></h3>
   <p class="hint"><span data-l="zh">「triangular」是 Example 8.4.1/8.5.1（\(n=100\)）；「Poisson」是 Example 8.5.2（\(d=50\)，\(n=2500\)，以 matrix-free 5-point stencil 計算）。紅色：直接用 Krylov matrix \(K_m\) 解 least squares（不穩定）。</span><span data-l="en">"Triangular" is Example 8.4.1/8.5.1 (\(n=100\)); "Poisson" is Example 8.5.2 (\(d=50\), \(n=2500\), applied matrix-free with the 5-point stencil). Red: least squares solved directly with the Krylov matrix \(K_m\) (unstable).</span></p>
@@ -719,6 +777,23 @@ semilogy(1:40, err, 'o-'), xlabel('m'), ylabel('error')</code></pre></div>
    <p>is cheap, and <span class="hl">GMRES only ever needs \(A\cdot u\)</span>. Beware: \(\kappa(B^k)=\kappa(B)^k\) is enormous, so a tiny residual can still leave a sizeable error (ringing).</p>
   </div>
  </div>
+<details class="pycode"><summary><span data-l="zh">Python 程式碼：Examples 8.7.1–8.7.2（blur 與 matrix-free deblurring）</span><span data-l="en">Python code: Examples 8.7.1–8.7.2 (blur and matrix-free deblurring)</span></summary><p class="hint"><span data-l="zh"><code>B @ X @ C</code> 只做 sparse 乘法，\(B^{12}\) 從不形成；<code>LinearOperator</code> 只提供 \(u\mapsto Au\)，GMRES 就能用。<code>order='F'</code> 讓 vec 依行（column）疊起來。</span><span data-l="en"><code>B @ X @ C</code> uses sparse products only, so \(B^{12}\) is never formed; the <code>LinearOperator</code> supplies just \(u\mapsto Au\), which is all GMRES needs. <code>order='F'</code> makes vec stack the columns.</span></p><div class="codewrap"><button class="btn copy" type="button"><span data-l="zh">複製</span><span data-l="en">Copy</span></button><pre class="code"><code>import numpy as np
+X = np.zeros((60, 80));  X[15:45, 20:60] = 1.0       # a test picture
+import scipy.sparse as sp
+def tri(k):                                      # 1/4, 1/2, 1/4
+    return sp.diags([1/4, 1/2, 1/4], [-1, 0, 1], shape=(k, k), format='csr')
+m, n = X.shape;  B, C = tri(m), tri(n)
+def blur(X):
+    for _ in range(12):                          # B^12 is never formed
+        X = B @ X @ C
+    return X
+Z = blur(X)
+import scipy.sparse.linalg as spla
+vec   = lambda X: X.reshape(-1, order='F')       # stack the columns
+unvec = lambda x: x.reshape((m, n), order='F')
+T = spla.LinearOperator((m*n, m*n), matvec=lambda x: vec(blur(unvec(x))))
+y, info = spla.gmres(T, vec(Z), restart=50, rtol=1e-5)
+Y = unvec(y)</code></pre></div><p class="muted code-msg" aria-live="polite"></p></details>
  <div class="demo" id="demo-vec">
   <h3><span data-l="zh">實驗 1：3 × 2 的 vec / unvec 與矩陣 \(A\)</span><span data-l="en">Experiment 1: vec / unvec for a 3 × 2 image, and the matrix \(A\)</span></h3>
   <p class="hint"><span data-l="zh">\(k=1\)，\(B\) 是 3×3、\(C\) 是 2×2。vec 先疊第一行（黃），再疊第二行（藍）。</span><span data-l="en">\(k=1\), so \(B\) is 3×3 and \(C\) is 2×2. vec stacks the first column (yellow), then the second (blue).</span></p>
@@ -1853,14 +1928,16 @@ function initRitz() {
   window.__ritzData = data;
 }
 function initCode() {
-  const btn = $('#code-copy'), msg = $('#code-msg'), code = $('#code-ml');
-  const say = ok => { msg.textContent = ok ? T('已複製到剪貼簿。', 'Copied to the clipboard.') : T('已選取程式碼，請按 Ctrl+C（Mac：⌘C）複製。', 'The code is selected — press Ctrl+C (⌘C on a Mac) to copy it.'); };
-  const select = () => { const rg = document.createRange(); rg.selectNodeContents(code); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rg); say(false); };
-  btn.addEventListener('click', () => {
-    const txt = code.textContent;
-    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => say(true), select); else select(); } catch (e) { select(); }
+  $$('.codewrap').forEach(w => {
+    const btn = $('.copy', w), code = $('pre code', w), msg = w.nextElementSibling;
+    const say = ok => { if (msg) msg.textContent = ok ? T('已複製到剪貼簿。', 'Copied to the clipboard.') : T('已選取程式碼，請按 Ctrl+C（Mac：⌘C）複製。', 'The code is selected — press Ctrl+C (⌘C on a Mac) to copy it.'); };
+    const select = () => { const rg = document.createRange(); rg.selectNodeContents(code); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rg); say(false); };
+    btn.addEventListener('click', () => {
+      const txt = code.textContent;
+      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => say(true), select); else select(); } catch (e) { select(); }
+    });
   });
-  onLang.push(() => { if (msg.textContent) msg.textContent = ''; });
+  onLang.push(() => $$('.code-msg').forEach(m => { m.textContent = ''; }));
 }
 
 /* ================================================================ quizzes, nav, math */
