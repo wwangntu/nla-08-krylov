@@ -271,7 +271,7 @@ footer{padding:30px 0 50px;color:var(--ink2);font-size:.9rem}
     停止：\(\|Ax_k-\mu_kx_k\|&lt;\mathrm{tol}\) 或達最大迭代次數</div>
   </div>
   <div>
-   <p><b>Convergence rate</b>：誤差每步約乘上 \(|\lambda_2/\lambda_1|\)，也就是 linear convergence。\(M/65\) 的 \(|\lambda_2/\lambda_1|=0.327\)，所以每步大約多得到半位有效數字。</p>
+   <p><b>Convergence rate</b>：誤差平均每步約乘上 \(|\lambda_2/\lambda_1|\)，也就是 linear convergence。\(M/65\) 的 \(|\lambda_2/\lambda_1|=0.327\)，所以每步大約多得到半位有效數字。</p>
    <p><b>Inverse iteration</b>：\((A-\sigma I)^{-1}\) 的 eigenvalue 是 \(1/(\lambda_j-\sigma)\)，eigenvector 不變，所以<span class="hl">最靠近 shift \(\sigma\) 的 eigenvalue</span> \(\lambda_{\rm near}\) 會變成 dominant：\(1/(\lambda_{\rm near}-\sigma)\) 的絕對值最大。若 \(\lambda_{\rm next}\) 是第二靠近 \(\sigma\) 的 eigenvalue，速率就是 \(|\lambda_{\rm near}-\sigma|/|\lambda_{\rm next}-\sigma|\)。</p>
    <p class="note">不要形成 \((A-\sigma I)^{-1}\)：先做一次 LU 分解，之後每步只要解 \((A-\sigma I)y=x_k\)。</p>
    <p><b>Dynamic shift</b>：每步令 \(\sigma\leftarrow\mu_k\)，就得到 Rayleigh quotient iteration (RQI)。在收斂階段，誤差 \(\varepsilon\) 下一步會變成 \(O(\varepsilon^2)\)（quadratic convergence）；symmetric 矩陣更是 \(O(\varepsilon^3)\)（cubic convergence）。代價是 \(A-\mu_kI\) 每步都不同，必須重新做 LU。</p>
@@ -289,7 +289,7 @@ footer{padding:30px 0 50px;color:var(--ink2);font-size:.9rem}
     stop when \(\|Ax_k-\mu_kx_k\|&lt;\mathrm{tol}\) or after a maximum number of steps</div>
   </div>
   <div>
-   <p><b>Convergence rate</b>: each step multiplies the error by about \(|\lambda_2/\lambda_1|\) — linear convergence. For \(M/65\), \(|\lambda_2/\lambda_1|=0.327\): roughly half a digit per step.</p>
+   <p><b>Convergence rate</b>: on average, each step multiplies the error by about \(|\lambda_2/\lambda_1|\) — linear convergence. For \(M/65\), \(|\lambda_2/\lambda_1|=0.327\): roughly half a digit per step.</p>
    <p><b>Inverse iteration</b>: \((A-\sigma I)^{-1}\) has eigenvalues \(1/(\lambda_j-\sigma)\) and the same eigenvectors, so <span class="hl">the eigenvalue \(\lambda_{\rm near}\) closest to the shift \(\sigma\)</span> becomes the dominant one. If \(\lambda_{\rm next}\) is the second closest, the rate is \(|\lambda_{\rm near}-\sigma|/|\lambda_{\rm next}-\sigma|\).</p>
    <p class="note">Never form \((A-\sigma I)^{-1}\): factor once with LU, then solve \((A-\sigma I)y=x_k\) at every step.</p>
    <p><b>Dynamic shift</b>: update \(\sigma\leftarrow\mu_k\) every step — this is Rayleigh quotient iteration (RQI). Once it is converging, an error \(\varepsilon\) becomes \(O(\varepsilon^2)\) after one step (quadratic convergence), and \(O(\varepsilon^3)\) for symmetric matrices (cubic convergence). The price: \(A-\mu_kI\) changes every step, so each step needs a new LU factorization.</p>
@@ -670,7 +670,7 @@ x, info = spla.gmres(A, b, restart=20, maxiter=6, rtol=1e-8)  # 6 x 20 steps</co
    <p><b>Theorem 8.6.1</b>（\(x_0=0\)，\(\kappa=\kappa_2(A)=\lambda_{\max}/\lambda_{\min}\)）：</p>
    \[\frac{\|x_m-x\|_A}{\|x\|_A}\le 2\left(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\right)^m.\]
    <p>因為 \(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}=1-2\kappa^{-1/2}+O(\kappa^{-1})\)，要讓右邊的 bound 降到 \(\varepsilon\)，大約需要 \(m\approx\tfrac12\sqrt\kappa\,\ln(2/\varepsilon)\) 步，也就是 <span class="hl">\(m=O(\sqrt\kappa)\)</span>。</p>
-   <p class="note">課本此處印成 \(\log(\varepsilon/2)\)，少了一個負號；正確是 \(\log(2/\varepsilon)\)，結論不變。</p>
+   <p class="note">課本（p. 346）印成 \(2m\kappa^{-1/2}\approx\log(\varepsilon/2)\)，左邊少了負號：應為 \(-2m\kappa^{-1/2}\approx\log(\varepsilon/2)\)，也就是 \(2m\kappa^{-1/2}\approx\log(2/\varepsilon)\)。結論不變。</p>
   </div>
   <div>
    <p><b>Descent method 觀點</b>（ALAFF）：令 \(\varphi(x)=\tfrac12x^TAx-x^Tb\)，則 \(\nabla\varphi=Ax-b=-r\)。\(A\) 為 SPD 時，\(\varphi\) 的圖形像一個碗，最低點就是 \(Ax=b\) 的解 \(x_*\)，而且對任意 \(u\) 都有 \(\varphi(u)-\varphi(x_*)=\tfrac12\|u-x_*\|_A^2\)。因此 minimize \(\varphi\) 等於 minimize A-norm 誤差。</p>
@@ -693,7 +693,7 @@ x, info = spla.gmres(A, b, restart=20, maxiter=6, rtol=1e-8)  # 6 x 20 steps</co
    <p><b>Theorem 8.6.1</b> (\(x_0=0\), \(\kappa=\kappa_2(A)=\lambda_{\max}/\lambda_{\min}\)):</p>
    \[\frac{\|x_m-x\|_A}{\|x\|_A}\le 2\left(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\right)^m.\]
    <p>Since \(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}=1-2\kappa^{-1/2}+O(\kappa^{-1})\), pushing the bound down to \(\varepsilon\) takes about \(m\approx\tfrac12\sqrt\kappa\,\ln(2/\varepsilon)\) steps, i.e. <span class="hl">\(m=O(\sqrt\kappa)\)</span>.</p>
-   <p class="note">The textbook prints \(\log(\varepsilon/2)\) here — a dropped minus sign. The correct form is \(\log(2/\varepsilon)\); the conclusion is unchanged.</p>
+   <p class="note">The textbook (p. 346) prints \(2m\kappa^{-1/2}\approx\log(\varepsilon/2)\); the left side has lost its minus sign. It should read \(-2m\kappa^{-1/2}\approx\log(\varepsilon/2)\), i.e. \(2m\kappa^{-1/2}\approx\log(2/\varepsilon)\). The conclusion is unchanged.</p>
   </div>
   <div>
    <p><b>The descent-method view</b> (ALAFF): \(\varphi(x)=\tfrac12x^TAx-x^Tb\) has gradient \(\nabla\varphi=Ax-b=-r\). For SPD \(A\), the graph of \(\varphi\) is a bowl whose lowest point is the solution \(x_*\) of \(Ax=b\), and \(\varphi(u)-\varphi(x_*)=\tfrac12\|u-x_*\|_A^2\) for every \(u\). So minimizing \(\varphi\) is the same as minimizing the A-norm error.</p>
@@ -857,8 +857,8 @@ Y = unvec(y)</code></pre></div><p class="muted code-msg" aria-live="polite"></p>
   <div>
    <ul>
     <li><b>Jacobi</b>：\(M=\mathrm{diag}(A)\)，最便宜。</li>
-    <li><b>Incomplete LU (ILU)</b>：做 Gaussian elimination，但<span class="pen">限制 fill-in</span>；例如 ILU(0) 完全捨棄 fill-in，只保留 \(A\) 的 sparsity pattern。FNC Example 8.8.1：GMRES 從約 300 步降到約 78 步。</li>
-    <li><b>\(A\) 為 SPD</b>：取 SPD 的 \(M=R^TR\)，改解 \((R^{-T}AR^{-1})(Rx)=R^{-T}b\)。新的係數矩陣仍是 SPD，所以可以用 CG（即 PCG）。\(R\) 可取自 <b>incomplete Cholesky</b>：Example 8.8.2 中 MINRES 從約 345 步降到約 85 步。</li>
+    <li><b>Incomplete LU (ILU)</b>：做 Gaussian elimination，但<span class="pen">限制 fill-in</span>；例如 ILU(0) 完全捨棄 fill-in，只保留 \(A\) 的 sparsity pattern。FNC Example 8.8.1：不加 preconditioner 時，GMRES 跑滿 300 步上限仍未收斂；加了 ILU 之後約 78 步就收斂。</li>
+    <li><b>\(A\) 為 SPD</b>：取 SPD 的 \(M=R^TR\)，改解 \((R^{-T}AR^{-1})(Rx)=R^{-T}b\)。新的係數矩陣仍是 SPD，所以可以用 CG（即 PCG）。\(R\) 可取自 <b>incomplete Cholesky</b>：Example 8.8.2 中 MINRES 從約 345 步降到約 83 步（步數讀自課本的圖）。</li>
     <li>好的 \(M\) 會讓 \(M^{-1}A\) 的 eigenvalue <span class="hl">clustered 在 1 附近</span>，這正是 GMRES 的 polynomial view 所期望的情形。</li>
    </ul>
   </div>
@@ -873,8 +873,8 @@ Y = unvec(y)</code></pre></div><p class="muted code-msg" aria-live="polite"></p>
   <div>
    <ul>
     <li><b>Jacobi</b>: \(M=\mathrm{diag}(A)\), the cheapest choice.</li>
-    <li><b>Incomplete LU (ILU)</b>: Gaussian elimination that <span class="pen">limits fill-in</span>; ILU(0), for instance, drops all fill-in and keeps only the sparsity pattern of \(A\). FNC Example 8.8.1: GMRES drops from about 300 to about 78 iterations.</li>
-    <li><b>SPD \(A\)</b>: with an SPD \(M=R^TR\), solve \((R^{-T}AR^{-1})(Rx)=R^{-T}b\) instead. The new matrix is still SPD, so CG applies (this is PCG). \(R\) can come from an <b>incomplete Cholesky</b> factorization: in Example 8.8.2, MINRES drops from about 345 to about 85 iterations.</li>
+    <li><b>Incomplete LU (ILU)</b>: Gaussian elimination that <span class="pen">limits fill-in</span>; ILU(0), for instance, drops all fill-in and keeps only the sparsity pattern of \(A\). FNC Example 8.8.1: without a preconditioner, GMRES hits its 300-iteration cap without converging; with ILU it converges in about 78.</li>
+    <li><b>SPD \(A\)</b>: with an SPD \(M=R^TR\), solve \((R^{-T}AR^{-1})(Rx)=R^{-T}b\) instead. The new matrix is still SPD, so CG applies (this is PCG). \(R\) can come from an <b>incomplete Cholesky</b> factorization: in Example 8.8.2, MINRES drops from about 345 to about 83 iterations (counts read off the book's plots).</li>
     <li>A good \(M\) leaves the eigenvalues of \(M^{-1}A\) <span class="hl">clustered near 1</span> — exactly the situation the GMRES polynomial view favours.</li>
    </ul>
   </div>
@@ -1868,11 +1868,11 @@ function initRitz() {
       `m = <b>${d.m}</b>：最大 Ritz value θ = <b>${th}</b>${gap}誤差 |θ − 110| = <b>${fe(d.err, 2)}</b>${gap}估計 |h<sub>m+1,m</sub>||e<sub>m</sub>ᵀz| = <b>${fe(d.est, 3)}</b>${gap}真 residual ‖Ax − θx‖ = <b>${fe(d.res, 3)}</b>` +
         `<br>最小 Ritz value = ${d.bot[0].toFixed(6)}，誤差 |θ − 11| = ${fe(d.errB, 2)}${gap}H̃<sub>m</sub> 的複數 Ritz values：${d.ncx} 個` +
         `<br>‖AQ<sub>m</sub> − Q<sub>m+1</sub>H<sub>m</sub>‖ = ${fe(d.ident, 1)}${gap}‖Q<sub>m</sub>ᵀQ<sub>m</sub> − I‖ = ${fe(d.orth, 1)}${gap}‖Q<sub>m</sub>ᵀAQ<sub>m</sub> − H̃<sub>m</sub>‖ = ${fe(d.galerkin, 1)}` +
-        `<br><span class="pen">浮點運算中，一旦有 Ritz value 收斂，MGS Arnoldi 的 Q 會逐漸失去 orthogonality（Paige），所以 Q<sub>m</sub>ᵀAQ<sub>m</sub> = H̃<sub>m</sub> 在 m 大時不再精確；但 AQ<sub>m</sub> = Q<sub>m+1</sub>H<sub>m</sub> 仍成立到 round-off，Ritz values 依然準確。估計值量的是 residual，不是 eigenvalue 的誤差本身（誤差通常更小）。</span>`,
+        `<br><span class="pen">浮點運算中，MGS Arnoldi 的 Q 會逐漸失去 orthogonality（上面的 ‖Q<sub>m</sub>ᵀQ<sub>m</sub> − I‖），所以 Q<sub>m</sub>ᵀAQ<sub>m</sub> = H̃<sub>m</sub> 在 m 大時不再精確；但 AQ<sub>m</sub> = Q<sub>m+1</sub>H<sub>m</sub> 仍成立到 round-off，Ritz values 依然準確。估計值量的是 residual，不是 eigenvalue 的誤差本身（誤差通常更小）。</span>`,
       `m = <b>${d.m}</b>: largest Ritz value θ = <b>${th}</b>${gap}error |θ − 110| = <b>${fe(d.err, 2)}</b>${gap}estimate |h<sub>m+1,m</sub>||e<sub>m</sub>ᵀz| = <b>${fe(d.est, 3)}</b>${gap}true residual ‖Ax − θx‖ = <b>${fe(d.res, 3)}</b>` +
         `<br>smallest Ritz value = ${d.bot[0].toFixed(6)}, error |θ − 11| = ${fe(d.errB, 2)}${gap}complex Ritz values of H̃<sub>m</sub>: ${d.ncx}` +
         `<br>‖AQ<sub>m</sub> − Q<sub>m+1</sub>H<sub>m</sub>‖ = ${fe(d.ident, 1)}${gap}‖Q<sub>m</sub>ᵀQ<sub>m</sub> − I‖ = ${fe(d.orth, 1)}${gap}‖Q<sub>m</sub>ᵀAQ<sub>m</sub> − H̃<sub>m</sub>‖ = ${fe(d.galerkin, 1)}` +
-        `<br><span class="pen">In floating point, once a Ritz value converges the MGS Arnoldi basis Q gradually loses orthogonality (Paige), so Q<sub>m</sub>ᵀAQ<sub>m</sub> = H̃<sub>m</sub> stops holding exactly for large m. Yet AQ<sub>m</sub> = Q<sub>m+1</sub>H<sub>m</sub> still holds to round-off, so the Ritz values stay accurate. The estimate measures the residual, not the eigenvalue error itself (which is usually smaller).</span>`);
+        `<br><span class="pen">In floating point, the MGS Arnoldi basis Q gradually loses orthogonality (see ‖Q<sub>m</sub>ᵀQ<sub>m</sub> − I‖ above), so Q<sub>m</sub>ᵀAQ<sub>m</sub> = H̃<sub>m</sub> stops holding exactly for large m. Yet AQ<sub>m</sub> = Q<sub>m+1</sub>H<sub>m</sub> still holds to round-off, so the Ritz values stay accurate. The estimate measures the residual, not the eigenvalue error itself (which is usually smaller).</span>`);
   }
   const vh = view($('#rz-heat'), (ctx, w, h) => {
     const m = st.m, rows = m + 1, cell = Math.min((w - 16) / m, (h - 16) / rows), ox = (w - cell * m) / 2, oy = (h - cell * rows) / 2;
