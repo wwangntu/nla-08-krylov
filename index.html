@@ -266,15 +266,15 @@ footer{padding:30px 0 50px;color:var(--ink2);font-size:.9rem}
    \[A^kx=\lambda_1^k\Big[c_1v_1+\Big(\tfrac{\lambda_2}{\lambda_1}\Big)^k c_2v_2+\cdots+\Big(\tfrac{\lambda_n}{\lambda_1}\Big)^k c_nv_n\Big].\]
    <p>只要 \(c_1\neq 0\)，括號內其餘各項都按 \(|\lambda_j/\lambda_1|^k\to 0\) 的速度消失，因此 \(A^kx\) 越來越平行於 <span class="hl">dominant eigenvector \(v_1\)</span>。</p>
    <div class="algo"><b>Power iteration</b>（每步 normalize，避免 \(\lambda_1^k\) overflow / underflow）<br>
-    \(y_k=Ax_k,\quad x_{k+1}=y_k/\|y_k\|\)<br>
-    \(\mu_k=\dfrac{x_k^*Ax_k}{x_k^*x_k}\)　（Rayleigh quotient）<br>
-    停止：\(\|Ax_k-\mu_kx_k\|&lt;\mathrm{tol}\) 或達最大迭代次數</div>
+    給定 \(x^{(0)}\)，\(y^{(0)}=x^{(0)}/\|x^{(0)}\|\)；for \(k=1,2,\dots\)<span class="ind">\(x^{(k)}=Ay^{(k-1)},\quad y^{(k)}=x^{(k)}/\|x^{(k)}\|\)</span>
+    <span class="ind">\(\lambda^{(k)}=(y^{(k)})^*Ay^{(k)}\)　（Rayleigh quotient；因為 \(\|y^{(k)}\|=1\)，分母 \((y^{(k)})^*y^{(k)}=1\)）</span>
+    停止：\(\|Ay^{(k)}-\lambda^{(k)}y^{(k)}\|&lt;\mathrm{tol}\) 或達最大迭代次數</div>
   </div>
   <div>
    <p><b>Convergence rate</b>：誤差平均每步約乘上 \(|\lambda_2/\lambda_1|\)，也就是 linear convergence。\(M/65\) 的 \(|\lambda_2/\lambda_1|=0.327\)，所以每步大約多得到半位有效數字。</p>
-   <p><b>Inverse iteration</b>：\((A-\sigma I)^{-1}\) 的 eigenvalue 是 \(1/(\lambda_j-\sigma)\)，eigenvector 不變，所以<span class="hl">最靠近 shift \(\sigma\) 的 eigenvalue</span> \(\lambda_{\rm near}\) 會變成 dominant：\(1/(\lambda_{\rm near}-\sigma)\) 的絕對值最大。若 \(\lambda_{\rm next}\) 是第二靠近 \(\sigma\) 的 eigenvalue，速率就是 \(|\lambda_{\rm near}-\sigma|/|\lambda_{\rm next}-\sigma|\)。</p>
-   <p class="note">不要形成 \((A-\sigma I)^{-1}\)：先做一次 LU 分解，之後每步只要解 \((A-\sigma I)y=x_k\)。</p>
-   <p><b>Dynamic shift</b>：每步令 \(\sigma\leftarrow\mu_k\)，就得到 Rayleigh quotient iteration (RQI)。在收斂階段，誤差 \(\varepsilon\) 下一步會變成 \(O(\varepsilon^2)\)（quadratic convergence）；symmetric 矩陣更是 \(O(\varepsilon^3)\)（cubic convergence）。代價是 \(A-\mu_kI\) 每步都不同，必須重新做 LU。</p>
+   <p><b>Inverse iteration</b>：設 shift \(s\) 不是 \(A\) 的 eigenvalue。\((A-sI)^{-1}\) 的 eigenvalue 是 \(1/(\lambda_j-s)\)，eigenvector 不變。這裡把 eigenvalue <b>依與 \(s\) 的距離重新編號</b>：\(\lambda_1\) 最靠近 \(s\)，\(\lambda_2\) 次靠近。於是 \(1/(\lambda_1-s)\) 的絕對值最大，<span class="hl">最靠近 shift \(s\) 的 eigenvalue \(\lambda_1\)</span> 成為 dominant，速率是 \(|\lambda_1-s|/|\lambda_2-s|\)。</p>
+   <p class="note">不要形成 \((A-sI)^{-1}\)：先做一次 LU 分解，之後每步只要解 \((A-sI)y=x_k\)。</p>
+   <p><b>Dynamic shift</b>：每步令 \(s\leftarrow\mu_k=\dfrac{x_k^*Ax_k}{x_k^*x_k}\)（目前迭代向量 \(x_k\) 的 Rayleigh quotient），就得到 Rayleigh quotient iteration (RQI)。在收斂階段，誤差 \(\varepsilon\) 下一步會變成 \(O(\varepsilon^2)\)（quadratic convergence）；symmetric 矩陣更是 \(O(\varepsilon^3)\)（cubic convergence）。代價是 \(A-\mu_kI\) 每步都不同，必須重新做 LU。</p>
   </div>
  </div>
  <div class="cols" data-l="en">
@@ -284,15 +284,15 @@ footer{padding:30px 0 50px;color:var(--ink2);font-size:.9rem}
    \[A^kx=\lambda_1^k\Big[c_1v_1+\Big(\tfrac{\lambda_2}{\lambda_1}\Big)^k c_2v_2+\cdots+\Big(\tfrac{\lambda_n}{\lambda_1}\Big)^k c_nv_n\Big].\]
    <p>As long as \(c_1\neq 0\), every other term in the brackets dies off like \(|\lambda_j/\lambda_1|^k\), so \(A^kx\) lines up more and more with the <span class="hl">dominant eigenvector \(v_1\)</span>.</p>
    <div class="algo"><b>Power iteration</b> (normalize every step so that \(\lambda_1^k\) cannot overflow or underflow)<br>
-    \(y_k=Ax_k,\quad x_{k+1}=y_k/\|y_k\|\)<br>
-    \(\mu_k=\dfrac{x_k^*Ax_k}{x_k^*x_k}\)&ensp;(Rayleigh quotient)<br>
-    stop when \(\|Ax_k-\mu_kx_k\|&lt;\mathrm{tol}\) or after a maximum number of steps</div>
+    given \(x^{(0)}\), \(y^{(0)}=x^{(0)}/\|x^{(0)}\|\); for \(k=1,2,\dots\)<span class="ind">\(x^{(k)}=Ay^{(k-1)},\quad y^{(k)}=x^{(k)}/\|x^{(k)}\|\)</span>
+    <span class="ind">\(\lambda^{(k)}=(y^{(k)})^*Ay^{(k)}\)&ensp;(Rayleigh quotient; the denominator \((y^{(k)})^*y^{(k)}=1\) because \(\|y^{(k)}\|=1\))</span>
+    stop when \(\|Ay^{(k)}-\lambda^{(k)}y^{(k)}\|&lt;\mathrm{tol}\) or after a maximum number of steps</div>
   </div>
   <div>
    <p><b>Convergence rate</b>: on average, each step multiplies the error by about \(|\lambda_2/\lambda_1|\) — linear convergence. For \(M/65\), \(|\lambda_2/\lambda_1|=0.327\): roughly half a digit per step.</p>
-   <p><b>Inverse iteration</b>: \((A-\sigma I)^{-1}\) has eigenvalues \(1/(\lambda_j-\sigma)\) and the same eigenvectors, so <span class="hl">the eigenvalue \(\lambda_{\rm near}\) closest to the shift \(\sigma\)</span> becomes the dominant one. If \(\lambda_{\rm next}\) is the second closest, the rate is \(|\lambda_{\rm near}-\sigma|/|\lambda_{\rm next}-\sigma|\).</p>
-   <p class="note">Never form \((A-\sigma I)^{-1}\): factor once with LU, then solve \((A-\sigma I)y=x_k\) at every step.</p>
-   <p><b>Dynamic shift</b>: update \(\sigma\leftarrow\mu_k\) every step — this is Rayleigh quotient iteration (RQI). Once it is converging, an error \(\varepsilon\) becomes \(O(\varepsilon^2)\) after one step (quadratic convergence), and \(O(\varepsilon^3)\) for symmetric matrices (cubic convergence). The price: \(A-\mu_kI\) changes every step, so each step needs a new LU factorization.</p>
+   <p><b>Inverse iteration</b>: let the shift \(s\) be a number that is not an eigenvalue of \(A\). Then \((A-sI)^{-1}\) has eigenvalues \(1/(\lambda_j-s)\) and the same eigenvectors. Here the eigenvalues are <b>relabelled by their distance to \(s\)</b>: \(\lambda_1\) is the closest, \(\lambda_2\) the next closest. So \(1/(\lambda_1-s)\) is largest in magnitude, <span class="hl">the eigenvalue \(\lambda_1\) closest to the shift \(s\)</span> becomes the dominant one, and the rate is \(|\lambda_1-s|/|\lambda_2-s|\).</p>
+   <p class="note">Never form \((A-sI)^{-1}\): factor once with LU, then solve \((A-sI)y=x_k\) at every step.</p>
+   <p><b>Dynamic shift</b>: update \(s\leftarrow\mu_k=\dfrac{x_k^*Ax_k}{x_k^*x_k}\), the Rayleigh quotient of the current iterate \(x_k\), at every step — this is Rayleigh quotient iteration (RQI). Once it is converging, an error \(\varepsilon\) becomes \(O(\varepsilon^2)\) after one step (quadratic convergence), and \(O(\varepsilon^3)\) for symmetric matrices (cubic convergence). The price: \(A-\mu_kI\) changes every step, so each step needs a new LU factorization.</p>
   </div>
  </div>
 <details class="pycode"><summary><span data-l="zh">Python 程式碼：Example 8.2.1（power iteration）</span><span data-l="en">Python code: Example 8.2.1 (power iteration)</span></summary><p class="hint"><span data-l="zh"><code>A @ x</code> 是 matrix-vector product；每步 normalize。</span><span data-l="en"><code>A @ x</code> is the matrix–vector product; we normalize every step.</span></p><div class="codewrap"><button class="btn copy" type="button"><span data-l="zh">複製</span><span data-l="en">Copy</span></button><pre class="code"><code>import numpy as np
@@ -304,14 +304,14 @@ for j in range(8):
     x = A @ x;  x = x / np.linalg.norm(x)</code></pre></div><p class="muted code-msg" aria-live="polite"></p></details>
  <div class="demo" id="demo-power">
   <h3><span data-l="zh">實驗：看 \(x_k\) 轉向 eigenvector</span><span data-l="en">Experiment: watch \(x_k\) turn toward an eigenvector</span></h3>
-  <p class="hint"><span data-l="zh">2×2 symmetric 矩陣 \(A=\lambda_1v_1v_1^T+\lambda_2v_2v_2^T\)。點擊左圖（或拉動「起始角度」）設定 \(x_0\)，再按「播放」或「下一步」。右圖是 \(x_k\) 與目標 eigenvector \(v\) 的角度誤差 \(|\sin\angle(x_k,v)|\)（對數座標），虛線是理論速率。</span><span data-l="en">A 2×2 symmetric matrix \(A=\lambda_1v_1v_1^T+\lambda_2v_2v_2^T\). Click the left plot (or use the start-angle slider) to choose \(x_0\), then press Play or Step. The right plot shows the angle error \(|\sin\angle(x_k,v)|\) between \(x_k\) and the target eigenvector \(v\) on a log scale; the dashed line is the predicted rate.</span></p>
+  <p class="hint"><span data-l="zh">2×2 symmetric 矩陣 \(A=\lambda_1v_1v_1^T+\lambda_2v_2v_2^T\)。點擊左圖（或拉動「起始角度」）設定 \(x_0\)，再按「播放」或「下一步」。\(x_k\) 是第 \(k\) 個已 normalize 的迭代向量（在 power iteration 中就是 \(y^{(k)}\)）。右圖是 \(x_k\) 與目標 eigenvector \(v\) 的角度誤差 \(|\sin\angle(x_k,v)|\)（對數座標），虛線是理論速率。滑桿上的 \(\lambda_1,\lambda_2\) 只是 \(A\) 的兩個 eigenvalue，沒有排序；理論速率會自動取 dominant（power iteration）或最靠近 \(s\)（inverse iteration）的那一個。</span><span data-l="en">A 2×2 symmetric matrix \(A=\lambda_1v_1v_1^T+\lambda_2v_2v_2^T\). Click the left plot (or use the start-angle slider) to choose \(x_0\), then press Play or Step. Here \(x_k\) is the \(k\)th normalized iterate (\(y^{(k)}\) in the power-iteration box). The right plot shows the angle error \(|\sin\angle(x_k,v)|\) between \(x_k\) and the target eigenvector \(v\) on a log scale; the dashed line is the predicted rate. The sliders \(\lambda_1,\lambda_2\) simply set the two eigenvalues of \(A\), in no particular order; the predicted rate uses whichever is dominant (power iteration) or closest to \(s\) (inverse iteration).</span></p>
   <div class="controls">
    <div class="ctl"><span class="lab"><span data-l="zh">方法</span><span data-l="en">Method</span></span><div class="seg" id="pw-mode" role="group" data-al="方法|Method">
-    <button class="btn" data-m="power" aria-pressed="true">Power iteration</button><button class="btn" data-m="inverse" aria-pressed="false">Inverse iteration σ</button><button class="btn" data-m="rqi" aria-pressed="false">RQI</button></div></div>
+    <button class="btn" data-m="power" aria-pressed="true">Power iteration</button><button class="btn" data-m="inverse" aria-pressed="false">Inverse iteration</button><button class="btn" data-m="rqi" aria-pressed="false">RQI</button></div></div>
    <div class="ctl"><label for="pw-l1">\(\lambda_1\)<span data-l="zh">：</span><span data-l="en">: </span><output id="pw-l1-o"></output></label><input type="range" id="pw-l1" min="-3" max="3" step="0.05" value="2"></div>
    <div class="ctl"><label for="pw-l2">\(\lambda_2\)<span data-l="zh">：</span><span data-l="en">: </span><output id="pw-l2-o"></output></label><input type="range" id="pw-l2" min="-3" max="3" step="0.05" value="1.5"></div>
    <div class="ctl"><label for="pw-th"><span data-l="zh">\(v_1\) 的角度：</span><span data-l="en">Angle of \(v_1\): </span><output id="pw-th-o"></output></label><input type="range" id="pw-th" min="0" max="180" step="1" value="30"></div>
-   <div class="ctl"><label for="pw-sig"><span data-l="zh">Shift \(\sigma\)（inverse iteration）：</span><span data-l="en">Shift \(\sigma\) (inverse iteration): </span><output id="pw-sig-o"></output></label><input type="range" id="pw-sig" min="-3" max="3" step="0.05" value="1.3"></div>
+   <div class="ctl"><label for="pw-sig"><span data-l="zh">Shift \(s\)（inverse iteration）：</span><span data-l="en">Shift \(s\) (inverse iteration): </span><output id="pw-sig-o"></output></label><input type="range" id="pw-sig" min="-3" max="3" step="0.05" value="1.3"></div>
    <div class="ctl"><label for="pw-phi"><span data-l="zh">起始角度 \(x_0\)：</span><span data-l="en">Start angle of \(x_0\): </span><output id="pw-phi-o"></output></label><input type="range" id="pw-phi" min="0" max="359" step="1" value="140"></div>
   </div>
   <div class="btns" style="margin-bottom:12px"><button class="btn primary" id="pw-play"><span data-l="zh">播放</span><span data-l="en">Play</span></button><button class="btn" id="pw-step"><span data-l="zh">下一步</span><span data-l="en">Step</span></button><button class="btn" id="pw-reset"><span data-l="zh">重設</span><span data-l="en">Reset</span></button></div>
@@ -326,12 +326,12 @@ for j in range(8):
   <div class="q" data-answer="0"><p class="stem"><span data-l="zh">\(A\) 的 eigenvalue 為 \(3,\,-2.7,\,1\)。Power iteration 的誤差每步大約乘上多少？</span><span data-l="en">\(A\) has eigenvalues \(3,\,-2.7,\,1\). By roughly what factor does the power-iteration error shrink per step?</span></p>
    <div class="opts"><button class="opt">(A) \(0.9\)</button><button class="opt">(B) \(1/3\)</button><button class="opt">(C) \(-2.7\)</button></div>
    <div class="exp" hidden><span data-l="zh">速率是 \(|\lambda_2/\lambda_1|=2.7/3=0.9\)：每步只縮小 10%，大約要 22 步才多得到一位有效數字。又因為 \(\lambda_2&lt;0\)，\(x_k\) 中 \(v_2\) 分量的正負號每步交替，所以迭代值會在極限兩側來回擺盪。</span><span data-l="en">The rate is \(|\lambda_2/\lambda_1|=2.7/3=0.9\): the error shrinks by only 10% per step, so each extra correct digit takes about 22 steps. And because \(\lambda_2&lt;0\), the \(v_2\)-component of \(x_k\) flips sign every step, so the iterates swing back and forth around their limit.</span></div></div>
-  <div class="q" data-answer="2"><p class="stem"><span data-l="zh">Eigenvalue 為 \(1,\,-0.75,\,0.6,\,-0.4,\,0\)，以 \(\sigma=0.7\) 做 inverse iteration。會收斂到哪個 eigenvalue、速率多少？</span><span data-l="en">The eigenvalues are \(1,\,-0.75,\,0.6,\,-0.4,\,0\) and we run inverse iteration with \(\sigma=0.7\). Which eigenvalue do we get, and at what rate?</span></p>
+  <div class="q" data-answer="2"><p class="stem"><span data-l="zh">Eigenvalue 為 \(1,\,-0.75,\,0.6,\,-0.4,\,0\)，以 \(s=0.7\) 做 inverse iteration。會收斂到哪個 eigenvalue、速率多少？</span><span data-l="en">The eigenvalues are \(1,\,-0.75,\,0.6,\,-0.4,\,0\) and we run inverse iteration with \(s=0.7\). Which eigenvalue do we get, and at what rate?</span></p>
    <div class="opts"><button class="opt"><span data-l="zh">(A) \(1\)，速率 \(0.3\)</span><span data-l="en">(A) \(1\), rate \(0.3\)</span></button><button class="opt"><span data-l="zh">(B) \(0.6\)，速率 \(0.1\)</span><span data-l="en">(B) \(0.6\), rate \(0.1\)</span></button><button class="opt"><span data-l="zh">(C) \(0.6\)，速率 \(1/3\)</span><span data-l="en">(C) \(0.6\), rate \(1/3\)</span></button></div>
-   <div class="exp" hidden><span data-l="zh">距離 \(|\lambda_j-0.7|\) 為 \(0.3, 1.45, 0.1, 1.1, 0.7\)。最近的是 \(0.6\)（距離 0.1），次近的是 \(1\)（距離 0.3），速率 \(0.1/0.3=1/3\)。FNC Example 8.3.1 觀察到的比值是 \(-0.328\)；負號是因為 \(0.6-0.7\) 與 \(1-0.7\) 異號。</span><span data-l="en">The distances \(|\lambda_j-0.7|\) are \(0.3, 1.45, 0.1, 1.1, 0.7\). The closest eigenvalue is \(0.6\) (distance 0.1) and the next closest is \(1\) (distance 0.3), so the rate is \(0.1/0.3=1/3\). FNC Example 8.3.1 observes a ratio of \(-0.328\); the minus sign appears because \(0.6-0.7\) and \(1-0.7\) have opposite signs.</span></div></div>
+   <div class="exp" hidden><span data-l="zh">距離 \(|\lambda_j-0.7|\) 為 \(0.3, 1.45, 0.1, 1.1, 0.7\)。依距離重新編號：最近的 \(\lambda_1=0.6\)（距離 0.1），次近的 \(\lambda_2=1\)（距離 0.3），速率 \(|\lambda_1-s|/|\lambda_2-s|=0.1/0.3=1/3\)。FNC Example 8.3.1 觀察到的比值是 \(-0.328\)；負號是因為 \(0.6-0.7\) 與 \(1-0.7\) 異號。</span><span data-l="en">The distances \(|\lambda_j-0.7|\) are \(0.3, 1.45, 0.1, 1.1, 0.7\). Relabelled by distance, the closest is \(\lambda_1=0.6\) (distance 0.1) and the next closest is \(\lambda_2=1\) (distance 0.3), so the rate is \(|\lambda_1-s|/|\lambda_2-s|=0.1/0.3=1/3\). FNC Example 8.3.1 observes a ratio of \(-0.328\); the minus sign appears because \(0.6-0.7\) and \(1-0.7\) have opposite signs.</span></div></div>
   <div class="q" data-answer="1"><p class="stem"><span data-l="zh">RQI 每步都要重新做 LU 分解，為什麼還值得用？</span><span data-l="en">RQI needs a new LU factorization at every step. Why is it still worth it?</span></p>
    <div class="opts"><button class="opt"><span data-l="zh">(A) 因為 RQI 不需要初始向量</span><span data-l="en">(A) It needs no starting vector</span></button><button class="opt"><span data-l="zh">(B) 因為是 quadratic convergence（symmetric 時 cubic），只要很少幾步</span><span data-l="en">(B) It converges quadratically (cubically for symmetric \(A\)), so very few steps are needed</span></button><button class="opt"><span data-l="zh">(C) 因為 \(A-\mu_kI\) 永遠不會接近 singular</span><span data-l="en">(C) \(A-\mu_kI\) never gets close to singular</span></button></div>
-   <div class="exp" hidden><span data-l="zh">Shift 越準，速率 \(|\lambda-\sigma|/|\lambda'-\sigma|\) 越小，所以有效位數每步大約加倍（symmetric 時大約變成三倍）。\(A-\mu_kI\) 確實會接近 singular，但解線性系統產生的誤差幾乎都落在我們要的 eigenvector 方向上，normalize 之後並無害處。</span><span data-l="en">The better the shift, the smaller the rate \(|\lambda-\sigma|/|\lambda'-\sigma|\), so the number of correct digits roughly doubles (triples for symmetric matrices) every step. \(A-\mu_kI\) does become nearly singular, but the error from the linear solve lies almost entirely along the eigenvector we want, so after normalization it does no harm.</span></div></div>
+   <div class="exp" hidden><span data-l="zh">Shift 越準，速率 \(|\lambda_1-s|/|\lambda_2-s|\) 越小，所以有效位數每步大約加倍（symmetric 時大約變成三倍）。\(A-\mu_kI\) 確實會接近 singular，但解線性系統產生的誤差幾乎都落在我們要的 eigenvector 方向上，normalize 之後並無害處。</span><span data-l="en">The better the shift, the smaller the rate \(|\lambda_1-s|/|\lambda_2-s|\), so the number of correct digits roughly doubles (triples for symmetric matrices) every step. \(A-\mu_kI\) does become nearly singular, but the error from the linear solve lies almost entirely along the eigenvector we want, so after normalization it does no harm.</span></div></div>
  </div>
 </section>
 
@@ -342,8 +342,8 @@ for j in range(8):
  <div class="cols" data-l="zh">
   <div>
    <p>Power iteration 產生 \(u, Au, A^2u,\dots\)，卻只留下最後一個，好比只放一條釣魚線；Krylov methods 則把這些向量<b>全部</b>留下來，在它們張成的空間裡找最好的答案，好比撒下一張網。成本同樣只有 matrix-vector product。</p>
-   \[K_m=\big[\,u\ \ Au\ \ A^2u\ \cdots\ A^{m-1}u\,\big]\in\mathbb C^{n\times m},\qquad \mathcal K_m=\operatorname{span}\{u,Au,\dots,A^{m-1}u\}.\]
-   <p>\(K_m\) 是 Krylov matrix，\(\mathcal K_m\)（\(K_m\) 的 range）是 Krylov subspace。</p>
+   \[K_m=\big[\,u\ \ Au\ \ A^2u\ \cdots\ A^{m-1}u\,\big]\in\mathbb C^{n\times m},\qquad \mathcal K_m=\operatorname{span}\{u,Au,\dots,A^{m-1}u\}.\tag{8.4.1}\]
+   <p>\(K_m\) 是 Krylov matrix，\(\mathcal K_m\)（\(K_m\) 的 range）是 Krylov subspace。\(\dim\mathcal K_m\le m\)：一般情形下等於 \(m\)，但也可能更小。</p>
    <p><b>Lemma 8.4.1</b>（dimension reduction）：</p>
    <ol>
     <li>\(x\in\mathcal K_m \iff\) 存在 \(z\in\mathbb C^m\) 使 \(x=K_mz\)，而係數 \(z\) 只有 \(m\) 維；</li>
@@ -353,7 +353,7 @@ for j in range(8):
   </div>
   <div>
    <p><b>Dimension reduction</b>：\(A\) 可逆時，解 \(Ax=b\) 等價於 \(\min_{x\in\mathbb C^n}\|Ax-b\|\)。把搜尋範圍縮小到低維的 \(\mathcal K_m\)（\(m\ll n\)，取 starting vector \(u=b\)），在其中找最佳逼近：</p>
-   \[\min_{x\in\mathcal K_m}\|Ax-b\| \iff \min_{z\in\mathbb C^m}\|A K_m z-b\|,\]
+   \[\min_{x\in\mathcal K_m}\|Ax-b\| \iff \min_{z\in\mathbb C^m}\|A K_m z-b\|,\tag{8.4.2}\]
    <p>這是 \(n\times m\) 的 least squares 問題。</p>
    <p class="note">問題在於：\(A^ku\) 全都轉向 dominant eigenvector（這正是 power iteration！），因此 \(K_m\) 的各行幾乎平行，\(K_m\) 嚴重 ill-conditioned，condition number 急遽增大。例如當 \(\varepsilon\) 很小時，\((1,0,0),(1,\varepsilon,0),(1,\varepsilon,\varepsilon^2)\) 雖然張成 \(\mathbb C^3\)，在數值上卻幾乎只張成一維空間。</p>
    <p>計算 \(A^kb\) 時要依序算 \(A(A\cdots(Ab))\)，不要先算 \((A\cdot A\cdots A)\) 再乘 \(b\)。</p>
@@ -362,8 +362,8 @@ for j in range(8):
  <div class="cols" data-l="en">
   <div>
    <p>Power iteration produces \(u, Au, A^2u,\dots\) but keeps only the latest vector — a single fishing line. Krylov methods keep <b>all</b> of them and look for the best answer in their span — a net. The cost is still nothing but matrix–vector products.</p>
-   \[K_m=\big[\,u\ \ Au\ \ A^2u\ \cdots\ A^{m-1}u\,\big]\in\mathbb C^{n\times m},\qquad \mathcal K_m=\operatorname{span}\{u,Au,\dots,A^{m-1}u\}.\]
-   <p>\(K_m\) is the Krylov matrix and its column space \(\mathcal K_m\) is the Krylov subspace.</p>
+   \[K_m=\big[\,u\ \ Au\ \ A^2u\ \cdots\ A^{m-1}u\,\big]\in\mathbb C^{n\times m},\qquad \mathcal K_m=\operatorname{span}\{u,Au,\dots,A^{m-1}u\}.\tag{8.4.1}\]
+   <p>\(K_m\) is the Krylov matrix and its column space \(\mathcal K_m\) is the Krylov subspace. \(\dim\mathcal K_m\le m\): generically it equals \(m\), but it can be smaller.</p>
    <p><b>Lemma 8.4.1</b> (dimension reduction):</p>
    <ol>
     <li>\(x\in\mathcal K_m \iff x=K_mz\) for some coefficient vector \(z\in\mathbb C^m\), which has only \(m\) entries;</li>
@@ -373,7 +373,7 @@ for j in range(8):
   </div>
   <div>
    <p><b>Dimension reduction</b>: for invertible \(A\), solving \(Ax=b\) is the same as minimizing \(\|Ax-b\|\) over \(\mathbb C^n\). Restrict the search to the low-dimensional subspace \(\mathcal K_m\) (\(m\ll n\), starting vector \(u=b\)) and look for the best approximation there:</p>
-   \[\min_{x\in\mathcal K_m}\|Ax-b\| \iff \min_{z\in\mathbb C^m}\|A K_m z-b\|,\]
+   \[\min_{x\in\mathcal K_m}\|Ax-b\| \iff \min_{z\in\mathbb C^m}\|A K_m z-b\|,\tag{8.4.2}\]
    <p>an \(n\times m\) least squares problem.</p>
    <p class="note">The catch: every \(A^ku\) swings toward the dominant eigenvector (that is power iteration!), so the columns of \(K_m\) become nearly parallel and \(K_m\) is badly ill-conditioned. For example, when \(\varepsilon\) is small, \((1,0,0),(1,\varepsilon,0),(1,\varepsilon,\varepsilon^2)\) span \(\mathbb C^3\) but numerically look almost one-dimensional.</p>
    <p>Compute \(A^kb\) as \(A(A\cdots(Ab))\), never by forming \(A\cdot A\cdots A\) first and then multiplying by \(b\).</p>
@@ -409,7 +409,7 @@ for m in range(1, 31):
   <h3><span data-l="zh">自我檢測</span><span data-l="en">Self-check</span></h3>
   <div class="q" data-answer="2"><p class="stem"><span data-l="zh">下列哪一個敘述<b>不一定</b>成立？</span><span data-l="en">Which statement is <b>not</b> always true?</span></p>
    <div class="opts"><button class="opt">(A) \(\mathcal K_m\subseteq\mathcal K_{m+1}\)</button><button class="opt">(B) \(x\in\mathcal K_m\Rightarrow Ax\in\mathcal K_{m+1}\)</button><button class="opt">(C) \(\dim\mathcal K_m=m\)</button></div>
-   <div class="exp" hidden><span data-l="zh">若 \(u\) 恰好落在 \(A\) 的某個維度小於 \(m\) 的 invariant subspace 裡（例如 \(u\) 是 eigenvector），\(\mathcal K_j\) 會提早停止增長，於是 \(\dim\mathcal K_m&lt;m\)。在 Arnoldi iteration 中，這會表現為某一步 \(h_{j+1,j}=0\)（breakdown）。這反而是好消息：此時 Ritz values 就是 \(A\) 的 eigenvalue；若以 \(u=b\) 解 \(Ax=b\)，也已得到精確解。</span><span data-l="en">If \(u\) happens to lie in an invariant subspace of \(A\) of dimension less than \(m\) (for instance, \(u\) is an eigenvector), the spaces \(\mathcal K_j\) stop growing early, so \(\dim\mathcal K_m&lt;m\). In the Arnoldi iteration this shows up as \(h_{j+1,j}=0\) at some step (breakdown). That is actually good news: the Ritz values are then exact eigenvalues of \(A\), and if we are solving \(Ax=b\) with \(u=b\), we already have the exact solution.</span></div></div>
+   <div class="exp" hidden><span data-l="zh">若 \(u\) 恰好落在 \(A\) 的某個維度小於 \(m\) 的 invariant subspace 裡（例如 \(u\) 是 eigenvector），\(\mathcal K_j\) 會提早停止增長，於是 \(\dim\mathcal K_m&lt;m\)。在 Arnoldi iteration 中，這會表現為某一步 \(H_{j+1,j}=0\)（breakdown）。這反而是好消息：此時 Ritz values 就是 \(A\) 的 eigenvalue；若以 \(u=b\) 解 \(Ax=b\)，也已得到精確解。</span><span data-l="en">If \(u\) happens to lie in an invariant subspace of \(A\) of dimension less than \(m\) (for instance, \(u\) is an eigenvector), the spaces \(\mathcal K_j\) stop growing early, so \(\dim\mathcal K_m&lt;m\). In the Arnoldi iteration this shows up as \(H_{j+1,j}=0\) at some step (breakdown). That is actually good news: the Ritz values are then exact eigenvalues of \(A\), and if we are solving \(Ax=b\) with \(u=b\), we already have the exact solution.</span></div></div>
   <div class="q" data-answer="0"><p class="stem"><span data-l="zh">為什麼 \(K_m=[u, Au,\dots,A^{m-1}u]\) 的 condition number 會隨 \(m\) 暴增？</span><span data-l="en">Why does the condition number of \(K_m=[u, Au,\dots,A^{m-1}u]\) explode as \(m\) grows?</span></p>
    <div class="opts"><button class="opt"><span data-l="zh">(A) 後面的行都是 power iteration 的迭代值，方向都趨近 \(v_1\)</span><span data-l="en">(A) The later columns are power-iteration iterates, all heading toward \(v_1\)</span></button><button class="opt"><span data-l="zh">(B) 因為 \(A\) 是 sparse</span><span data-l="en">(B) Because \(A\) is sparse</span></button><button class="opt"><span data-l="zh">(C) 因為每一行都沒有 normalize</span><span data-l="en">(C) Because the columns are not normalized</span></button></div>
    <div class="exp" hidden><span data-l="zh">即使每行都 normalize（講義的作法），它們的方向仍然收斂到 \(v_1\)，所以各行幾乎線性相依。講義中的數值：\(\kappa(K_5)\approx5.9\times10^3\)、\(\kappa(K_{10})\approx4.9\times10^7\)、\(\kappa(K_{20})\approx6.7\times10^{15}\)。</span><span data-l="en">Even with normalized columns (as in the notes), their directions converge to \(v_1\), so the columns become nearly linearly dependent. From the notes: \(\kappa(K_5)\approx5.9\times10^3\), \(\kappa(K_{10})\approx4.9\times10^7\), \(\kappa(K_{20})\approx6.7\times10^{15}\).</span></div></div>
@@ -429,25 +429,25 @@ for m in range(1, 31):
    <p data-l="en">Idea: find an <span class="hl">orthonormal basis</span> for the same \(\mathcal K_m\). Conceptually this is the thin QR factorization \(K_m=Q_mR_m\), but we <b>never form \(K_m\)</b>: each new direction is \(Aq_m\), where \(q_m\) is the latest basis vector, orthogonalized against all earlier \(q_i\) by Gram–Schmidt (MGS from Chapter 3).</p>
    <div class="algo"><b>Arnoldi</b>: \(q_1=u/\|u\|\)<br>
     for \(m=1,2,\dots\)<span class="ind">\(v=Aq_m\)</span>
-    <span class="ind">for \(i=1..m\): \(h_{im}=q_i^*v,\ \ v\leftarrow v-h_{im}q_i\)</span>
-    <span class="ind">\(h_{m+1,m}=\|v\|,\quad q_{m+1}=v/h_{m+1,m}\)</span></div>
+    <span class="ind">for \(i=1..m\): \(H_{im}=q_i^*v,\ \ v\leftarrow v-H_{im}q_i\)</span>
+    <span class="ind">\(H_{m+1,m}=\|v\|,\quad q_{m+1}=v/H_{m+1,m}\)</span></div>
   </div>
   <div data-l="zh">
    <p><b>Fundamental identity</b>：把 \(m\) 步的結果逐行排起來，得到</p>
-   \[AQ_m=Q_{m+1}H_m,\]
+   \[AQ_m=Q_{m+1}H_m,\tag{8.4.6}\]
    <p>其中 \(H_m\) 是 \((m+1)\times m\) 的 <b>upper Hessenberg</b> 矩陣：第一條 subdiagonal 以下全為 0。</p>
    <p><b>Ritz values</b>：\(\tilde H_m=Q_m^*AQ_m\)（即 \(H_m\) 去掉最後一列）的 eigenvalue 可用來近似 \(A\) 的 eigenvalue，通常最外側的最先收斂。講義的 Example 8.4.1（\(\lambda_{\max}=110\)）中，\(m=5,10,20,30\) 時最大的 Ritz value 分別為 105.6、108.7、109.54、110.004。</p>
    <p class="note">\(A\) symmetric ⇒ \(\tilde H_m\) 既 symmetric 又 upper Hessenberg ⇒ tridiagonal：這就是 Lanczos iteration（§8.6）。</p>
   </div>
   <div data-l="en">
    <p><b>Fundamental identity</b>: collecting the \(m\) steps column by column gives</p>
-   \[AQ_m=Q_{m+1}H_m,\]
+   \[AQ_m=Q_{m+1}H_m,\tag{8.4.6}\]
    <p>where \(H_m\) is an \((m+1)\times m\) <b>upper Hessenberg</b> matrix: everything below the first subdiagonal is zero.</p>
    <p><b>Ritz values</b>: the eigenvalues of \(\tilde H_m=Q_m^*AQ_m\) (\(H_m\) without its last row) approximate eigenvalues of \(A\), usually the outermost ones first. In Example 8.4.1 of the notes (\(\lambda_{\max}=110\)) the largest Ritz value is 105.6, 108.7, 109.54 and 110.004 at \(m=5,10,20,30\).</p>
    <p class="note">\(A\) symmetric ⇒ \(\tilde H_m\) is symmetric and upper Hessenberg ⇒ tridiagonal: that is the Lanczos iteration (§8.6).</p>
   </div>
  </div>
-<details class="pycode"><summary><span data-l="zh">Python 程式碼：Function 8.4.1（arnoldi）</span><span data-l="en">Python code: Function 8.4.1 (arnoldi)</span></summary><p class="hint"><span data-l="zh">索引從 0 開始：<code>Q[:, j]</code> 是 \(q_{j+1}\)，<code>H[j+1, j]</code> 是 \(h_{j+2,j+1}\)。</span><span data-l="en">Indices start at 0: <code>Q[:, j]</code> is \(q_{j+1}\) and <code>H[j+1, j]</code> is \(h_{j+2,j+1}\).</span></p><div class="codewrap"><button class="btn copy" type="button"><span data-l="zh">複製</span><span data-l="en">Copy</span></button><pre class="code"><code>import numpy as np
+<details class="pycode"><summary><span data-l="zh">Python 程式碼：Function 8.4.1（arnoldi）</span><span data-l="en">Python code: Function 8.4.1 (arnoldi)</span></summary><p class="hint"><span data-l="zh">索引從 0 開始：<code>Q[:, j]</code> 是 \(q_{j+1}\)，<code>H[j+1, j]</code> 是 \(H_{j+2,j+1}\)。</span><span data-l="en">Indices start at 0: <code>Q[:, j]</code> is \(q_{j+1}\) and <code>H[j+1, j]</code> is \(H_{j+2,j+1}\).</span></p><div class="codewrap"><button class="btn copy" type="button"><span data-l="zh">複製</span><span data-l="en">Copy</span></button><pre class="code"><code>import numpy as np
 def arnoldi(A, u, m):                            # Function 8.4.1
     Q = np.zeros((len(u), m+1));  H = np.zeros((m+1, m))
     Q[:, 0] = u / np.linalg.norm(u)
@@ -459,7 +459,7 @@ def arnoldi(A, u, m):                            # Function 8.4.1
     return Q, H</code></pre></div><p class="muted code-msg" aria-live="polite"></p></details>
  <div class="demo" id="demo-arnoldi">
   <h3><span data-l="zh">實驗：一步一步填 \(Q\) 與 \(H\)</span><span data-l="en">Experiment: fill in \(Q\) and \(H\) step by step</span></h3>
-  <p class="hint"><span data-l="zh">\(n=8\)。每按一次「下一步」就做一步 Arnoldi：先算 \(v=Aq_m\)，再由 MGS 得到 \(H\) 第 \(m\) 行的 \(h_{im}\)；紅字是 subdiagonal 元素 \(h_{m+1,m}=\|v\|\)。下方 Ritz 圖的第 \(m\) 列畫出 \(\tilde H_m\) 的 eigenvalue（Ritz values），灰色虛線是 \(A\) 的 eigenvalue。</span><span data-l="en">\(n=8\). Each press of Step performs one Arnoldi step: \(v=Aq_m\), then MGS produces column \(m\) of \(H\); the red entry is the subdiagonal \(h_{m+1,m}=\|v\|\). In the Ritz plot below, row \(m\) shows the eigenvalues of \(\tilde H_m\) (the Ritz values); the dashed grey lines are the eigenvalues of \(A\).</span></p>
+  <p class="hint"><span data-l="zh">\(n=8\)。每按一次「下一步」就做一步 Arnoldi：先算 \(v=Aq_m\)，再由 MGS 得到 \(H\) 第 \(m\) 行的 \(H_{im}\)；紅字是 subdiagonal 元素 \(H_{m+1,m}=\|v\|\)。下方 Ritz 圖的第 \(m\) 列畫出 \(\tilde H_m\) 的 eigenvalue（Ritz values），灰色虛線是 \(A\) 的 eigenvalue。</span><span data-l="en">\(n=8\). Each press of Step performs one Arnoldi step: \(v=Aq_m\), then MGS produces column \(m\) of \(H\); the red entry is the subdiagonal \(H_{m+1,m}=\|v\|\). In the Ritz plot below, row \(m\) shows the eigenvalues of \(\tilde H_m\) (the Ritz values); the dashed grey lines are the eigenvalues of \(A\).</span></p>
   <div class="controls">
    <div class="ctl"><label for="ar-mat"><span data-l="zh">矩陣</span><span data-l="en">Matrix</span></label><select id="ar-mat"><option value="sym" data-zh="symmetric（H 會是 tridiagonal）" data-en="symmetric (H becomes tridiagonal)">symmetric</option><option value="non" data-zh="nonsymmetric（H 是完整的 upper Hessenberg）" data-en="nonsymmetric (H is a full upper Hessenberg)">nonsymmetric</option></select></div>
    <div class="btns"><button class="btn primary" id="ar-step"><span data-l="zh">下一步</span><span data-l="en">Step</span></button><button class="btn" id="ar-all"><span data-l="zh">全部完成</span><span data-l="en">Run all</span></button><button class="btn" id="ar-reset"><span data-l="zh">重設</span><span data-l="en">Reset</span></button><button class="btn" id="ar-new"><span data-l="zh">新的隨機 \(u\)</span><span data-l="en">New random \(u\)</span></button></div>
@@ -478,10 +478,10 @@ def arnoldi(A, u, m):                            # Function 8.4.1
    <div class="exp" hidden><span data-l="zh">\(AQ_m\) 是 \(n\times m\)，右邊需要 \(m+1\) 個 basis 向量（多出的 \(q_{m+1}\) 來自最後一步），所以 \(H_m\) 是 \((m+1)\times m\)。去掉最後一列才是方陣 \(\tilde H_m\)。</span><span data-l="en">\(AQ_m\) is \(n\times m\), and the right-hand side needs \(m+1\) basis vectors (the extra \(q_{m+1}\) comes from the last step), so \(H_m\) is \((m+1)\times m\). Dropping its last row gives the square \(\tilde H_m\).</span></div></div>
   <div class="q" data-answer="0"><p class="stem"><span data-l="zh">第 \(m\) 步 Arnoldi 的工作量主要是？</span><span data-l="en">What dominates the work in Arnoldi step \(m\)?</span></p>
    <div class="opts"><button class="opt"><span data-l="zh">(A) 一次 \(A\cdot q_m\) 加上 \(m\) 次 inner product 與 axpy，共 \(O(mn)\)</span><span data-l="en">(A) One product \(A\cdot q_m\) plus \(m\) inner products and axpys: \(O(mn)\)</span></button><button class="opt"><span data-l="zh">(B) 一次 \(O(n^3)\) 的 QR 分解</span><span data-l="en">(B) An \(O(n^3)\) QR factorization</span></button><button class="opt"><span data-l="zh">(C) 只要一次 inner product</span><span data-l="en">(C) A single inner product</span></button></div>
-   <div class="exp" hidden><span data-l="zh">新向量要對前面 \(m\) 個 \(q_i\) 做 orthogonalization，所以第 \(m\) 步需要 \(O(mn)\)（再加一次 matrix-vector product），\(m\) 步總共 \(O(m^2n)\)，而且要存 \(m\) 個向量。因此 \(m\) 很大時，GMRES 必須 restart。</span><span data-l="en">The new vector has to be orthogonalized against \(m\) earlier \(q_i\), so step \(m\) costs \(O(mn)\) plus one matrix–vector product; \(m\) steps cost \(O(m^2n)\) and need \(m\) stored vectors. This is why GMRES has to be restarted when \(m\) gets large.</span></div></div>
-  <div class="q" data-answer="2"><p class="stem"><span data-l="zh">若 \(h_{m+1,m}=0\)（breakdown），代表什麼？</span><span data-l="en">What does \(h_{m+1,m}=0\) (breakdown) mean?</span></p>
+   <div class="exp" hidden><span data-l="zh">新向量要對前面 \(m\) 個 \(q_i\) 做 orthogonalization，所以第 \(m\) 步需要 \(O(mn)\)（再加一次 matrix-vector product），\(m\) 步總共 \(O(m^2n)\)，而且要存 \(m+1\) 個向量（\(O(mn)\) 記憶體）。因此 \(m\) 很大時，GMRES 必須 restart。</span><span data-l="en">The new vector has to be orthogonalized against \(m\) earlier \(q_i\), so step \(m\) costs \(O(mn)\) plus one matrix–vector product; \(m\) steps cost \(O(m^2n)\) and need \(m+1\) stored vectors (\(O(mn)\) memory). This is why GMRES has to be restarted when \(m\) gets large.</span></div></div>
+  <div class="q" data-answer="2"><p class="stem"><span data-l="zh">若 \(H_{m+1,m}=0\)（breakdown），代表什麼？</span><span data-l="en">What does \(H_{m+1,m}=0\) (breakdown) mean?</span></p>
    <div class="opts"><button class="opt"><span data-l="zh">(A) 演算法失敗，要換一個 starting vector</span><span data-l="en">(A) The algorithm failed; pick another starting vector</span></button><button class="opt"><span data-l="zh">(B) \(A\) 是 singular 矩陣</span><span data-l="en">(B) \(A\) is singular</span></button><button class="opt"><span data-l="zh">(C) \(\mathcal K_m\) 是 \(A\) 的 invariant subspace，Ritz values 就是 \(A\) 的 eigenvalue</span><span data-l="en">(C) \(\mathcal K_m\) is an invariant subspace of \(A\), and the Ritz values are eigenvalues of \(A\)</span></button></div>
-   <div class="exp" hidden><span data-l="zh">\(Aq_m\) 已完全落在 \(\mathcal K_m\) 裡，所以 \(AQ_m=Q_m\tilde H_m\) 精確成立，\(\tilde H_m\) 的 eigenvalue 都是 \(A\) 的 eigenvalue。把上面的實驗做到 \(m=n=8\)，就會看到 \(h_{9,8}\) 只剩 round-off 大小（\(10^{-12}\) 左右）。</span><span data-l="en">\(Aq_m\) already lies entirely in \(\mathcal K_m\), so \(AQ_m=Q_m\tilde H_m\) holds exactly and every eigenvalue of \(\tilde H_m\) is an eigenvalue of \(A\). Run the experiment above to \(m=n=8\) and you'll see \(h_{9,8}\) at round-off level (around \(10^{-12}\)).</span></div></div>
+   <div class="exp" hidden><span data-l="zh">\(Aq_m\) 已完全落在 \(\mathcal K_m\) 裡，所以 \(AQ_m=Q_m\tilde H_m\) 精確成立，\(\tilde H_m\) 的 eigenvalue 都是 \(A\) 的 eigenvalue。把上面的實驗做到 \(m=n=8\)，就會看到 \(H_{9,8}\) 只剩 round-off 大小（\(10^{-12}\) 左右）。</span><span data-l="en">\(Aq_m\) already lies entirely in \(\mathcal K_m\), so \(AQ_m=Q_m\tilde H_m\) holds exactly and every eigenvalue of \(\tilde H_m\) is an eigenvalue of \(A\). Run the experiment above to \(m=n=8\) and you'll see \(H_{9,8}\) at round-off level (around \(10^{-12}\)).</span></div></div>
  </div>
 </section>
 
@@ -508,22 +508,22 @@ def arnoldi(A, u, m):                            # Function 8.4.1
     <div class="ipic" id="dv-pic"></div></li>
    <li><div class="dmath">\[\tilde H_mz=\theta z\qquad\Longrightarrow\qquad Q_m^*(AQ_mz-\theta Q_mz)=\tilde H_mz-\theta z=0\]</div>
     <p class="why"><span data-l="zh">(b) 把 \(\tilde H_mz\approx\lambda z\) 中的「≈」改成「=」，就得到 \(m\times m\) 的 eigenvalue problem \(\tilde H_mz=\theta z\)。\(\tilde H_m\) 的 eigenvalue \(\theta\) 稱為 <b>Ritz values</b>，\(x=Q_mz\) 稱為 <b>Ritz vector</b>。Ritz pair \((\theta,x)\) 的意義是：residual \(Ax-\theta x\) 與 \(\mathcal K_m\) orthogonal（Galerkin／Rayleigh–Ritz condition），上式說的正是 \(Q_m^*(Ax-\theta x)=0\)。</span><span data-l="en">(b) Replacing "≈" by "=" in \(\tilde H_mz\approx\lambda z\) gives the \(m\times m\) eigenvalue problem \(\tilde H_mz=\theta z\). The eigenvalues \(\theta\) of \(\tilde H_m\) are the <b>Ritz values</b> and \(x=Q_mz\) is a <b>Ritz vector</b>. What this means: the residual \(Ax-\theta x\) is orthogonal to \(\mathcal K_m\) (the Galerkin, or Rayleigh–Ritz, condition) — the line above says exactly \(Q_m^*(Ax-\theta x)=0\).</span></p></li>
-   <li><div class="dmath">\[AQ_m=Q_m\tilde H_m+h_{m+1,m}\,q_{m+1}e_m^T\]\[Ax-\theta x=Q_m\underbrace{(\tilde H_mz-\theta z)}_{=0}+h_{m+1,m}(e_m^Tz)\,q_{m+1}\]\[\|Ax-\theta x\|=|h_{m+1,m}|\,|e_m^Tz|\qquad(\|z\|=1)\]</div>
-    <p class="why"><span data-l="zh">附帶結果：不必再乘一次 \(A\) 就能算出 residual norm。理由：把 \(H_m\) 拆成前 \(m\) 列 \(\tilde H_m\) 與最後一列 \(h_{m+1,m}e_m^T\)，\(Q_{m+1}\) 也相應拆成 \(Q_m\) 與 \(q_{m+1}\)，就得到第一式；再乘上 \(z\) 即得第二式。由於 \(q_{m+1}\) 是單位向量，residual 的 norm 只需要 \(h_{m+1,m}\) 與 \(z\) 的最後一個分量，完全不必再用到 \(A\)。</span><span data-l="en">A by-product: the residual norm comes at no extra cost. Why: split \(H_m\) into its first \(m\) rows, \(\tilde H_m\), and its last row, \(h_{m+1,m}e_m^T\), and split \(Q_{m+1}\) accordingly into \(Q_m\) and \(q_{m+1}\); this gives the first line, and multiplying by \(z\) gives the second. Since \(q_{m+1}\) is a unit vector, the residual norm needs only \(h_{m+1,m}\) and the last entry of \(z\) — no further work with \(A\) at all.</span></p></li>
+   <li><div class="dmath">\[AQ_m=Q_m\tilde H_m+H_{m+1,m}\,q_{m+1}e_m^T\]\[Ax-\theta x=Q_m\underbrace{(\tilde H_mz-\theta z)}_{=0}+H_{m+1,m}(e_m^Tz)\,q_{m+1}\]\[\|Ax-\theta x\|=|H_{m+1,m}|\,|e_m^Tz|\qquad(\|z\|=1)\]</div>
+    <p class="why"><span data-l="zh">附帶結果：不必再乘一次 \(A\) 就能算出 residual norm。理由：把 \(H_m\) 拆成前 \(m\) 列 \(\tilde H_m\) 與最後一列 \(H_{m+1,m}e_m^T\)，\(Q_{m+1}\) 也相應拆成 \(Q_m\) 與 \(q_{m+1}\)，就得到第一式；再乘上 \(z\) 即得第二式。由於 \(q_{m+1}\) 是單位向量，residual 的 norm 只需要 \(H_{m+1,m}\) 與 \(z\) 的最後一個分量，完全不必再用到 \(A\)。</span><span data-l="en">A by-product: the residual norm comes at no extra cost. Why: split \(H_m\) into its first \(m\) rows, \(\tilde H_m\), and its last row, \(H_{m+1,m}e_m^T\), and split \(Q_{m+1}\) accordingly into \(Q_m\) and \(q_{m+1}\); this gives the first line, and multiplying by \(z\) gives the second. Since \(q_{m+1}\) is a unit vector, the residual norm needs only \(H_{m+1,m}\) and the last entry of \(z\) — no further work with \(A\) at all.</span></p></li>
    <li><div class="dmath">\[A^*=A\;\Longrightarrow\;\tilde H_m=Q_m^*AQ_m=\tilde H_m^*\ \text{is tridiagonal}\]</div>
-    <p class="why"><span data-l="zh">Symmetric 的情形：\(\tilde H_m\) 既 symmetric 又 upper Hessenberg，所以是 tridiagonal，這就是 Lanczos iteration（§8.6）。此時 Ritz values 是 tridiagonal 矩陣的 eigenvalue，上面的 residual 公式照樣成立；而且 \(A\) 至少有一個 eigenvalue \(\lambda\) 滿足 \(|\lambda-\theta|\le\|Ax-\theta x\|\)，所以 residual 直接給出誤差上界。</span><span data-l="en">The symmetric case: \(\tilde H_m\) is both symmetric and upper Hessenberg, hence tridiagonal — that is the Lanczos iteration (§8.6). The Ritz values are then eigenvalues of a tridiagonal matrix, and the residual formula above still holds. Moreover, \(A\) has an eigenvalue \(\lambda\) with \(|\lambda-\theta|\le\|Ax-\theta x\|\), so the residual directly bounds the error.</span></p></li>
+    <p class="why"><span data-l="zh">Symmetric 的情形：\(\tilde H_m\) 既 symmetric 又 upper Hessenberg，所以是 tridiagonal，這就是 Lanczos iteration（§8.6）。此時 Ritz values 是 tridiagonal 矩陣的 eigenvalue，上面的 residual 公式照樣成立；而且因為 \(\|x\|=\|z\|=1\)，\(A\) 至少有一個 eigenvalue \(\lambda\) 滿足 \(|\lambda-\theta|\le\|Ax-\theta x\|\)，所以 residual 直接給出 eigenvalue 誤差的上界。</span><span data-l="en">The symmetric case: \(\tilde H_m\) is both symmetric and upper Hessenberg, hence tridiagonal — that is the Lanczos iteration (§8.6). The Ritz values are then eigenvalues of a tridiagonal matrix, and the residual formula above still holds. Moreover, since \(\|x\|=\|z\|=1\), \(A\) has an eigenvalue \(\lambda\) with \(|\lambda-\theta|\le\|Ax-\theta x\|\), so the residual directly bounds the eigenvalue error.</span></p></li>
   </ol>
  </div>
  <div class="demo" id="demo-ritz">
   <h3><span data-l="zh">實驗 (c)：Example 8.4.1 的 Ritz values</span><span data-l="en">Experiment (c): Ritz values for Example 8.4.1</span></h3>
-  <p class="hint"><span data-l="zh">\(n=100\)：對角線是 eigenvalue \(11,12,\dots,110\)，strictly upper triangular 部分與 \(b\) 都是隨機數（與 Krylov subspace 實驗的矩陣相同，由固定的亂數種子產生）。Arnoldi 一次跑完 40 步，再用滑桿選 \(m\)。左：\(H_m\) 的 heatmap，紅框標出的是刪掉後得到 \(\tilde H_m\) 的最後一列。右：最大 Ritz value 的誤差（紅）、residual norm 的公式值 \(|h_{m+1,m}||e_m^Tz|\)（藍虛線）與直接計算的 residual（黑），灰線是最小 Ritz value 的誤差。下：每個 \(\tilde H_k\)（\(k\le m\)）的 Ritz values；淡灰橫線是 \(A\) 的 eigenvalue。</span><span data-l="en">\(n=100\): eigenvalues \(11,12,\dots,110\) on the diagonal, with a random strictly upper triangular part and a random \(b\) (the same seeded matrix as in the Krylov subspace experiment). Arnoldi runs 40 steps once; the slider picks \(m\). Left: a heatmap of \(H_m\) — the row framed in red is the last row, deleted to get \(\tilde H_m\). Right: the error of the largest Ritz value (red), the residual-norm formula \(|h_{m+1,m}||e_m^Tz|\) (dashed blue) and the directly computed residual (black); the grey curve is the error of the smallest Ritz value. Bottom: the Ritz values of every \(\tilde H_k\) with \(k\le m\); the faint grey lines are the eigenvalues of \(A\).</span></p>
+  <p class="hint"><span data-l="zh">\(n=100\)：對角線是 eigenvalue \(11,12,\dots,110\)，strictly upper triangular 部分與 \(b\) 都是隨機數（與 Krylov subspace 實驗的矩陣相同，由固定的亂數種子產生）。Arnoldi 一次跑完 40 步，再用滑桿選 \(m\)。左：\(H_m\) 的 heatmap，紅框標出的是刪掉後得到 \(\tilde H_m\) 的最後一列。右：最大 Ritz value 的誤差（紅）、residual norm 的公式值 \(|H_{m+1,m}||e_m^Tz|\)（藍虛線）與直接計算的 residual（黑），灰線是最小 Ritz value 的誤差。下：每個 \(\tilde H_k\)（\(k\le m\)）的 Ritz values；淡灰橫線是 \(A\) 的 eigenvalue。</span><span data-l="en">\(n=100\): eigenvalues \(11,12,\dots,110\) on the diagonal, with a random strictly upper triangular part and a random \(b\) (the same seeded matrix as in the Krylov subspace experiment). Arnoldi runs 40 steps once; the slider picks \(m\). Left: a heatmap of \(H_m\) — the row framed in red is the last row, deleted to get \(\tilde H_m\). Right: the error of the largest Ritz value (red), the residual-norm formula \(|H_{m+1,m}||e_m^Tz|\) (dashed blue) and the directly computed residual (black); the grey curve is the error of the smallest Ritz value. Bottom: the Ritz values of every \(\tilde H_k\) with \(k\le m\); the faint grey lines are the eigenvalues of \(A\).</span></p>
   <div class="controls">
    <div class="ctl"><label for="rz-m">\(m\)<span data-l="zh">：</span><span data-l="en">: </span><output id="rz-m-o"></output></label><input type="range" id="rz-m" min="1" max="40" step="1" value="10"></div>
    <div class="btns"><button class="btn primary" id="rz-play"><span data-l="zh">播放</span><span data-l="en">Play</span></button></div>
   </div>
   <div class="plots">
    <figure class="plot"><canvas class="cv sq" id="rz-heat" role="img" data-al="H_m 的 heatmap|Heatmap of H_m"></canvas><div class="legend" id="rz-leg0"></div></figure>
-   <figure class="plot"><canvas class="cv sq" id="rz-err" role="img" data-al="最大 Ritz value 的誤差與估計|Error of the largest Ritz value and its estimate"></canvas><div class="legend" id="rz-leg1"></div></figure>
+   <figure class="plot"><canvas class="cv sq" id="rz-err" role="img" data-al="最大 Ritz value 的誤差與 residual|Error and residual of the largest Ritz pair"></canvas><div class="legend" id="rz-leg1"></div></figure>
   </div>
   <div class="plots one" style="margin-top:12px"><figure class="plot"><canvas class="cv wide" id="rz-conv" role="img" data-al="Ritz values 隨 m 收斂|Convergence of the Ritz values as m grows"></canvas><div class="legend" id="rz-leg2"></div></figure></div>
   <div class="readout" id="rz-out" aria-live="polite"></div>
@@ -562,8 +562,8 @@ plt.semilogy(range(1, 41), err, 'o-');  plt.xlabel('m')</code></pre></div><p cla
    <div class="opts"><button class="opt"><span data-l="zh">(A) 因為 \(Q_{m+1}\) 是方陣</span><span data-l="en">(A) Because \(Q_{m+1}\) is square</span></button><button class="opt"><span data-l="zh">(B) 因為 \(H_m\) 是 upper Hessenberg</span><span data-l="en">(B) Because \(H_m\) is upper Hessenberg</span></button><button class="opt"><span data-l="zh">(C) 因為 \(q_i^*q_j=\delta_{ij}\)：前 \(m\) 行給出 \(I_m\)，\(q_{m+1}\perp q_1,\dots,q_m\) 給出 0 那一行</span><span data-l="en">(C) Because \(q_i^*q_j=\delta_{ij}\): the first \(m\) columns give \(I_m\), and \(q_{m+1}\perp q_1,\dots,q_m\) gives the zero column</span></button></div>
    <div class="exp" hidden><span data-l="zh">\((Q_m^*Q_{m+1})_{ij}=q_i^*q_j\)，\(i\le m\)、\(j\le m+1\)。\(Q_{m+1}\) 是 \(n\times(m+1)\)，不是方陣；這裡只用到 Arnoldi 產生的 columns 彼此 orthonormal 這件事。</span><span data-l="en">\((Q_m^*Q_{m+1})_{ij}=q_i^*q_j\) for \(i\le m\), \(j\le m+1\). \(Q_{m+1}\) is \(n\times(m+1)\), not square; all we use is that Arnoldi produces orthonormal columns.</span></div></div>
   <div class="q" data-answer="0"><p class="stem"><span data-l="zh">Ritz pair \((\theta,\,x=Q_mz)\)、\(\|z\|=1\)，不再做任何 \(A\cdot u\)，怎麼得到 \(\|Ax-\theta x\|\)？</span><span data-l="en">For a Ritz pair \((\theta,\,x=Q_mz)\) with \(\|z\|=1\), how do you get \(\|Ax-\theta x\|\) without another product \(A\cdot u\)?</span></p>
-   <div class="opts"><button class="opt">(A) \(|h_{m+1,m}|\,|e_m^Tz|\)</button><button class="opt">(B) \(\|\tilde H_mz\|\)</button><button class="opt">(C) \(|\theta-h_{mm}|\)</button></div>
-   <div class="exp" hidden><span data-l="zh">由 \(AQ_m=Q_m\tilde H_m+h_{m+1,m}q_{m+1}e_m^T\)，\(Ax-\theta x=h_{m+1,m}(e_m^Tz)\,q_{m+1}\)。在上面實驗的右圖中，公式值和直接算出的 residual 完全重疊。另外請注意：最先收斂的是最外側的 eigenvalue（110 和 11），內部的 eigenvalue 收斂得慢很多。</span><span data-l="en">From \(AQ_m=Q_m\tilde H_m+h_{m+1,m}q_{m+1}e_m^T\) we get \(Ax-\theta x=h_{m+1,m}(e_m^Tz)\,q_{m+1}\). In the right plot of the experiment, the formula lies right on top of the directly computed residual. Notice too that the outermost eigenvalues (110 and 11) converge first, the interior ones much more slowly.</span></div></div>
+   <div class="opts"><button class="opt">(A) \(|H_{m+1,m}|\,|e_m^Tz|\)</button><button class="opt">(B) \(\|\tilde H_mz\|\)</button><button class="opt">(C) \(|\theta-H_{mm}|\)</button></div>
+   <div class="exp" hidden><span data-l="zh">由 \(AQ_m=Q_m\tilde H_m+H_{m+1,m}q_{m+1}e_m^T\)，\(Ax-\theta x=H_{m+1,m}(e_m^Tz)\,q_{m+1}\)。在上面實驗的右圖中，公式值和直接算出的 residual 完全重疊。另外請注意：最先收斂的是最外側的 eigenvalue（110 和 11），內部的 eigenvalue 收斂得慢很多。</span><span data-l="en">From \(AQ_m=Q_m\tilde H_m+H_{m+1,m}q_{m+1}e_m^T\) we get \(Ax-\theta x=H_{m+1,m}(e_m^Tz)\,q_{m+1}\). In the right plot of the experiment, the formula lies right on top of the directly computed residual. Notice too that the outermost eigenvalues (110 and 11) converge first, the interior ones much more slowly.</span></div></div>
  </div>
 </section>
 
@@ -578,7 +578,7 @@ plt.semilogy(range(1, 41), err, 'o-');  plt.xlabel('m')</code></pre></div><p cla
    <p>第二個等號成立是因為 \(Q_{m+1}\) 的行是 orthonormal，乘上 \(Q_{m+1}\) 不改變 2-norm。於是 \(n\) 維問題變成 <span class="hl">\((m+1)\times m\) 的小 least squares 問題</span>（用 Givens rotation 做 QR），解出 \(z_m\) 後令 \(x_m=Q_mz_m\)。</p>
    <ul>
     <li>Residual 不會增加：因為 \(\mathcal K_m\subseteq\mathcal K_{m+1}\)，下一步是在更大的集合上取最小值。</li>
-    <li>第 \(m\) 步成本 \(O(mn)\)，還要存 \(m\) 個向量 ⇒ <b>restarted GMRES(k)</b>：每 \(k\) 步就以目前的 \(x\) 為新起點，從新的 residual \(r=b-Ax\) 重建 Krylov subspace。缺點是會丟掉舊資訊，收斂可能變慢，甚至 stagnation。</li>
+    <li>第 \(m\) 步成本 \(O(mn)\)，還要存 \(m+1\) 個向量 ⇒ <b>restarted GMRES(k)</b>：每 \(k\) 步就以目前的 \(x\) 為新起點，從新的 residual \(r=b-Ax\) 重建 Krylov subspace。缺點是會丟掉舊資訊，收斂可能變慢，甚至 stagnation。</li>
    </ul>
   </div>
   <div>
@@ -596,7 +596,7 @@ plt.semilogy(range(1, 41), err, 'o-');  plt.xlabel('m')</code></pre></div><p cla
    <p>The second equality holds because the columns of \(Q_{m+1}\) are orthonormal, so multiplying by \(Q_{m+1}\) preserves the 2-norm. The \(n\)-dimensional problem thus becomes a <span class="hl">small \((m+1)\times m\) least squares problem</span> (solved by QR with Givens rotations); once it gives \(z_m\), set \(x_m=Q_mz_m\).</p>
    <ul>
     <li>The residual never increases: \(\mathcal K_m\subseteq\mathcal K_{m+1}\), so each step minimizes over a larger set.</li>
-    <li>Step \(m\) costs \(O(mn)\) and needs \(m\) stored vectors ⇒ <b>restarted GMRES(k)</b>: every \(k\) steps, take the current \(x\) as a fresh start and rebuild the Krylov subspace from the new residual \(r=b-Ax\). The downside: old information is thrown away, so convergence can slow down or even stagnate.</li>
+    <li>Step \(m\) costs \(O(mn)\) and needs \(m+1\) stored vectors ⇒ <b>restarted GMRES(k)</b>: every \(k\) steps, take the current \(x\) as a fresh start and rebuild the Krylov subspace from the new residual \(r=b-Ax\). The downside: old information is thrown away, so convergence can slow down or even stagnate.</li>
    </ul>
   </div>
   <div>
@@ -652,7 +652,7 @@ x, info = spla.gmres(A, b, restart=20, maxiter=6, rtol=1e-8)  # 6 x 20 steps</co
    <div class="opts"><button class="opt"><span data-l="zh">(A) 為了 normalize \(q\)</span><span data-l="en">(A) To normalize \(q\)</span></button><button class="opt"><span data-l="zh">(B) 因為 \(A\) 可逆</span><span data-l="en">(B) Because \(A\) is invertible</span></button><button class="opt"><span data-l="zh">(C) 因為 \(q(z)=1-zp(z)\)</span><span data-l="en">(C) Because \(q(z)=1-zp(z)\)</span></button></div>
    <div class="exp" hidden><span data-l="zh">\(r_m=b-Ax_m=(I-Ap(A))b\)，所以 \(q(z)=1-zp(z)\)，代入 \(z=0\) 得 1。也因此 eigenvalue 靠近 0 時很難收斂：\(q\) 必須在 0 附近從 1 迅速降到接近 0。</span><span data-l="en">\(r_m=b-Ax_m=(I-Ap(A))b\), so \(q(z)=1-zp(z)\) and \(q(0)=1\). That is exactly why eigenvalues near 0 are hard: \(q\) has to drop from 1 to almost 0 over a very short distance.</span></div></div>
   <div class="q" data-answer="0"><p class="stem"><span data-l="zh">GMRES(20) 在 Poisson 例子中比完整的 GMRES 慢很多，那為什麼還要 restart？</span><span data-l="en">GMRES(20) is much slower than full GMRES on the Poisson example. So why restart at all?</span></p>
-   <div class="opts"><button class="opt"><span data-l="zh">(A) 完整 GMRES 第 \(m\) 步要 \(O(mn)\) 工作量並存 \(m\) 個向量，\(m\) 大時記憶體與時間都受不了</span><span data-l="en">(A) Full GMRES needs \(O(mn)\) work and \(m\) stored vectors at step \(m\); for large \(m\) that is too much memory and time</span></button><button class="opt"><span data-l="zh">(B) Restart 可以讓 residual 單調下降</span><span data-l="en">(B) Restarting makes the residual decrease monotonically</span></button><button class="opt"><span data-l="zh">(C) Restart 可以改善 condition number</span><span data-l="en">(C) Restarting improves the condition number</span></button></div>
+   <div class="opts"><button class="opt"><span data-l="zh">(A) 完整 GMRES 第 \(m\) 步要 \(O(mn)\) 工作量並存 \(m+1\) 個向量，\(m\) 大時記憶體與時間都受不了</span><span data-l="en">(A) Full GMRES needs \(O(mn)\) work and \(m+1\) stored vectors at step \(m\); for large \(m\) that is too much memory and time</span></button><button class="opt"><span data-l="zh">(B) Restart 可以讓 residual 單調下降</span><span data-l="en">(B) Restarting makes the residual decrease monotonically</span></button><button class="opt"><span data-l="zh">(C) Restart 可以改善 condition number</span><span data-l="en">(C) Restarting improves the condition number</span></button></div>
    <div class="exp" hidden><span data-l="zh">Restart 是犧牲收斂速度，換取固定的記憶體用量 \(O(kn)\) 與有上限的每步工作量。Symmetric 矩陣有 Lanczos 的三項遞迴可用，所以不需要 restart（MINRES、CG）。</span><span data-l="en">Restarting gives up some convergence speed in exchange for a fixed amount of memory, \(O(kn)\), and bounded work per step. Symmetric matrices have the three-term Lanczos recurrence and need no restarts (MINRES, CG).</span></div></div>
  </div>
 </section>
@@ -664,11 +664,11 @@ x, info = spla.gmres(A, b, restart=20, maxiter=6, rtol=1e-8)  # 6 x 20 steps</co
  <div class="cols" data-l="zh">
   <div>
    <p>\(A^*=A\) ⇒ \(\tilde H_m=Q_m^*AQ_m\) 是 symmetric 又是 upper Hessenberg ⇒ <b>tridiagonal</b>。Arnoldi 變成三項遞迴的 <b>Lanczos iteration</b>：</p>
-   \[Aq_m=h_{m-1,m}q_{m-1}+h_{mm}q_m+h_{m+1,m}q_{m+1}.\]
+   \[Aq_m=H_{m-1,m}q_{m-1}+H_{mm}q_m+H_{m+1,m}q_{m+1}.\tag{8.6.1}\]
    <p>每步只需要 \(O(1)\) 個向量運算，也只需保留少數幾個向量，所以<span class="hl">不需要 restart</span>。<b>MINRES</b> 就是 symmetric 矩陣版的 GMRES（minimize \(\|b-Ax_m\|\)）。</p>
-   <p><b>Conjugate gradients (CG)</b>（\(A\) 為 SPD）：由 Cholesky 分解 \(A=R^*R\) 得 \(u^*Au=\|Ru\|^2>0\)（\(u\neq0\)），因此可以定義 <b>A-norm</b> \(\|u\|_A=\sqrt{u^*Au}\)。CG 在 \(\mathcal K_m\) 上 minimize 誤差 \(\|x_m-x\|_A\)，其中 \(x\) 是精確解。</p>
-   <p><b>Theorem 8.6.1</b>（\(x_0=0\)，\(\kappa=\kappa_2(A)=\lambda_{\max}/\lambda_{\min}\)）：</p>
-   \[\frac{\|x_m-x\|_A}{\|x\|_A}\le 2\left(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\right)^m.\]
+   <p><b>Conjugate gradients (CG)</b>（\(A\) 為 SPD）：由 Cholesky 分解 \(A=R^*R\) 得 \(u^*Au=\|Ru\|^2>0\)（\(u\neq0\)），因此可以定義 <b>A-norm</b> \(\|u\|_A=(u^*Au)^{1/2}\)（8.6.3）。CG 在 \(\mathcal K_m\) 上 minimize 誤差 \(\|x_m-x\|_A\)，其中 \(x\) 是精確解。</p>
+   <p><b>Theorem 8.6.1</b>（\(A\) 為 real SPD，\(x_0=0\)，\(\kappa=\kappa_2(A)=\lambda_{\max}/\lambda_{\min}\)）：CG 取 \(R(m)=\|x_m-x\|_A/\|x\|_A\)，MINRES 取 \(R(m)=\|r_m\|/\|b\|\)，兩者都滿足</p>
+   \[R(m)\le 2\left(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\right)^m.\tag{8.6.4}\]
    <p>因為 \(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}=1-2\kappa^{-1/2}+O(\kappa^{-1})\)，要讓右邊的 bound 降到 \(\varepsilon\)，大約需要 \(m\approx\tfrac12\sqrt\kappa\,\ln(2/\varepsilon)\) 步，也就是 <span class="hl">\(m=O(\sqrt\kappa)\)</span>。</p>
    <p class="note">課本（p. 346）印成 \(2m\kappa^{-1/2}\approx\log(\varepsilon/2)\)，左邊少了負號：應為 \(-2m\kappa^{-1/2}\approx\log(\varepsilon/2)\)，也就是 \(2m\kappa^{-1/2}\approx\log(2/\varepsilon)\)。結論不變。</p>
   </div>
@@ -687,11 +687,11 @@ x, info = spla.gmres(A, b, restart=20, maxiter=6, rtol=1e-8)  # 6 x 20 steps</co
  <div class="cols" data-l="en">
   <div>
    <p>\(A^*=A\) ⇒ \(\tilde H_m=Q_m^*AQ_m\) is symmetric and upper Hessenberg ⇒ <b>tridiagonal</b>. Arnoldi collapses to the three-term <b>Lanczos iteration</b>:</p>
-   \[Aq_m=h_{m-1,m}q_{m-1}+h_{mm}q_m+h_{m+1,m}q_{m+1}.\]
+   \[Aq_m=H_{m-1,m}q_{m-1}+H_{mm}q_m+H_{m+1,m}q_{m+1}.\tag{8.6.1}\]
    <p>Each step needs only \(O(1)\) vector operations and only a few stored vectors, so <span class="hl">no restarting is needed</span>. <b>MINRES</b> is GMRES for symmetric matrices (it minimizes \(\|b-Ax_m\|\)).</p>
-   <p><b>Conjugate gradients (CG)</b> (\(A\) SPD): the Cholesky factorization \(A=R^*R\) gives \(u^*Au=\|Ru\|^2>0\) for \(u\neq0\), so we can define the <b>A-norm</b> \(\|u\|_A=\sqrt{u^*Au}\). CG minimizes the error \(\|x_m-x\|_A\) over \(\mathcal K_m\), where \(x\) is the exact solution.</p>
-   <p><b>Theorem 8.6.1</b> (\(x_0=0\), \(\kappa=\kappa_2(A)=\lambda_{\max}/\lambda_{\min}\)):</p>
-   \[\frac{\|x_m-x\|_A}{\|x\|_A}\le 2\left(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\right)^m.\]
+   <p><b>Conjugate gradients (CG)</b> (\(A\) SPD): the Cholesky factorization \(A=R^*R\) gives \(u^*Au=\|Ru\|^2>0\) for \(u\neq0\), so we can define the <b>A-norm</b> \(\|u\|_A=(u^*Au)^{1/2}\) (8.6.3). CG minimizes the error \(\|x_m-x\|_A\) over \(\mathcal K_m\), where \(x\) is the exact solution.</p>
+   <p><b>Theorem 8.6.1</b> (\(A\) real SPD, \(x_0=0\), \(\kappa=\kappa_2(A)=\lambda_{\max}/\lambda_{\min}\)): with \(R(m)=\|x_m-x\|_A/\|x\|_A\) for CG and \(R(m)=\|r_m\|/\|b\|\) for MINRES, both satisfy</p>
+   \[R(m)\le 2\left(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\right)^m.\tag{8.6.4}\]
    <p>Since \(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}=1-2\kappa^{-1/2}+O(\kappa^{-1})\), pushing the bound down to \(\varepsilon\) takes about \(m\approx\tfrac12\sqrt\kappa\,\ln(2/\varepsilon)\) steps, i.e. <span class="hl">\(m=O(\sqrt\kappa)\)</span>.</p>
    <p class="note">The textbook (p. 346) prints \(2m\kappa^{-1/2}\approx\log(\varepsilon/2)\); the left side has lost its minus sign. It should read \(-2m\kappa^{-1/2}\approx\log(\varepsilon/2)\), i.e. \(2m\kappa^{-1/2}\approx\log(2/\varepsilon)\). The conclusion is unchanged.</p>
   </div>
@@ -750,7 +750,7 @@ x, info = spla.gmres(A, b, restart=20, maxiter=6, rtol=1e-8)  # 6 x 20 steps</co
    <p><b>Linear transformation</b>：\(f(x+y)=f(x)+f(y)\)、\(f(\alpha x)=\alpha f(x)\)。有限維空間之間的每個 linear transformation 都可以寫成一個 matrix-vector product。</p>
    <p class="note">只要有一段程式能計算某個 linear transformation，Krylov methods 就能求出它的逆運算，即使對應的矩陣從來沒有寫出來。</p>
    <p><b>Blur</b>：\(B\) 是 \(m\times m\) 的 tridiagonal 矩陣，對角線為 \(\tfrac12\)、兩條相鄰對角線為 \(\tfrac14\)。\(BX\) 把每個像素換成自己與上下鄰居的加權平均（垂直 blur），\(XC\) 則做水平 blur（\(C\) 結構相同，大小為 \(n\times n\)）。重複 \(k\) 次就是</p>
-   \[\mathrm{blur}(X)=B^kXC^k.\]
+   \[\mathrm{blur}(X)=B^kXC^k.\tag{8.7.3}\]
    <p>計算 \(y=Bx\) 不需要形成 \(B\)：\(y_i=\tfrac14x_{i-1}+\tfrac12x_i+\tfrac14x_{i+1}\)，並取 dummy values \(x_0=x_{m+1}=0\)（影像邊緣因此變暗）。</p>
   </div>
   <div>
@@ -766,7 +766,7 @@ x, info = spla.gmres(A, b, restart=20, maxiter=6, rtol=1e-8)  # 6 x 20 steps</co
    <p><b>Linear transformations</b>: \(f(x+y)=f(x)+f(y)\) and \(f(\alpha x)=\alpha f(x)\). Every linear transformation between finite-dimensional spaces can be written as a matrix–vector product.</p>
    <p class="note">If you can supply code that applies a linear transformation, a Krylov method can invert it — even if its matrix is never written down.</p>
    <p><b>Blur</b>: \(B\) is the \(m\times m\) tridiagonal matrix with \(\tfrac12\) on the diagonal and \(\tfrac14\) on the two neighbouring diagonals. \(BX\) replaces each pixel by a weighted average of itself and its vertical neighbours (vertical blur); \(XC\) does the same horizontally (\(C\) has the same structure, size \(n\times n\)). Repeating this \(k\) times gives</p>
-   \[\mathrm{blur}(X)=B^kXC^k.\]
+   \[\mathrm{blur}(X)=B^kXC^k.\tag{8.7.3}\]
    <p>Computing \(y=Bx\) does not require \(B\): \(y_i=\tfrac14x_{i-1}+\tfrac12x_i+\tfrac14x_{i+1}\) with dummy values \(x_0=x_{m+1}=0\) (which is why the edges darken).</p>
   </div>
   <div>
@@ -850,7 +850,7 @@ Y = unvec(y)</code></pre></div><p class="muted code-msg" aria-live="polite"></p>
  <div class="cols" data-l="zh">
   <div>
    <p>Krylov methods 的收斂速度取決於 condition number 與 eigenvalue 的分布。因此可以把 \(Ax=b\) 換成等價的系統</p>
-   \[(M^{-1}A)\,x=M^{-1}b,\]
+   \[(M^{-1}A)\,x=M^{-1}b,\tag{8.8.1}\]
    <p>目標是 \(M^{-1}A\approx I\)，也就是 <span class="hl">preconditioner \(M\approx A\)</span>；限制是解 \(My=u\) 必須<b>便宜</b>。</p>
    <div class="algo"><b>在 Krylov method 內部計算 \(y=M^{-1}Av\)</b><span class="ind">\(u=Av\)</span><span class="ind">解 \(My=u\)　<span class="pen">（不要形成 \(M^{-1}\)）</span></span></div>
   </div>
@@ -858,7 +858,7 @@ Y = unvec(y)</code></pre></div><p class="muted code-msg" aria-live="polite"></p>
    <ul>
     <li><b>Jacobi</b>：\(M=\mathrm{diag}(A)\)，最便宜。</li>
     <li><b>Incomplete LU (ILU)</b>：做 Gaussian elimination，但<span class="pen">限制 fill-in</span>；例如 ILU(0) 完全捨棄 fill-in，只保留 \(A\) 的 sparsity pattern。FNC Example 8.8.1：不加 preconditioner 時，GMRES 跑滿 300 步上限仍未收斂；加了 ILU 之後約 78 步就收斂。</li>
-    <li><b>\(A\) 為 SPD</b>：取 SPD 的 \(M=R^TR\)，改解 \((R^{-T}AR^{-1})(Rx)=R^{-T}b\)。新的係數矩陣仍是 SPD，所以可以用 CG（即 PCG）。\(R\) 可取自 <b>incomplete Cholesky</b>：Example 8.8.2 中 MINRES 從約 345 步降到約 83 步（步數讀自課本的圖）。</li>
+    <li><b>\(A\) 為 SPD</b>：取 SPD 的 \(M=R^TR\)，改解 \((R^{-T}AR^{-1})(Rx)=R^{-T}b\)（8.8.2）。新的係數矩陣仍是 SPD，所以可以用 CG（即 PCG）。\(R\) 可取自 <b>incomplete Cholesky</b>：Example 8.8.2 中 MINRES 從約 345 步降到約 83 步（步數讀自課本的圖）。</li>
     <li>好的 \(M\) 會讓 \(M^{-1}A\) 的 eigenvalue <span class="hl">clustered 在 1 附近</span>，這正是 GMRES 的 polynomial view 所期望的情形。</li>
    </ul>
   </div>
@@ -866,7 +866,7 @@ Y = unvec(y)</code></pre></div><p class="muted code-msg" aria-live="polite"></p>
  <div class="cols" data-l="en">
   <div>
    <p>How fast a Krylov method converges depends on the condition number and on how the eigenvalues are distributed. So replace \(Ax=b\) by the equivalent system</p>
-   \[(M^{-1}A)\,x=M^{-1}b,\]
+   \[(M^{-1}A)\,x=M^{-1}b,\tag{8.8.1}\]
    <p>Goal: \(M^{-1}A\approx I\), i.e. a <span class="hl">preconditioner \(M\approx A\)</span>. Constraint: solving \(My=u\) must be <b>cheap</b>.</p>
    <div class="algo"><b>Computing \(y=M^{-1}Av\) inside a Krylov method</b><span class="ind">\(u=Av\)</span><span class="ind">solve \(My=u\)&ensp;<span class="pen">(never form \(M^{-1}\))</span></span></div>
   </div>
@@ -874,7 +874,7 @@ Y = unvec(y)</code></pre></div><p class="muted code-msg" aria-live="polite"></p>
    <ul>
     <li><b>Jacobi</b>: \(M=\mathrm{diag}(A)\), the cheapest choice.</li>
     <li><b>Incomplete LU (ILU)</b>: Gaussian elimination that <span class="pen">limits fill-in</span>; ILU(0), for instance, drops all fill-in and keeps only the sparsity pattern of \(A\). FNC Example 8.8.1: without a preconditioner, GMRES hits its 300-iteration cap without converging; with ILU it converges in about 78.</li>
-    <li><b>SPD \(A\)</b>: with an SPD \(M=R^TR\), solve \((R^{-T}AR^{-1})(Rx)=R^{-T}b\) instead. The new matrix is still SPD, so CG applies (this is PCG). \(R\) can come from an <b>incomplete Cholesky</b> factorization: in Example 8.8.2, MINRES drops from about 345 to about 83 iterations (counts read off the book's plots).</li>
+    <li><b>SPD \(A\)</b>: with an SPD \(M=R^TR\), solve \((R^{-T}AR^{-1})(Rx)=R^{-T}b\) (8.8.2) instead. The new matrix is still SPD, so CG applies (this is PCG). \(R\) can come from an <b>incomplete Cholesky</b> factorization: in Example 8.8.2, MINRES drops from about 345 to about 83 iterations (counts read off the book's plots).</li>
     <li>A good \(M\) leaves the eigenvalues of \(M^{-1}A\) <span class="hl">clustered near 1</span> — exactly the situation the GMRES polynomial view favours.</li>
    </ul>
   </div>
@@ -913,14 +913,14 @@ Y = unvec(y)</code></pre></div><p class="muted code-msg" aria-live="polite"></p>
   <thead><tr><th><span data-l="zh">方法</span><span data-l="en">Method</span></th><th><span data-l="zh">矩陣類型</span><span data-l="en">Matrix type</span></th><th><span data-l="zh">求什麼／minimize 什麼</span><span data-l="en">Finds / minimizes</span></th><th><span data-l="zh">每步成本</span><span data-l="en">Cost per step</span></th><th><span data-l="zh">儲存</span><span data-l="en">Storage</span></th></tr></thead>
   <tbody>
    <tr><td>Power iteration</td><td><span data-l="zh">任意，\(|\lambda_1|>|\lambda_2|\)</span><span data-l="en">any, with \(|\lambda_1|>|\lambda_2|\)</span></td><td><span data-l="zh">dominant eigenpair；誤差 \(\sim|\lambda_2/\lambda_1|^k\)</span><span data-l="en">dominant eigenpair; error \(\sim|\lambda_2/\lambda_1|^k\)</span></td><td><span data-l="zh">1 次 \(A\cdot x\) + \(O(n)\)</span><span data-l="en">one \(A\cdot x\) + \(O(n)\)</span></td><td>\(O(n)\)</td></tr>
-   <tr><td>Inverse iteration</td><td><span data-l="zh">任意</span><span data-l="en">any</span></td><td><span data-l="zh">最靠近 \(\sigma\) 的 eigenvalue；rate \(\frac{|\lambda_{\rm near}-\sigma|}{|\lambda_{\rm next}-\sigma|}\)</span><span data-l="en">eigenvalue closest to \(\sigma\); rate \(\frac{|\lambda_{\rm near}-\sigma|}{|\lambda_{\rm next}-\sigma|}\)</span></td><td><span data-l="zh">解 \((A-\sigma I)y=x\)（LU 只做一次）</span><span data-l="en">solve \((A-\sigma I)y=x\) (one LU, reused)</span></td><td><span data-l="zh">LU 因子</span><span data-l="en">LU factors</span></td></tr>
+   <tr><td>Inverse iteration</td><td><span data-l="zh">任意</span><span data-l="en">any</span></td><td><span data-l="zh">最靠近 \(s\) 的 eigenvalue \(\lambda_1\)；rate \(\frac{|\lambda_1-s|}{|\lambda_2-s|}\)（依與 \(s\) 的距離編號）</span><span data-l="en">eigenvalue \(\lambda_1\) closest to \(s\); rate \(\frac{|\lambda_1-s|}{|\lambda_2-s|}\) (labelled by distance to \(s\))</span></td><td><span data-l="zh">解 \((A-sI)y=x\)（LU 只做一次）</span><span data-l="en">solve \((A-sI)y=x\) (one LU, reused)</span></td><td><span data-l="zh">LU 因子</span><span data-l="en">LU factors</span></td></tr>
    <tr><td>Rayleigh quotient iteration</td><td><span data-l="zh">任意（symmetric 最好）</span><span data-l="en">any (best if symmetric)</span></td><td><span data-l="zh">附近的 eigenpair；quadratic／cubic convergence</span><span data-l="en">a nearby eigenpair; quadratic/cubic convergence</span></td><td><span data-l="zh">每步新的 LU</span><span data-l="en">a new LU every step</span></td><td><span data-l="zh">LU 因子</span><span data-l="en">LU factors</span></td></tr>
    <tr><td>Arnoldi</td><td><span data-l="zh">任意</span><span data-l="en">any</span></td><td><span data-l="zh">\(\mathcal K_m\) 的 orthonormal basis，\(AQ_m=Q_{m+1}H_m\)；Ritz values</span><span data-l="en">orthonormal basis of \(\mathcal K_m\), \(AQ_m=Q_{m+1}H_m\); Ritz values</span></td><td><span data-l="zh">1 次 \(A\cdot q\) + \(O(mn)\)</span><span data-l="en">one \(A\cdot q\) + \(O(mn)\)</span></td><td><span data-l="zh">\(m+1\) 個向量</span><span data-l="en">\(m+1\) vectors</span></td></tr>
-   <tr><td>Lanczos</td><td>symmetric / Hermitian</td><td><span data-l="zh">同上，\(H\) 為 tridiagonal</span><span data-l="en">same, with \(H\) tridiagonal</span></td><td><span data-l="zh">1 次 \(A\cdot q\) + \(O(n)\)</span><span data-l="en">one \(A\cdot q\) + \(O(n)\)</span></td><td><span data-l="zh">\(O(1)\) 個向量</span><span data-l="en">\(O(1)\) vectors</span></td></tr>
-   <tr><td>GMRES</td><td><span data-l="zh">任意（可逆）</span><span data-l="en">any (invertible)</span></td><td>\(\|b-Ax_m\|_2\) over \(\mathcal K_m\)</td><td><span data-l="zh">1 次 \(A\cdot q\) + \(O(mn)\)</span><span data-l="en">one \(A\cdot q\) + \(O(mn)\)</span></td><td><span data-l="zh">\(m\) 個向量</span><span data-l="en">\(m\) vectors</span></td></tr>
-   <tr><td>GMRES(\(k\))</td><td><span data-l="zh">任意</span><span data-l="en">any</span></td><td><span data-l="zh">同上，每 \(k\) 步 restart</span><span data-l="en">same, restarted every \(k\) steps</span></td><td><span data-l="zh">1 次 \(A\cdot q\) + \(O(kn)\)</span><span data-l="en">one \(A\cdot q\) + \(O(kn)\)</span></td><td><span data-l="zh">\(k\) 個向量</span><span data-l="en">\(k\) vectors</span></td></tr>
+   <tr><td>Lanczos</td><td>symmetric / Hermitian</td><td><span data-l="zh">同上，\(\tilde H_m\) 為 tridiagonal</span><span data-l="en">same, with \(\tilde H_m\) tridiagonal</span></td><td><span data-l="zh">1 次 \(A\cdot q\) + \(O(n)\)</span><span data-l="en">one \(A\cdot q\) + \(O(n)\)</span></td><td><span data-l="zh">\(O(1)\) 個向量</span><span data-l="en">\(O(1)\) vectors</span></td></tr>
+   <tr><td>GMRES</td><td><span data-l="zh">任意（可逆）</span><span data-l="en">any (invertible)</span></td><td>\(\|b-Ax_m\|_2\) over \(\mathcal K_m\)</td><td><span data-l="zh">1 次 \(A\cdot q\) + \(O(mn)\)</span><span data-l="en">one \(A\cdot q\) + \(O(mn)\)</span></td><td><span data-l="zh">\(m+1\) 個向量</span><span data-l="en">\(m+1\) vectors</span></td></tr>
+   <tr><td>GMRES(\(k\))</td><td><span data-l="zh">任意</span><span data-l="en">any</span></td><td><span data-l="zh">同上，每 \(k\) 步 restart</span><span data-l="en">same, restarted every \(k\) steps</span></td><td><span data-l="zh">1 次 \(A\cdot q\) + \(O(kn)\)</span><span data-l="en">one \(A\cdot q\) + \(O(kn)\)</span></td><td><span data-l="zh">\(k+1\) 個向量</span><span data-l="en">\(k+1\) vectors</span></td></tr>
    <tr><td>MINRES</td><td><span data-l="zh">symmetric（可為 indefinite）</span><span data-l="en">symmetric (indefinite is fine)</span></td><td><span data-l="zh">\(\|b-Ax_m\|_2\)；SPD 時 \(m=O(\sqrt\kappa)\)</span><span data-l="en">\(\|b-Ax_m\|_2\); \(m=O(\sqrt\kappa)\) if SPD</span></td><td><span data-l="zh">1 次 \(A\cdot q\) + \(O(n)\)</span><span data-l="en">one \(A\cdot q\) + \(O(n)\)</span></td><td><span data-l="zh">\(O(1)\) 個向量</span><span data-l="en">\(O(1)\) vectors</span></td></tr>
-   <tr><td>CG</td><td>SPD</td><td><span data-l="zh">\(\|x-x_m\|_A\)；\(m\approx\frac12\sqrt\kappa\ln\frac2\varepsilon\)</span><span data-l="en">\(\|x-x_m\|_A\); \(m\approx\frac12\sqrt\kappa\ln\frac2\varepsilon\)</span></td><td><span data-l="zh">1 次 \(A\cdot p\) + \(O(n)\)</span><span data-l="en">one \(A\cdot p\) + \(O(n)\)</span></td><td><span data-l="zh">4 個向量</span><span data-l="en">4 vectors</span></td></tr>
+   <tr><td>CG</td><td>SPD</td><td><span data-l="zh">\(\|x_m-x\|_A\)；\(m\approx\frac12\sqrt\kappa\ln\frac2\varepsilon\)</span><span data-l="en">\(\|x_m-x\|_A\); \(m\approx\frac12\sqrt\kappa\ln\frac2\varepsilon\)</span></td><td><span data-l="zh">1 次 \(A\cdot p\) + \(O(n)\)</span><span data-l="en">one \(A\cdot p\) + \(O(n)\)</span></td><td><span data-l="zh">4 個向量</span><span data-l="en">4 vectors</span></td></tr>
    <tr><td>Preconditioner \(M\)</td><td><span data-l="zh">搭配以上任一方法</span><span data-l="en">combined with any of the above</span></td><td><span data-l="zh">讓 \(M^{-1}A\) 的 eigenvalue clustered</span><span data-l="en">clusters the eigenvalues of \(M^{-1}A\)</span></td><td><span data-l="zh">+ 解一次 \(My=u\)</span><span data-l="en">+ one solve \(My=u\)</span></td><td><span data-l="zh">\(M\) 的因子</span><span data-l="en">factors of \(M\)</span></td></tr>
   </tbody></table></div>
  <div class="cols" style="margin-top:14px">
@@ -1240,7 +1240,7 @@ function initPower() {
   }
   function readout() {
     const k = Math.min(st.k, R.xs.length - 1), x = R.xs[k], e = R.errs[k], gap = T('　', ' · ');
-    let s = `k = <b>${k}</b>${gap}x<sub>k</sub> = (${fx(x[0], 4)}, ${fx(x[1], 4)})${gap}Rayleigh quotient μ<sub>k</sub> = ${R.mus[k].toFixed(10)}`;
+    let s = `k = <b>${k}</b>${gap}x<sub>k</sub> = (${fx(x[0], 4)}, ${fx(x[1], 4)})${gap}Rayleigh quotient x<sub>k</sub>ᵀAx<sub>k</sub> = ${R.mus[k].toFixed(10)}`;
     if (R.tgt) {
       s += '<br>' + T(`目標：λ = ${R.tl.toFixed(2)} 的 eigenvector　誤差 |sin∠| = <b>${fe(e, 2)}</b>`, `Target: the eigenvector for λ = ${R.tl.toFixed(2)} · error |sin∠| = <b>${fe(e, 2)}</b>`);
       if (k > 0 && R.errs[k - 1] > 1e-14 && e > 1e-15) {
@@ -1251,7 +1251,7 @@ function initPower() {
       }
     } else s += '<br><span class="err">' + (st.mode === 'power'
       ? T('|λ₁| = |λ₂|：沒有 dominant eigenvalue，power iteration 不會收斂。', '|λ₁| = |λ₂|: there is no dominant eigenvalue, so power iteration does not converge.')
-      : T('σ 與兩個 eigenvalue 等距：沒有唯一最近的 eigenvalue。', 'σ is equally far from both eigenvalues: there is no unique closest eigenvalue.')) + '</span>';
+      : T('s 與兩個 eigenvalue 等距：沒有唯一最近的 eigenvalue。', 's is equally far from both eigenvalues: there is no unique closest eigenvalue.')) + '</span>';
     $('#pw-out').innerHTML = s;
   }
   const vp = view($('#pw-plane'), (ctx, w, h) => {
@@ -1283,7 +1283,7 @@ function initPower() {
   });
   function legends() {
     legend($('#pw-leg1'), [{c: 'pen', t: T('目前的 xₖ', 'current xₖ')}, {c: 'blue', t: 'v₁'}, {c: 'gray', dash: 1, t: 'v₂'}, {c: 'bluesoft', t: T('A·(單位圓)/max|λ|', 'A·(unit circle)/max|λ|')}]);
-    legend($('#pw-leg2'), [{c: 'pen', t: T('量測到的誤差', 'measured error')}].concat(st.mode === 'rqi' ? [] : [{c: 'gray', dash: 1, t: st.mode === 'power' ? T('理論 e₀·|λ₂/λ₁|ᵏ', 'theory e₀·|λ₂/λ₁|ᵏ') : T('理論 e₀·(|λnear−σ|/|λnext−σ|)ᵏ', 'theory e₀·(|λnear−σ|/|λnext−σ|)ᵏ')}]));
+    legend($('#pw-leg2'), [{c: 'pen', t: T('量測到的誤差', 'measured error')}].concat(st.mode === 'rqi' ? [] : [{c: 'gray', dash: 1, t: st.mode === 'power' ? (Math.abs(st.l1) >= Math.abs(st.l2) ? T('理論 e₀·|λ₂/λ₁|ᵏ', 'theory e₀·|λ₂/λ₁|ᵏ') : T('理論 e₀·|λ₁/λ₂|ᵏ', 'theory e₀·|λ₁/λ₂|ᵏ')) : (Math.abs(st.l1 - st.sig) <= Math.abs(st.l2 - st.sig) ? T('理論 e₀·(|λ₁−s|/|λ₂−s|)ᵏ', 'theory e₀·(|λ₁−s|/|λ₂−s|)ᵏ') : T('理論 e₀·(|λ₂−s|/|λ₁−s|)ᵏ', 'theory e₀·(|λ₂−s|/|λ₁−s|)ᵏ'))}]));
   }
   const playLabel = () => { $('#pw-play').textContent = st.run ? T('暫停', 'Pause') : T('播放', 'Play'); };
   function stop() { if (st.run) { clearInterval(st.run); st.run = null; } playLabel(); }
@@ -1396,14 +1396,14 @@ function initArnoldi() {
       let e1 = 0;
       for (let j = 0; j < mm; j++) for (let i = 0; i < n; i++) { let t = AQ[j][i]; for (let l = 0; l <= (full ? mm - 1 : mm); l++) if (l <= j + 1) t -= Qm1[l][i] * ar.H[l][j]; e1 += t * t; }
       let e2 = 0; const QQ = full ? ar.Q.slice(0, n) : Qm1; for (let a = 0; a < QQ.length; a++) for (let b = 0; b < QQ.length; b++) { const t = dot(QQ[a], QQ[b]) - (a === b ? 1 : 0); e2 += t * t; }
-      const hcoef = Array.from({length: mm}, (_, i) => `h<sub>${i + 1},${mm}</sub> = ${ar.H[i][mm - 1].toFixed(4)}`).join(sep());
-      const sub = `<b>h<sub>${mm + 1},${mm}</sub> = ‖v‖ = ${fe(ar.H[mm][mm - 1], 3)}</b>` + (full ? '' : `${sep()}q<sub>${mm + 1}</sub> = v / h<sub>${mm + 1},${mm}</sub>`);
+      const hcoef = Array.from({length: mm}, (_, i) => `H<sub>${i + 1},${mm}</sub> = ${ar.H[i][mm - 1].toFixed(4)}`).join(sep());
+      const sub = `<b>H<sub>${mm + 1},${mm}</sub> = ‖v‖ = ${fe(ar.H[mm][mm - 1], 3)}</b>` + (full ? '' : `${sep()}q<sub>${mm + 1}</sub> = v / H<sub>${mm + 1},${mm}</sub>`);
       const ritzS = ritz[mm - 1].map(z => (z[1] ? `${z[0].toFixed(3)}${z[1] > 0 ? '+' : '−'}${Math.abs(z[1]).toFixed(3)}i` : z[0].toFixed(4))).join(sep());
       s = T(`第 ${mm} 步：v = A q<sub>${mm}</sub>；MGS：${hcoef}；${sub}`, `Step ${mm}: v = A q<sub>${mm}</sub>; MGS gives ${hcoef}; ${sub}`) +
         `<br>${full ? '‖A Qₙ − Qₙ H̃ₙ‖' : `‖A Q<sub>${mm}</sub> − Q<sub>${mm + 1}</sub> H<sub>${mm}</sub>‖`} = <b>${fe(Math.sqrt(e1), 1)}</b>${T('　', ' · ')}‖QᵀQ − I‖ = <b>${fe(Math.sqrt(e2), 1)}</b>` +
         '<br>' + T(`Ritz values（H̃<sub>${mm}</sub> 的 eigenvalue）：${ritzS}`, `Ritz values (eigenvalues of H̃<sub>${mm}</sub>): ${ritzS}`) +
-        (full ? '<br><span class="pen">' + T(`m = n：h<sub>9,8</sub> ≈ ${fe(ar.H[n][n - 1], 1)} ≈ 0（breakdown）。𝒦₈ = ℝ⁸ 是 invariant subspace，Ritz values 就是 A 的 eigenvalue ${lam.join(', ')}。`,
-          `m = n: h<sub>9,8</sub> ≈ ${fe(ar.H[n][n - 1], 1)} ≈ 0 (breakdown). 𝒦₈ = ℝ⁸ is an invariant subspace, so the Ritz values are exactly the eigenvalues of A: ${lam.join(', ')}.`) + '</span>' : '');
+        (full ? '<br><span class="pen">' + T(`m = n：H<sub>9,8</sub> ≈ ${fe(ar.H[n][n - 1], 1)} ≈ 0（breakdown）。𝒦₈ = ℝ⁸ 是 invariant subspace，Ritz values 就是 A 的 eigenvalue ${lam.join(', ')}。`,
+          `m = n: H<sub>9,8</sub> ≈ ${fe(ar.H[n][n - 1], 1)} ≈ 0 (breakdown). 𝒦₈ = ℝ⁸ is an invariant subspace, so the Ritz values are exactly the eigenvalues of A: ${lam.join(', ')}.`) + '</span>' : '');
     }
     $('#ar-out').innerHTML = s;
   }
@@ -1532,8 +1532,8 @@ function initCG2() {
   function text() {
     const k = R.k, q = ((k - 1) / (k + 1)).toFixed(4);
     $('#c2-out').innerHTML = T(
-      `κ = ${k.toFixed(1)}：<span class="pen">Steepest descent</span> 需要 <b>${R.nsd}</b> 步才讓 ‖x − x*‖<sub>A</sub> 降到起點的 10⁻⁸（每步上界 (κ−1)/(κ+1) = ${q}）。<br><b>CG</b>：2 步，‖x₂ − x*‖<sub>A</sub>/‖x₀ − x*‖<sub>A</sub> = <b>${fe(R.err2, 1)}</b>；A-conjugate 檢查 p₀ᵀAp₁ / (‖p₀‖‖p₁‖κ) = ${fe(R.conj, 1)}。`,
-      `κ = ${k.toFixed(1)}: <span class="pen">steepest descent</span> needs <b>${R.nsd}</b> steps to cut ‖x − x*‖<sub>A</sub> to 10⁻⁸ of its starting value (per-step bound (κ−1)/(κ+1) = ${q}).<br><b>CG</b>: 2 steps, ‖x₂ − x*‖<sub>A</sub>/‖x₀ − x*‖<sub>A</sub> = <b>${fe(R.err2, 1)}</b>; A-conjugacy check p₀ᵀAp₁ / (‖p₀‖‖p₁‖κ) = ${fe(R.conj, 1)}.`);
+      `κ = ${k.toFixed(1)}：<span class="pen">Steepest descent</span> 需要 <b>${R.nsd}</b> 步才讓 ‖x − x<sub>*</sub>‖<sub>A</sub> 降到起點的 10⁻⁸（每步上界 (κ−1)/(κ+1) = ${q}）。<br><b>CG</b>：2 步，‖x₂ − x<sub>*</sub>‖<sub>A</sub>/‖x₀ − x<sub>*</sub>‖<sub>A</sub> = <b>${fe(R.err2, 1)}</b>；A-conjugate 檢查 p₀ᵀAp₁ / (‖p₀‖‖p₁‖κ) = ${fe(R.conj, 1)}。`,
+      `κ = ${k.toFixed(1)}: <span class="pen">steepest descent</span> needs <b>${R.nsd}</b> steps to cut ‖x − x<sub>*</sub>‖<sub>A</sub> to 10⁻⁸ of its starting value (per-step bound (κ−1)/(κ+1) = ${q}).<br><b>CG</b>: 2 steps, ‖x₂ − x<sub>*</sub>‖<sub>A</sub>/‖x₀ − x<sub>*</sub>‖<sub>A</sub> = <b>${fe(R.err2, 1)}</b>; A-conjugacy check p₀ᵀAp₁ / (‖p₀‖‖p₁‖κ) = ${fe(R.conj, 1)}.`);
   }
   const vc = view($('#c2-cv'), (ctx, w, h) => {
     if (!R) return; const sx = h / 2.7, P = (x, y) => [w / 2 + x * sx, h / 2 - y * sx];
@@ -1865,14 +1865,14 @@ function initRitz() {
   function text() {
     const d = cur(), gap = T('　', ' · '), th = d.top[1] ? `${d.top[0].toFixed(6)}±${Math.abs(d.top[1]).toFixed(3)}i` : d.top[0].toFixed(8);
     $('#rz-out').innerHTML = T(
-      `m = <b>${d.m}</b>：最大 Ritz value θ = <b>${th}</b>${gap}誤差 |θ − 110| = <b>${fe(d.err, 2)}</b>${gap}估計 |h<sub>m+1,m</sub>||e<sub>m</sub>ᵀz| = <b>${fe(d.est, 3)}</b>${gap}真 residual ‖Ax − θx‖ = <b>${fe(d.res, 3)}</b>` +
+      `m = <b>${d.m}</b>：最大 Ritz value θ = <b>${th}</b>${gap}誤差 |θ − 110| = <b>${fe(d.err, 2)}</b>${gap}residual 公式 |H<sub>m+1,m</sub>||e<sub>m</sub>ᵀz| = <b>${fe(d.est, 3)}</b>${gap}真 residual ‖Ax − θx‖ = <b>${fe(d.res, 3)}</b>` +
         `<br>最小 Ritz value = ${d.bot[0].toFixed(6)}，誤差 |θ − 11| = ${fe(d.errB, 2)}${gap}H̃<sub>m</sub> 的複數 Ritz values：${d.ncx} 個` +
         `<br>‖AQ<sub>m</sub> − Q<sub>m+1</sub>H<sub>m</sub>‖ = ${fe(d.ident, 1)}${gap}‖Q<sub>m</sub>ᵀQ<sub>m</sub> − I‖ = ${fe(d.orth, 1)}${gap}‖Q<sub>m</sub>ᵀAQ<sub>m</sub> − H̃<sub>m</sub>‖ = ${fe(d.galerkin, 1)}` +
-        `<br><span class="pen">浮點運算中，MGS Arnoldi 的 Q 會逐漸失去 orthogonality（上面的 ‖Q<sub>m</sub>ᵀQ<sub>m</sub> − I‖），所以 Q<sub>m</sub>ᵀAQ<sub>m</sub> = H̃<sub>m</sub> 在 m 大時不再精確；但 AQ<sub>m</sub> = Q<sub>m+1</sub>H<sub>m</sub> 仍成立到 round-off，Ritz values 依然準確。估計值量的是 residual，不是 eigenvalue 的誤差本身（誤差通常更小）。</span>`,
-      `m = <b>${d.m}</b>: largest Ritz value θ = <b>${th}</b>${gap}error |θ − 110| = <b>${fe(d.err, 2)}</b>${gap}estimate |h<sub>m+1,m</sub>||e<sub>m</sub>ᵀz| = <b>${fe(d.est, 3)}</b>${gap}true residual ‖Ax − θx‖ = <b>${fe(d.res, 3)}</b>` +
+        `<br><span class="pen">浮點運算中，MGS Arnoldi 的 Q 會逐漸失去 orthogonality（上面的 ‖Q<sub>m</sub>ᵀQ<sub>m</sub> − I‖），所以 Q<sub>m</sub>ᵀAQ<sub>m</sub> = H̃<sub>m</sub> 在 m 大時不再精確；但 AQ<sub>m</sub> = Q<sub>m+1</sub>H<sub>m</sub> 仍成立到 round-off，Ritz values 依然準確。這個公式給的是 residual，不是 eigenvalue 的誤差本身（誤差通常更小）。</span>`,
+      `m = <b>${d.m}</b>: largest Ritz value θ = <b>${th}</b>${gap}error |θ − 110| = <b>${fe(d.err, 2)}</b>${gap}residual formula |H<sub>m+1,m</sub>||e<sub>m</sub>ᵀz| = <b>${fe(d.est, 3)}</b>${gap}true residual ‖Ax − θx‖ = <b>${fe(d.res, 3)}</b>` +
         `<br>smallest Ritz value = ${d.bot[0].toFixed(6)}, error |θ − 11| = ${fe(d.errB, 2)}${gap}complex Ritz values of H̃<sub>m</sub>: ${d.ncx}` +
         `<br>‖AQ<sub>m</sub> − Q<sub>m+1</sub>H<sub>m</sub>‖ = ${fe(d.ident, 1)}${gap}‖Q<sub>m</sub>ᵀQ<sub>m</sub> − I‖ = ${fe(d.orth, 1)}${gap}‖Q<sub>m</sub>ᵀAQ<sub>m</sub> − H̃<sub>m</sub>‖ = ${fe(d.galerkin, 1)}` +
-        `<br><span class="pen">In floating point, the MGS Arnoldi basis Q gradually loses orthogonality (see ‖Q<sub>m</sub>ᵀQ<sub>m</sub> − I‖ above), so Q<sub>m</sub>ᵀAQ<sub>m</sub> = H̃<sub>m</sub> stops holding exactly for large m. Yet AQ<sub>m</sub> = Q<sub>m+1</sub>H<sub>m</sub> still holds to round-off, so the Ritz values stay accurate. The estimate measures the residual, not the eigenvalue error itself (which is usually smaller).</span>`);
+        `<br><span class="pen">In floating point, the MGS Arnoldi basis Q gradually loses orthogonality (see ‖Q<sub>m</sub>ᵀQ<sub>m</sub> − I‖ above), so Q<sub>m</sub>ᵀAQ<sub>m</sub> = H̃<sub>m</sub> stops holding exactly for large m. Yet AQ<sub>m</sub> = Q<sub>m+1</sub>H<sub>m</sub> still holds to round-off, so the Ritz values stay accurate. The formula gives the residual, not the eigenvalue error itself (which is usually smaller).</span>`);
   }
   const vh = view($('#rz-heat'), (ctx, w, h) => {
     const m = st.m, rows = m + 1, cell = Math.min((w - 16) / m, (h - 16) / rows), ox = (w - cell * m) / 2, oy = (h - cell * rows) / 2;
@@ -1908,8 +1908,8 @@ function initRitz() {
     ctx.restore();
   });
   function legends() {
-    legend($('#rz-leg0'), [{c: 'blue', t: T('|h_ij|（對數色階）', '|h_ij| (log colour scale)')}, {c: 'pen', t: T('刪掉最後一列 → H̃ₘ', 'deleted last row → H̃ₘ')}]);
-    legend($('#rz-leg1'), [{c: 'pen', t: '|θmax − 110|'}, {c: 'blue', dash: 1, t: T('估計 |hₘ₊₁,ₘ||eₘᵀz|', 'estimate |hₘ₊₁,ₘ||eₘᵀz|')}, {c: 'ink', t: T('真 residual ‖Ax − θx‖', 'true residual ‖Ax − θx‖')}, {c: 'gray', t: '|θmin − 11|'}]);
+    legend($('#rz-leg0'), [{c: 'blue', t: T('|H_ij|（對數色階）', '|H_ij| (log colour scale)')}, {c: 'pen', t: T('刪掉最後一列 → H̃ₘ', 'deleted last row → H̃ₘ')}]);
+    legend($('#rz-leg1'), [{c: 'pen', t: '|θmax − 110|'}, {c: 'blue', dash: 1, t: T('residual 公式 |Hₘ₊₁,ₘ||eₘᵀz|', 'residual formula |Hₘ₊₁,ₘ||eₘᵀz|')}, {c: 'ink', t: T('真 residual ‖Ax − θx‖', 'true residual ‖Ax − θx‖')}, {c: 'gray', t: '|θmin − 11|'}]);
     legend($('#rz-leg2'), [{c: 'gray', t: T('A 的 eigenvalue 11…110', 'eigenvalues of A, 11…110')}, {c: 'ink', dot: 1, t: T('H̃ₖ 的 Ritz values（空心 = 複數，畫實部）', 'Ritz values of H̃ₖ (hollow = complex, real part)')}, {c: 'pen', dot: 1, t: T('目前的 m', 'current m')}]);
   }
   const playLabel = () => { $('#rz-play').textContent = st.run ? T('暫停', 'Pause') : T('播放', 'Play'); };
