@@ -73,12 +73,14 @@ section.ch{padding:38px 0 30px;border-bottom:1px dashed var(--rule);scroll-margi
 .algo b{font-family:"Noto Serif TC",serif}
 .katex{font-size:1.05em}
 .katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.tscroll,.mscroll,.readout,.katex-display,pre.code{position:relative}
 /* demo card */
 .demo{background:var(--card);border:1.5px solid var(--ink);border-radius:12px;padding:16px 18px 18px;margin:22px 0;box-shadow:4px 4px 0 var(--shadow)}
 .demo>h3{margin:0 0 .3em;display:inline-block;background:var(--hl);color:#1e1c19;padding:1px 12px;border-radius:999px;font-size:1.02rem}
 .demo .hint{color:var(--ink2);font-size:.93rem;margin:.3em 0 .8em}
 .controls{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:flex-end;margin:6px 0 12px}
 .ctl{display:flex;flex-direction:column;flex:1 1 170px;max-width:300px}
+.ctl:has(select){flex-basis:240px;max-width:340px}
 .ctl label,.ctl .lab{font-size:.9rem;color:var(--ink2)}
 .ctl output{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--pen);background:transparent;cursor:pointer}
@@ -108,7 +110,8 @@ canvas.click{cursor:crosshair}
 .legend i{display:inline-block;width:22px;height:0;border-top:2.5px solid var(--c);vertical-align:middle;margin-right:5px}
 .legend i.dash{border-top-style:dashed}
 .legend i.dot{width:9px;height:9px;border:2px solid var(--c);border-radius:50%}
-.readout{font-variant-numeric:tabular-nums;background:var(--paper);border:1px dashed var(--rule);border-radius:8px;padding:8px 12px;font-size:.93rem;margin-top:10px;overflow-x:auto}
+.readout{font-variant-numeric:tabular-nums;background:var(--paper);border:1px dashed var(--rule);border-radius:8px;padding:8px 12px;font-size:.93rem;margin-top:10px;overflow-x:auto;overflow-wrap:anywhere}
+.readout{text-wrap:pretty}#rz-out{overflow-x:hidden}
 .readout b{color:var(--pen)}
 .err{color:var(--pen);font-weight:700}
 /* matrices */
@@ -179,7 +182,7 @@ code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.92em
 .fail{color:var(--pen);font-weight:700}
 footer{padding:30px 0 50px;color:var(--ink2);font-size:.9rem}
 @media (max-width:760px){.plots{grid-template-columns:1fr}.cols{grid-template-columns:1fr}}
-@media (max-width:600px){
+@media (max-width:600px){.katex-display{font-size:.92em}
   body{font-size:15.5px}.wrap{padding:0 14px}.demo{padding:12px 12px 14px;margin:18px -4px}
   .ctl{max-width:none;flex-basis:100%}.imgs{grid-template-columns:1fr 1fr}.cost{grid-template-columns:1fr}
   canvas.wide{aspect-ratio:4/3}.lang button{padding:0 9px}.codewrap .btn{position:static;margin-bottom:6px}pre.code{padding-right:16px}}
@@ -342,7 +345,7 @@ for j in range(8):
  <div class="cols" data-l="zh">
   <div>
    <p>Power iteration 產生 \(u, Au, A^2u,\dots\)，卻只留下最後一個，好比只放一條釣魚線；Krylov methods 則把這些向量<b>全部</b>留下來，在它們張成的空間裡找最好的答案，好比撒下一張網。成本同樣只有 matrix-vector product。</p>
-   \[K_m=\big[\,u\ \ Au\ \ A^2u\ \cdots\ A^{m-1}u\,\big]\in\mathbb C^{n\times m},\qquad \mathcal K_m=\operatorname{span}\{u,Au,\dots,A^{m-1}u\}.\tag{8.4.1}\]
+   \[\begin{gathered}K_m=\big[\,u\ \ Au\ \ A^2u\ \cdots\ A^{m-1}u\,\big]\in\mathbb C^{n\times m},\\ \mathcal K_m=\operatorname{span}\{u,Au,\dots,A^{m-1}u\}.\end{gathered}\tag{8.4.1}\]
    <p>\(K_m\) 是 Krylov matrix，\(\mathcal K_m\)（\(K_m\) 的 range）是 Krylov subspace。\(\dim\mathcal K_m\le m\)：一般情形下等於 \(m\)，但也可能更小。</p>
    <p><b>Lemma 8.4.1</b>（dimension reduction）：</p>
    <ol>
@@ -362,7 +365,7 @@ for j in range(8):
  <div class="cols" data-l="en">
   <div>
    <p>Power iteration produces \(u, Au, A^2u,\dots\) but keeps only the latest vector — a single fishing line. Krylov methods keep <b>all</b> of them and look for the best answer in their span — a net. The cost is still nothing but matrix–vector products.</p>
-   \[K_m=\big[\,u\ \ Au\ \ A^2u\ \cdots\ A^{m-1}u\,\big]\in\mathbb C^{n\times m},\qquad \mathcal K_m=\operatorname{span}\{u,Au,\dots,A^{m-1}u\}.\tag{8.4.1}\]
+   \[\begin{gathered}K_m=\big[\,u\ \ Au\ \ A^2u\ \cdots\ A^{m-1}u\,\big]\in\mathbb C^{n\times m},\\ \mathcal K_m=\operatorname{span}\{u,Au,\dots,A^{m-1}u\}.\end{gathered}\tag{8.4.1}\]
    <p>\(K_m\) is the Krylov matrix and its column space \(\mathcal K_m\) is the Krylov subspace. \(\dim\mathcal K_m\le m\): generically it equals \(m\), but it can be smaller.</p>
    <p><b>Lemma 8.4.1</b> (dimension reduction):</p>
    <ol>
@@ -461,7 +464,7 @@ def arnoldi(A, u, m):                            # Function 8.4.1
   <h3><span data-l="zh">實驗：一步一步填 \(Q\) 與 \(H\)</span><span data-l="en">Experiment: fill in \(Q\) and \(H\) step by step</span></h3>
   <p class="hint"><span data-l="zh">\(n=8\)。每按一次「下一步」就做一步 Arnoldi：先算 \(v=Aq_m\)，再由 MGS 得到 \(H\) 第 \(m\) 行的 \(H_{im}\)；紅字是 subdiagonal 元素 \(H_{m+1,m}=\|v\|\)。下方 Ritz 圖的第 \(m\) 列畫出 \(\tilde H_m\) 的 eigenvalue（Ritz values），灰色虛線是 \(A\) 的 eigenvalue。</span><span data-l="en">\(n=8\). Each press of Step performs one Arnoldi step: \(v=Aq_m\), then MGS produces column \(m\) of \(H\); the red entry is the subdiagonal \(H_{m+1,m}=\|v\|\). In the Ritz plot below, row \(m\) shows the eigenvalues of \(\tilde H_m\) (the Ritz values); the dashed grey lines are the eigenvalues of \(A\).</span></p>
   <div class="controls">
-   <div class="ctl"><label for="ar-mat"><span data-l="zh">矩陣</span><span data-l="en">Matrix</span></label><select id="ar-mat"><option value="sym" data-zh="symmetric（H 會是 tridiagonal）" data-en="symmetric (H becomes tridiagonal)">symmetric</option><option value="non" data-zh="nonsymmetric（H 是完整的 upper Hessenberg）" data-en="nonsymmetric (H is a full upper Hessenberg)">nonsymmetric</option></select></div>
+   <div class="ctl"><label for="ar-mat"><span data-l="zh">矩陣</span><span data-l="en">Matrix</span></label><select id="ar-mat"><option value="sym" data-zh="symmetric（H 為 tridiagonal）" data-en="symmetric (tridiagonal H)">symmetric</option><option value="non" data-zh="nonsymmetric（完整 Hessenberg）" data-en="nonsymmetric (full Hessenberg H)">nonsymmetric</option></select></div>
    <div class="btns"><button class="btn primary" id="ar-step"><span data-l="zh">下一步</span><span data-l="en">Step</span></button><button class="btn" id="ar-all"><span data-l="zh">全部完成</span><span data-l="en">Run all</span></button><button class="btn" id="ar-reset"><span data-l="zh">重設</span><span data-l="en">Reset</span></button><button class="btn" id="ar-new"><span data-l="zh">新的隨機 \(u\)</span><span data-l="en">New random \(u\)</span></button></div>
   </div>
   <div class="armat">
@@ -574,37 +577,79 @@ plt.semilogy(range(1, 41), err, 'o-');  plt.xlabel('m')</code></pre></div><p cla
  <div class="cols" data-l="zh">
   <div>
    <p>GMRES（Generalized Minimum RESidual）在 \(\mathcal K_m\)（取 starting vector \(u=b\)）中找 residual 最小的 \(x\)。我們不用 ill-conditioned 的 \(K_m\)，而是寫成 \(x=Q_mz\)；再利用 \(AQ_m=Q_{m+1}H_m\) 以及 \(b=\|b\|q_1=\|b\|Q_{m+1}e_1\)，得到</p>
-   \[\min_{z}\|AQ_mz-b\|=\min_z\big\|Q_{m+1}(H_mz-\|b\|e_1)\big\|=\min_z\big\|H_mz-\|b\|e_1\big\|.\]
+   \[\begin{aligned}\min_{z}\|AQ_mz-b\|&=\min_z\big\|Q_{m+1}(H_mz-\|b\|e_1)\big\|\\&=\min_z\big\|H_mz-\|b\|e_1\big\|.\end{aligned}\]
    <p>第二個等號成立是因為 \(Q_{m+1}\) 的行是 orthonormal，乘上 \(Q_{m+1}\) 不改變 2-norm。於是 \(n\) 維問題變成 <span class="hl">\((m+1)\times m\) 的小 least squares 問題</span>（用 Givens rotation 做 QR），解出 \(z_m\) 後令 \(x_m=Q_mz_m\)。</p>
+  </div>
+  <div>
    <ul>
     <li>Residual 不會增加：因為 \(\mathcal K_m\subseteq\mathcal K_{m+1}\)，下一步是在更大的集合上取最小值。</li>
     <li>第 \(m\) 步成本 \(O(mn)\)，還要存 \(m+1\) 個向量 ⇒ <b>restarted GMRES(k)</b>：每 \(k\) 步就以目前的 \(x\) 為新起點，從新的 residual \(r=b-Ax\) 重建 Krylov subspace。缺點是會丟掉舊資訊，收斂可能變慢，甚至 stagnation。</li>
    </ul>
   </div>
-  <div>
-   <p><b>Polynomial view</b>：\(x_m\in\mathcal K_m\) ⇔ 存在多項式 \(p\)，\(\deg p&lt;m\)，使 \(x_m=p(A)b\)。於是</p>
-   \[r_m=b-Ap(A)b=q(A)\,b,\qquad q(z)=1-zp(z),\ \ \deg q\le m,\ \ \boxed{q(0)=1}.\]
-   <p>GMRES 會自動挑出使 \(\|q(A)b\|\) 最小的 residual polynomial \(q\)。若 \(A\) 可對角化，\(A=V\Lambda V^{-1}\)，則</p>
-   \[\frac{\|r_m\|}{\|b\|}\le\kappa(V)\min_{q(0)=1}\max_j|q(\lambda_j)|.\]
-   <p>\(q\) 必須在所有 eigenvalue 上都很小，但在 0 點等於 1。因此在 \(\kappa(V)\) 不大的情況下：eigenvalue <span class="hl">clustered 且遠離 0</span> ⇒ 收斂快；有 eigenvalue <span class="pen">靠近 0 或包圍 0</span> ⇒ 收斂慢。若 \(A\) 可逆，在 exact arithmetic 中 \(m=n\) 時必定 \(r_n=0\)。</p>
-  </div>
  </div>
  <div class="cols" data-l="en">
   <div>
    <p>GMRES (Generalized Minimum RESidual) picks the \(x\in\mathcal K_m\) (built from the starting vector \(u=b\)) with the smallest residual. Instead of the ill-conditioned \(K_m\) we write \(x=Q_mz\); then \(AQ_m=Q_{m+1}H_m\) and \(b=\|b\|q_1=\|b\|Q_{m+1}e_1\) give</p>
-   \[\min_{z}\|AQ_mz-b\|=\min_z\big\|Q_{m+1}(H_mz-\|b\|e_1)\big\|=\min_z\big\|H_mz-\|b\|e_1\big\|.\]
+   \[\begin{aligned}\min_{z}\|AQ_mz-b\|&=\min_z\big\|Q_{m+1}(H_mz-\|b\|e_1)\big\|\\&=\min_z\big\|H_mz-\|b\|e_1\big\|.\end{aligned}\]
    <p>The second equality holds because the columns of \(Q_{m+1}\) are orthonormal, so multiplying by \(Q_{m+1}\) preserves the 2-norm. The \(n\)-dimensional problem thus becomes a <span class="hl">small \((m+1)\times m\) least squares problem</span> (solved by QR with Givens rotations); once it gives \(z_m\), set \(x_m=Q_mz_m\).</p>
+  </div>
+  <div>
    <ul>
     <li>The residual never increases: \(\mathcal K_m\subseteq\mathcal K_{m+1}\), so each step minimizes over a larger set.</li>
     <li>Step \(m\) costs \(O(mn)\) and needs \(m+1\) stored vectors ⇒ <b>restarted GMRES(k)</b>: every \(k\) steps, take the current \(x\) as a fresh start and rebuild the Krylov subspace from the new residual \(r=b-Ax\). The downside: old information is thrown away, so convergence can slow down or even stagnate.</li>
    </ul>
   </div>
-  <div>
-   <p><b>Polynomial view</b>: \(x_m\in\mathcal K_m\) ⇔ \(x_m=p(A)b\) for some polynomial \(p\) with \(\deg p&lt;m\). Therefore</p>
-   \[r_m=b-Ap(A)b=q(A)\,b,\qquad q(z)=1-zp(z),\ \ \deg q\le m,\ \ \boxed{q(0)=1}.\]
-   <p>GMRES automatically finds the residual polynomial \(q\) that minimizes \(\|q(A)b\|\). If \(A\) is diagonalizable, \(A=V\Lambda V^{-1}\), then</p>
-   \[\frac{\|r_m\|}{\|b\|}\le\kappa(V)\min_{q(0)=1}\max_j|q(\lambda_j)|.\]
-   <p>\(q\) has to be small at every eigenvalue while equal to 1 at zero. Hence, as long as \(\kappa(V)\) is modest: eigenvalues <span class="hl">clustered away from 0</span> ⇒ fast convergence; eigenvalues <span class="pen">near 0 or surrounding 0</span> ⇒ slow convergence. For invertible \(A\) in exact arithmetic, \(r_n=0\) is guaranteed at \(m=n\).</p>
+ </div>
+ <div data-l="zh">
+  <h3>Polynomial view：GMRES 什麼時候收斂得快？</h3>
+  <p class="prose">上面說明了 GMRES <i>怎麼算</i>。要知道它<i>收斂多快</i>，最好的工具是多項式：把「在 \(\mathcal K_m\) 中選 \(x\)」改寫成「選一個多項式」，收斂速度就變成一個多項式逼近的問題。</p>
+  <ol class="dsteps">
+   <li><div class="dmath">\[\begin{gathered}x=c_0\,b+c_1Ab+\cdots+c_{m-1}A^{m-1}b=p(A)\,b,\\ p(z)=c_0+c_1z+\cdots+c_{m-1}z^{m-1}.\end{gathered}\]</div>
+    <p class="why">\(\mathcal K_m\) 由 \(b,Ab,\dots,A^{m-1}b\) 張成（starting vector \(u=b\)），所以 \(\mathcal K_m\) 中的每個向量都是它們的線性組合。把係數收進多項式 \(p\)，就得到 \(x=p(A)b\)，其中 \(\deg p\le m-1\)。反過來，任何 \(\deg p\le m-1\) 的 \(p\) 都給出 \(\mathcal K_m\) 中的一個向量。</p></li>
+   <li><div class="dmath">\[\begin{gathered}r=b-Ap(A)\,b=\big(I-Ap(A)\big)\,b=q(A)\,b,\\ q(z)=1-z\,p(z).\end{gathered}\]</div>
+    <p class="why">\(q\) 的次數 \(\le m\)，而且常數項一定是 1，也就是 <span class="hl">\(q(0)=1\)</span>。反過來，任何 \(\deg q\le m\)、\(q(0)=1\) 的多項式都能寫成 \(1-z\,p(z)\)：因為 \(q(z)-1\) 在 \(z=0\) 等於 0，可以提出一個因子 \(z\)。所以「在 \(\mathcal K_m\) 中選 \(x\)」和「選一個 \(q(0)=1\) 的多項式 \(q\)」是同一件事。這樣的 \(q\) 稱為 <b>residual polynomial</b>。</p></li>
+   <li><div class="dmath">\[\|r_m\|=\min_{\substack{\deg q\le m\\ q(0)=1}}\|q(A)\,b\|.\]</div>
+    <p class="why">GMRES 在 \(\mathcal K_m\) 中挑 residual 最小的 \(x\)，等於在所有 residual polynomial 中挑 \(\|q(A)b\|\) 最小的那一個。GMRES 實際上不會去算 \(q\)，它解的是前面那個小 least squares 問題；\(q\) 是分析收斂速度用的工具。</p></li>
+   <li><div class="dmath">\[\begin{gathered}q(A)=V\,q(\Lambda)\,V^{-1},\\ q(\Lambda)=\operatorname{diag}\big(q(\lambda_1),\dots,q(\lambda_n)\big).\end{gathered}\]</div>
+    <p class="why">假設 \(A\) 可對角化，\(A=V\Lambda V^{-1}\)。因為 \(A^k=V\Lambda V^{-1}\,V\Lambda V^{-1}\cdots=V\Lambda^kV^{-1}\)（中間的 \(V^{-1}V\) 都抵消了），所以對任何多項式都有 \(q(A)=V\,q(\Lambda)\,V^{-1}\)。對角矩陣代入多項式，就是對每個對角元素各自代入。</p></li>
+   <li><div class="dmath">\[\begin{aligned}\frac{\|r_m\|}{\|b\|}&\le\frac{\|q(A)\,b\|}{\|b\|}\le\|V\|\,\|q(\Lambda)\|\,\|V^{-1}\|\\&=\kappa(V)\max_j|q(\lambda_j)|.\end{aligned}\]</div>
+    <p class="why">第一個不等式：由步驟 3，GMRES 的 residual 是所有 residual polynomial 中最小的，所以不會比任何一個特定的 \(q\) 大。第二個不等式：\(\|XY\|\le\|X\|\,\|Y\|\)。最後的等號：對角矩陣的 2-norm 等於對角元素絕對值的最大值。</p></li>
+   <li><div class="dmath">\[\boxed{\;\frac{\|r_m\|}{\|b\|}\le\kappa(V)\min_{\substack{\deg q\le m\\ q(0)=1}}\max_j|q(\lambda_j)|\;}\]</div>
+    <p class="why">步驟 5 對每個 \(q\) 都成立，所以可以取最小值。右邊有兩個因子：(i) \(\kappa(V)\)：\(A\) 是 normal 矩陣（例如 symmetric）時 \(V\) 可取 unitary，\(\kappa(V)=1\)；\(A\) 離 normal 很遠時 \(\kappa(V)\) 可能非常大，這個 bound 就沒有參考價值，光看 eigenvalue 不足以判斷收斂速度。(ii) 一個純粹的多項式問題：找 \(q\)，<span class="hl">在 0 點等於 1，但在所有 eigenvalue 上都很小</span>。下面幾個例子說明這個多項式問題什麼時候容易、什麼時候困難。</p></li>
+  </ol>
+  <div class="box">
+   <p><b>例 1：eigenvalue 聚集在遠離 0 的地方 ⇒ 收斂快。</b>若所有 eigenvalue 都落在圓盤 \(|z-c|\le\rho\) 內，而且 \(\rho&lt;|c|\)（圓盤不含 0），取 \(q(z)=(1-z/c)^m\)。它滿足 \(q(0)=1\)，而且 \(|q(\lambda_j)|=\big(|\lambda_j-c|/|c|\big)^m\le(\rho/|c|)^m\)，所以</p>
+   <div class="dmath">\[\frac{\|r_m\|}{\|b\|}\le\kappa(V)\Big(\frac{\rho}{|c|}\Big)^m .\]</div>
+   <p>至少以 \(\rho/|c|\) 的比率線性收斂：圓盤越小、離 0 越遠，收斂越快。若 eigenvalue 都是實數、落在區間 \([a,b]\)、\(0&lt;a\)，改用 Chebyshev polynomial 可以得到更好的比率 \(\dfrac{\sqrt{b/a}-1}{\sqrt{b/a}+1}\)，和 §8.6 CG 的 bound 是同一個多項式問題。例如實驗 1 的 triangular 矩陣，eigenvalue 在 \([11,110]\)：圓盤估計是 \(49.5/60.5\approx0.82\)，Chebyshev 估計是 \(\approx0.52\)，實際上每步大約乘上 0.5。</p>
+   <p><b>例 2：有 eigenvalue 很靠近 0 ⇒ 收斂慢。</b>若 \(\lambda_1=\varepsilon\) 很小，\(q\) 必須從 \(q(0)=1\) 在很短的距離內降到 \(q(\varepsilon)\approx0\)，這需要很陡的多項式。例如加上因子 \((1-z/\varepsilon)\) 可以消掉 \(\lambda_1\)，但它在其他 eigenvalue 上的值約為 \(|\lambda_j|/\varepsilon\)，非常大，要多花好幾步才能壓回來。</p>
+   <p><b>例 3：eigenvalue 包圍 0 ⇒ 可能完全不收斂。</b>取 cyclic shift 矩陣 \(A=P\)，\(Pe_j=e_{j+1}\)（\(Pe_n=e_1\)），eigenvalue 是 \(n\) 個單位根，平均分布在單位圓上，把 0 圍在中間。取 \(b=e_1\)：\(\mathcal K_m=\operatorname{span}\{e_1,\dots,e_m\}\)，所以 \(Ax\in\operatorname{span}\{e_2,\dots,e_{m+1}\}\)，和 \(b\) 垂直。因此最好的選擇是 \(x=0\)，\(\|r_m\|=\|b\|\)，對 \(m=1,\dots,n-1\) 都完全沒有進展，直到 \(m=n\) 才一步到位。</p>
+   <p><b>例 4：有限步終止。</b>若 \(A\) 可對角化且只有 \(k\) 個相異的 eigenvalue，取 \(q(z)=\prod_{j=1}^{k}(1-z/\lambda_j)\)：\(q(0)=1\)，而且在每個 eigenvalue 上都等於 0，所以 \(r_k=0\)。一般的可逆矩陣，取 \(q(z)=\chi(z)/\chi(0)\)，其中 \(\chi(z)=\det(zI-A)\) 是特徵多項式。因為 \(\chi(0)=(-1)^n\det A\ne0\)，而由 Cayley–Hamilton theorem \(\chi(A)=0\)，所以在 exact arithmetic 中 \(r_n=0\)。實務上 \(n\) 很大，有限步終止沒有實際用處；真正重要的是例 1–3：這也是 §8.8 preconditioning 想把 eigenvalue 變得聚集、遠離 0 的原因。</p>
+  </div>
+ </div>
+ <div data-l="en">
+  <h3>Polynomial view: when does GMRES converge fast?</h3>
+  <p class="prose">So far we have seen <i>how</i> GMRES computes its iterates. To understand <i>how fast</i> it converges, polynomials are the right tool: choosing \(x\in\mathcal K_m\) is the same as choosing a polynomial, so the convergence rate becomes a question about polynomial approximation.</p>
+  <ol class="dsteps">
+   <li><div class="dmath">\[\begin{gathered}x=c_0\,b+c_1Ab+\cdots+c_{m-1}A^{m-1}b=p(A)\,b,\\ p(z)=c_0+c_1z+\cdots+c_{m-1}z^{m-1}.\end{gathered}\]</div>
+    <p class="why">\(\mathcal K_m\) is spanned by \(b,Ab,\dots,A^{m-1}b\) (starting vector \(u=b\)), so every vector in it is a linear combination of these. Collecting the coefficients into a polynomial \(p\) gives \(x=p(A)b\) with \(\deg p\le m-1\). Conversely, every \(p\) with \(\deg p\le m-1\) gives a vector in \(\mathcal K_m\).</p></li>
+   <li><div class="dmath">\[\begin{gathered}r=b-Ap(A)\,b=\big(I-Ap(A)\big)\,b=q(A)\,b,\\ q(z)=1-z\,p(z).\end{gathered}\]</div>
+    <p class="why">\(q\) has degree at most \(m\), and its constant term is always 1, i.e. <span class="hl">\(q(0)=1\)</span>. Conversely, any \(q\) with \(\deg q\le m\) and \(q(0)=1\) can be written as \(1-z\,p(z)\): since \(q(z)-1\) vanishes at \(z=0\), it has a factor \(z\). So picking \(x\in\mathcal K_m\) and picking a polynomial \(q\) with \(q(0)=1\) are the same thing. Such a \(q\) is called a <b>residual polynomial</b>.</p></li>
+   <li><div class="dmath">\[\|r_m\|=\min_{\substack{\deg q\le m\\ q(0)=1}}\|q(A)\,b\|.\]</div>
+    <p class="why">GMRES picks the \(x\in\mathcal K_m\) with the smallest residual, which means it picks the residual polynomial with the smallest \(\|q(A)b\|\). GMRES never forms \(q\) explicitly — it solves the small least squares problem above; \(q\) is a tool for analysing convergence.</p></li>
+   <li><div class="dmath">\[\begin{gathered}q(A)=V\,q(\Lambda)\,V^{-1},\\ q(\Lambda)=\operatorname{diag}\big(q(\lambda_1),\dots,q(\lambda_n)\big).\end{gathered}\]</div>
+    <p class="why">Assume \(A\) is diagonalizable, \(A=V\Lambda V^{-1}\). Then \(A^k=V\Lambda V^{-1}\,V\Lambda V^{-1}\cdots=V\Lambda^kV^{-1}\), because the inner factors \(V^{-1}V\) cancel; hence \(q(A)=V\,q(\Lambda)\,V^{-1}\) for every polynomial. A polynomial of a diagonal matrix is evaluated entry by entry on the diagonal.</p></li>
+   <li><div class="dmath">\[\begin{aligned}\frac{\|r_m\|}{\|b\|}&\le\frac{\|q(A)\,b\|}{\|b\|}\le\|V\|\,\|q(\Lambda)\|\,\|V^{-1}\|\\&=\kappa(V)\max_j|q(\lambda_j)|.\end{aligned}\]</div>
+    <p class="why">The first inequality is step 3: the GMRES residual is the smallest over all residual polynomials, so it is no larger than the one for any particular \(q\). The second is \(\|XY\|\le\|X\|\,\|Y\|\). The final equality holds because the 2-norm of a diagonal matrix is its largest diagonal entry in absolute value.</p></li>
+   <li><div class="dmath">\[\boxed{\;\frac{\|r_m\|}{\|b\|}\le\kappa(V)\min_{\substack{\deg q\le m\\ q(0)=1}}\max_j|q(\lambda_j)|\;}\]</div>
+    <p class="why">Step 5 holds for every \(q\), so we may take the minimum. The bound has two factors. (i) \(\kappa(V)\): for a normal matrix (symmetric, say) \(V\) can be chosen unitary and \(\kappa(V)=1\); for a matrix far from normal \(\kappa(V)\) can be huge, the bound says little, and the eigenvalues alone do not determine the convergence rate. (ii) A pure polynomial problem: find a \(q\) that <span class="hl">equals 1 at the origin yet is small at every eigenvalue</span>. The examples below show when this is easy and when it is hard.</p></li>
+  </ol>
+  <div class="box">
+   <p><b>Example 1: eigenvalues clustered away from 0 ⇒ fast convergence.</b> If every eigenvalue lies in the disk \(|z-c|\le\rho\) with \(\rho&lt;|c|\) (so the disk excludes 0), take \(q(z)=(1-z/c)^m\). Then \(q(0)=1\) and \(|q(\lambda_j)|=\big(|\lambda_j-c|/|c|\big)^m\le(\rho/|c|)^m\), so</p>
+   <div class="dmath">\[\frac{\|r_m\|}{\|b\|}\le\kappa(V)\Big(\frac{\rho}{|c|}\Big)^m .\]</div>
+   <p>Convergence is at least linear with rate \(\rho/|c|\): the tighter the cluster and the farther it is from 0, the faster. When the eigenvalues are real and lie in an interval \([a,b]\) with \(0&lt;a\), Chebyshev polynomials give the better rate \(\dfrac{\sqrt{b/a}-1}{\sqrt{b/a}+1}\) — the same polynomial problem as in the CG bound of §8.6. For the triangular matrix of Experiment 1, with eigenvalues in \([11,110]\), the disk estimate is \(49.5/60.5\approx0.82\) and the Chebyshev estimate \(\approx0.52\); in practice the residual shrinks by a factor of about 0.5 per step.</p>
+   <p><b>Example 2: an eigenvalue close to 0 ⇒ slow convergence.</b> If \(\lambda_1=\varepsilon\) is tiny, \(q\) has to drop from \(q(0)=1\) to \(q(\varepsilon)\approx0\) over a very short distance, which takes a steep polynomial. A factor \((1-z/\varepsilon)\) does remove \(\lambda_1\), but at the other eigenvalues it is about \(|\lambda_j|/\varepsilon\) — very large — and several extra steps are needed to bring it back down.</p>
+   <p><b>Example 3: eigenvalues surrounding 0 ⇒ possibly no progress at all.</b> Take the cyclic shift \(A=P\) with \(Pe_j=e_{j+1}\) (and \(Pe_n=e_1\)). Its eigenvalues are the \(n\)-th roots of unity, spread evenly around the unit circle with 0 in the middle. With \(b=e_1\) we get \(\mathcal K_m=\operatorname{span}\{e_1,\dots,e_m\}\), so \(Ax\in\operatorname{span}\{e_2,\dots,e_{m+1}\}\) is orthogonal to \(b\). The best choice is therefore \(x=0\) and \(\|r_m\|=\|b\|\): no progress whatsoever for \(m=1,\dots,n-1\), and then the exact solution at \(m=n\).</p>
+   <p><b>Example 4: finite termination.</b> If \(A\) is diagonalizable with only \(k\) distinct eigenvalues, \(q(z)=\prod_{j=1}^{k}(1-z/\lambda_j)\) satisfies \(q(0)=1\) and vanishes at every eigenvalue, so \(r_k=0\). For a general invertible matrix take \(q(z)=\chi(z)/\chi(0)\), where \(\chi(z)=\det(zI-A)\) is the characteristic polynomial: \(\chi(0)=(-1)^n\det A\ne0\), and \(\chi(A)=0\) by the Cayley–Hamilton theorem, so \(r_n=0\) in exact arithmetic. With \(n\) large this is of no practical use; what matters are Examples 1–3, and they are exactly why preconditioning (§8.8) tries to make the eigenvalues clustered and far from 0.</p>
   </div>
  </div>
 <details class="pycode"><summary><span data-l="zh">Python 程式碼：Example 8.5.1（GMRES = Arnoldi + 小 least squares）</span><span data-l="en">Python code: Example 8.5.1 (GMRES = Arnoldi + a small least squares problem)</span></summary><p class="hint"><span data-l="zh">接續 Exercise 8.4.7 的程式（用到 <code>A</code>、<code>b</code>、<code>arnoldi</code>）。<code>H[:m+1, :m]</code> 就是 \(H_m\)。</span><span data-l="en">Continues the Exercise 8.4.7 code (uses <code>A</code>, <code>b</code> and <code>arnoldi</code>). <code>H[:m+1, :m]</code> is \(H_m\).</span></p><div class="codewrap"><button class="btn copy" type="button"><span data-l="zh">複製</span><span data-l="en">Copy</span></button><pre class="code"><code>Q, H = arnoldi(A, b, 60)
@@ -622,9 +667,9 @@ b = np.ones(d * d)
 x, info = spla.gmres(A, b, restart=20, maxiter=6, rtol=1e-8)  # 6 x 20 steps</code></pre></div><p class="muted code-msg" aria-live="polite"></p></details>
  <div class="demo" id="demo-gmres">
   <h3><span data-l="zh">實驗 1：residual history 與 restart</span><span data-l="en">Experiment 1: residual history and restarts</span></h3>
-  <p class="hint"><span data-l="zh">「triangular」是 Example 8.4.1/8.5.1（\(n=100\)）；「Poisson」是 Example 8.5.2（\(d=50\)，\(n=2500\)，以 matrix-free 5-point stencil 計算）。紅色是直接用 Krylov matrix \(K_m\) 解 least squares 的結果（數值上不穩定）。</span><span data-l="en">"Triangular" is Example 8.4.1/8.5.1 (\(n=100\)); "Poisson" is Example 8.5.2 (\(d=50\), \(n=2500\), applied matrix-free with the 5-point stencil). Red: least squares solved directly with the Krylov matrix \(K_m\) (unstable).</span></p>
+  <p class="hint"><span data-l="zh">「triangular」是 Example 8.4.1/8.5.1（\(n=100\)，eigenvalue \(11,\dots,110\)）；「Poisson」是 Example 8.5.2（\(d=50\)，\(n=2500\)，以 matrix-free 5-point stencil 計算）。紅色是直接用 Krylov matrix \(K_m\) 解 least squares 的結果（數值上不穩定）。</span><span data-l="en">"Triangular" is Example 8.4.1/8.5.1 (\(n=100\), eigenvalues \(11,\dots,110\)); "Poisson" is Example 8.5.2 (\(d=50\), \(n=2500\), applied matrix-free with the 5-point stencil). Red: least squares solved directly with the Krylov matrix \(K_m\) (unstable).</span></p>
   <div class="controls">
-   <div class="ctl"><label for="gm-prob"><span data-l="zh">測試矩陣</span><span data-l="en">Test matrix</span></label><select id="gm-prob"><option value="tri" data-zh="triangular，n = 100（λ = 11…110）" data-en="triangular, n = 100 (λ = 11…110)">triangular</option><option value="poi" data-zh="Poisson，d = 50（n = 2500）" data-en="Poisson, d = 50 (n = 2500)">Poisson</option></select></div>
+   <div class="ctl"><label for="gm-prob"><span data-l="zh">測試矩陣</span><span data-l="en">Test matrix</span></label><select id="gm-prob"><option value="tri" data-zh="triangular（n = 100）" data-en="triangular (n = 100)">triangular</option><option value="poi" data-zh="Poisson（n = 2500）" data-en="Poisson (n = 2500)">Poisson</option></select></div>
    <div class="ctl"><label for="gm-k">Restarted GMRES(\(k\))<span data-l="zh">：</span><span data-l="en">: </span><output id="gm-k-o"></output></label><input type="range" id="gm-k" min="5" max="60" step="5" value="20"></div>
    <label class="check"><input type="checkbox" id="gm-kry" checked> <span data-l="zh">顯示 Krylov matrix 版本</span><span data-l="en">Show the Krylov-matrix version</span></label>
   </div>
@@ -883,7 +928,7 @@ Y = unvec(y)</code></pre></div><p class="muted code-msg" aria-live="polite"></p>
   <h3><span data-l="zh">實驗：Jacobi 與 IC(0) preconditioner</span><span data-l="en">Experiment: Jacobi and IC(0) preconditioners</span></h3>
   <p class="hint"><span data-l="zh">Diffusion 方程 \(-\nabla\cdot(a\nabla u)=1\) 的 5-point 離散（\(d\times d\) 網格）。IC(0) 是 zero fill-in 的 incomplete Cholesky。上圖：preconditioning 前後的 eigenvalue（\(d=16\)，對數座標）；下圖：residual history。</span><span data-l="en">5-point discretization of the diffusion equation \(-\nabla\cdot(a\nabla u)=1\) on a \(d\times d\) grid. IC(0) is incomplete Cholesky with zero fill-in. Top: eigenvalues before and after preconditioning (\(d=16\), log scale); bottom: residual histories.</span></p>
   <div class="controls">
-   <div class="ctl"><label for="pr-prob"><span data-l="zh">係數 \(a(x,y)\)</span><span data-l="en">Coefficient \(a(x,y)\)</span></label><select id="pr-prob"><option value="jump" data-zh="係數跳躍：中央方塊 a = 100，其他 a = 1" data-en="jump: a = 100 in the central square, a = 1 elsewhere">jump</option><option value="const" data-zh="常係數 a = 1（標準 Poisson）" data-en="constant a = 1 (standard Poisson)">constant</option></select></div>
+   <div class="ctl"><label for="pr-prob"><span data-l="zh">係數 \(a(x,y)\)</span><span data-l="en">Coefficient \(a(x,y)\)</span></label><select id="pr-prob"><option value="jump" data-zh="跳躍：中央 a = 100，其餘 1" data-en="jump: a = 100 in the centre">jump</option><option value="const" data-zh="常數 a = 1（Poisson）" data-en="constant a = 1 (Poisson)">constant</option></select></div>
    <div class="ctl"><label for="pr-d"><span data-l="zh">網格 \(d\)（residual 圖）</span><span data-l="en">Grid size \(d\) (residual plot)</span></label><select id="pr-d"><option value="16">16 (n = 256)</option><option value="32" selected>32 (n = 1024)</option><option value="48">48 (n = 2304)</option></select></div>
    <div class="ctl"><span class="lab"><span data-l="zh">方法</span><span data-l="en">Method</span></span><div class="seg" id="pr-meth" role="group" data-al="方法|Method"><button class="btn" data-m="cg" aria-pressed="true">CG</button><button class="btn" data-m="gmres" aria-pressed="false">GMRES</button></div></div>
   </div>
@@ -1085,8 +1130,16 @@ function symEig(rows) {
 }
 /* ================================================================ colours, canvas, plotting */
 const C = {};
-const probe = document.createElement('span'); probe.style.display = 'none'; document.body.appendChild(probe);
-function readColors() { for (const k of ['ink', 'ink2', 'pen', 'blue', 'green', 'hl', 'hlsoft', 'gray', 'rule', 'card', 'paper', 'bluesoft']) { probe.style.color = `var(--${k})`; C[k] = getComputedStyle(probe).color; } }
+const PAL = {
+  light: {ink: '#1e1c19', ink2: '#5d584d', pen: '#c22f24', blue: '#2358a8', green: '#2c7a37', hl: '#f4dc3c', hlsoft: 'rgba(244,220,60,.55)', gray: '#8b8578', rule: '#d3cab3', card: '#fffcf2', paper: '#f6f2e4', bluesoft: 'rgba(120,180,230,.38)'},
+  dark: {ink: '#ece7d9', ink2: '#aaa392', pen: '#ff7d6c', blue: '#86b6ff', green: '#83d28d', hl: '#e2c93a', hlsoft: 'rgba(226,201,58,.26)', gray: '#8c8677', rule: '#3d3a30', card: '#22211b', paper: '#181814', bluesoft: 'rgba(120,170,240,.22)'}};
+function isDark() {
+  const t = document.documentElement.dataset.theme; if (t === 'dark') return true; if (t === 'light') return false;
+  return !!(window.CSS && CSS.supports && CSS.supports('color', 'light-dark(#000,#fff)')) && matchMedia('(prefers-color-scheme: dark)').matches;
+}
+/* canvas colours come from a fixed table (same values as the CSS variables) instead of getComputedStyle,
+   which some browsers return unresolved for light-dark(), leaving every line the same colour */
+function readColors() { Object.assign(C, PAL[isDark() ? 'dark' : 'light']); }
 readColors();
 const views = [];
 const ro = new ResizeObserver(ents => ents.forEach(e => { const v = views.find(v => v.el === e.target); if (v) v.redraw(); }));
@@ -1282,7 +1335,7 @@ function initPower() {
     ctx.fillStyle = C.ink2; ctx.font = '11px "Noto Sans TC", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText('machine precision ε ≈ 2.2×10⁻¹⁶', p.X0 + 4, p.py(1e-16) - 2);
   });
   function legends() {
-    legend($('#pw-leg1'), [{c: 'pen', t: T('目前的 xₖ', 'current xₖ')}, {c: 'blue', t: 'v₁'}, {c: 'gray', dash: 1, t: 'v₂'}, {c: 'bluesoft', t: T('A·(單位圓)/max|λ|', 'A·(unit circle)/max|λ|')}]);
+    legend($('#pw-leg1'), [{c: 'pen', t: T('目前的 xₖ', 'current xₖ')}, {c: 'ink', dot: 1, t: T('先前的 x₀, …, xₖ₋₁（越早越淡）', 'earlier x₀, …, xₖ₋₁ (older = fainter)')}, {c: 'blue', t: 'v₁'}, {c: 'gray', dash: 1, t: 'v₂'}].concat(st.mode === 'power' ? [{c: 'bluesoft', t: T('A·(單位圓)/max|λ|', 'A·(unit circle)/max|λ|')}] : []));
     legend($('#pw-leg2'), [{c: 'pen', t: T('量測到的誤差', 'measured error')}].concat(st.mode === 'rqi' ? [] : [{c: 'gray', dash: 1, t: st.mode === 'power' ? (Math.abs(st.l1) >= Math.abs(st.l2) ? T('理論 e₀·|λ₂/λ₁|ᵏ', 'theory e₀·|λ₂/λ₁|ᵏ') : T('理論 e₀·|λ₁/λ₂|ᵏ', 'theory e₀·|λ₁/λ₂|ᵏ')) : (Math.abs(st.l1 - st.sig) <= Math.abs(st.l2 - st.sig) ? T('理論 e₀·(|λ₁−s|/|λ₂−s|)ᵏ', 'theory e₀·(|λ₁−s|/|λ₂−s|)ᵏ') : T('理論 e₀·(|λ₂−s|/|λ₁−s|)ᵏ', 'theory e₀·(|λ₂−s|/|λ₁−s|)ᵏ'))}]));
   }
   const playLabel = () => { $('#pw-play').textContent = st.run ? T('暫停', 'Pause') : T('播放', 'Play'); };
